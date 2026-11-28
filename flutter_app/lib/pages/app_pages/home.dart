@@ -404,7 +404,7 @@ class MyHomePageState extends State<MyHomePage>
           ),
           AppBottomNavItem(
             icon: FontAwesomeIcons.seedling,
-            label: '321... Vegan',
+            label: '321... Vegan !',
           ),
         ],
         onTap: (int value) {

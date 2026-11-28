@@ -1,0 +1,57 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:vegan_app/models/veganuary/veganuary_rat.dart';
+import 'package:vegan_app/widgets/veganuary/veganuary_rat_unlock.dart';
+
+void main() {
+  late int dressed;
+
+  Future<void> pumpRat(WidgetTester tester, int week,
+      {bool fewerAnimations = false}) {
+    dressed = 0;
+    return tester.pumpWidget(ScreenUtilInit(
+      designSize: const Size(1170, 2532),
+      builder: (_, __) => MaterialApp(
+        home: MediaQuery(
+          data: MediaQueryData(disableAnimations: fewerAnimations),
+          child: Center(
+            child: VeganuaryRatUnlock(
+              week: week,
+              width: 200,
+              onDressed: () => dressed++,
+            ),
+          ),
+        ),
+      ),
+    ));
+  }
+
+  /// The images shown (not faded out), by asset name.
+  Set<String> shown(WidgetTester tester) => {
+        for (final element in find.byType(Image).evaluate())
+          if ((element.findAncestorWidgetOfExactType<Opacity>()?.opacity ?? 1) >
+              0)
+            ((element.widget as Image).image as AssetImage).assetName,
+      };
+
+  for (var week = 1; week <= VeganuaryRat.stages; week++) {
+    testWidgets('week $week: ends on its rat, dressed once', (tester) async {
+      await pumpRat(tester, week);
+      // Starts once the page has slid in
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(dressed, 1);
+      expect(shown(tester), {VeganuaryRat.image(week)});
+    });
+  }
+
+  testWidgets('fewer animations: the rat dressed right away', (tester) async {
+    await pumpRat(tester, 3, fewerAnimations: true);
+    await tester.pump();
+    expect(shown(tester), {VeganuaryRat.image(3)});
+    // No vibration for an animation that didn't play
+    expect(dressed, 0);
+  });
+}

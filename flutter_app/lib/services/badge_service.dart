@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/badge.dart' as app_badge;
 import '../models/user.dart';
 import '../widgets/badges/badge_unlock_modal.dart';
+import 'veganuary_service.dart';
 
 class BadgeService {
   static const String _unlockedBadgesKey = 'unlocked_badges';
@@ -12,6 +13,7 @@ class BadgeService {
     required DateTime? veganSince,
     required int supporterLevel,
     required int errorReports,
+    int courseWeeks = 0,
   }) {
     final unlockedBadges = <String>[];
 
@@ -21,6 +23,7 @@ class BadgeService {
         veganSince: veganSince,
         supporterLevel: supporterLevel,
         errorSolved: errorReports,
+        courseWeeks: courseWeeks,
       )) {
         unlockedBadges.add(badge.id);
       }
@@ -55,6 +58,7 @@ class BadgeService {
       veganSince: user.veganSince,
       supporterLevel: user.supporterLevel ?? 0,
       errorReports: user.nbErrorReports ?? 0,
+      courseWeeks: await VeganuaryService.weeksDone(),
     );
 
     final previouslyUnlocked = await getPreviouslyUnlockedBadges();
@@ -82,13 +86,17 @@ class BadgeService {
     if (!mounted) return;
 
     final newBadges = await detectNewlyUnlockedBadges(user);
+    final courseWeeks = await VeganuaryService.weeksDone();
 
     if (newBadges.isNotEmpty && context.mounted) {
       await showModalBottomSheet(
         context: context,
         isScrollControlled: true,
         backgroundColor: Colors.transparent,
-        builder: (context) => BadgeUnlockModal(badges: newBadges),
+        builder: (context) => BadgeUnlockModal(
+          badges: newBadges,
+          courseWeeks: courseWeeks,
+        ),
       );
     }
   }
@@ -100,6 +108,7 @@ class BadgeService {
       veganSince: user.veganSince,
       supporterLevel: user.supporterLevel ?? 0,
       errorReports: user.nbErrorReports ?? 0,
+      courseWeeks: await VeganuaryService.weeksDone(),
     );
 
     final previouslyUnlocked = await getPreviouslyUnlockedBadges();
@@ -115,6 +124,7 @@ class BadgeService {
       veganSince: user.veganSince,
       supporterLevel: user.supporterLevel ?? 0,
       errorReports: user.nbErrorReports ?? 0,
+      courseWeeks: await VeganuaryService.weeksDone(),
     );
 
     await saveUnlockedBadges(currentlyUnlocked);

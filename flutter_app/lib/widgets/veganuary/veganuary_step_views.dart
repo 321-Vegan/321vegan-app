@@ -9,6 +9,7 @@ import '../../helpers/veganuary_images.dart';
 import '../../models/b12_reminder_settings.dart';
 import '../../models/partners/partners.dart';
 import '../../models/veganuary/veganuary_content.dart';
+import '../../models/veganuary/veganuary_rat.dart';
 import '../../pages/app_pages/Partners/partners_page.dart';
 import '../../pages/app_pages/Profile/b12_info_page.dart';
 import '../../pages/app_pages/Scan/product_search_page.dart';
@@ -32,7 +33,7 @@ import '../shared/sheet_option_tile.dart';
 import '../shared/tag_chip.dart';
 import 'veganuary_certificate.dart';
 import 'veganuary_downloads.dart';
-import 'veganuary_finish_line.dart';
+import 'veganuary_rat_unlock.dart';
 import 'veganuary_story_share.dart';
 
 /// Pages of a Veganuary day: one view per kind of step, shown by
@@ -1646,8 +1647,10 @@ class _RecipeCreditCard extends StatelessWidget {
 }
 
 /// Shown once a day is done for the first time: its number, big, and the
-/// days of the week ticked so far. Once the whole week is done, its badge
-/// instead of the usual illustration.
+/// days of the week ticked so far. Once the whole week is done, the
+/// course's badge evolving instead of the usual illustration: the rat
+/// getting its item of the week (see [VeganuaryRat]); its medal the last
+/// day, and the rat as an avatar.
 class VeganuaryDoneView extends StatelessWidget {
   final int day;
 
@@ -1658,11 +1661,12 @@ class VeganuaryDoneView extends StatelessWidget {
   /// The next day is already open (days missed to catch up).
   final bool nextAvailable;
 
-  /// Illustration of the week's badge (a placeholder when null).
-  final String? badgeImage;
-
-  /// For the story shared ("Semaine N terminée !").
+  /// The week's item for the rat, and the story shared ("Semaine N
+  /// terminée !").
   final int weekNumber;
+
+  /// Once the rat has its item of the week (for a vibration).
+  final VoidCallback? onBadgeDressed;
 
   const VeganuaryDoneView({
     super.key,
@@ -1671,7 +1675,7 @@ class VeganuaryDoneView extends StatelessWidget {
     required this.completedDays,
     required this.nextAvailable,
     required this.weekNumber,
-    this.badgeImage,
+    this.onBadgeDressed,
   });
 
   bool get _weekCompleted => weekDays.every(completedDays.contains);
@@ -1681,7 +1685,8 @@ class VeganuaryDoneView extends StatelessWidget {
     final isLastDay = day >= VeganuaryService.totalDays;
     final message = isLastDay
         ? 'Bravo, vous avez parcouru les ${VeganuaryService.totalDays} '
-            'jours du parcours !'
+            'jours du parcours ! Votre rat a gagné sa médaille, et vous un '
+            'nouvel avatar.'
         : _weekCompleted
             ? 'Vous avez été là jour après jour, et ça paie : vous en savez '
                 'maintenant beaucoup plus.\nContinuez comme ça !'
@@ -1694,15 +1699,18 @@ class VeganuaryDoneView extends StatelessWidget {
     final yellowTitle =
         AppTextStyles.baloo30Bold.copyWith(color: kAccentYellow);
     final image = _weekCompleted
-        ? badgeImage ?? 'lib/assets/images/characters/tomatoes.webp'
+        ? VeganuaryRat.image(weekNumber)
         : 'lib/assets/images/characters/avocado.webp';
     return _CenteredScroll(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // The last day: the trophy of the finish line
-          if (isLastDay)
-            const VeganuaryTrophy(done: true, size: 420, appear: true)
+          if (_weekCompleted)
+            VeganuaryRatUnlock(
+              week: weekNumber,
+              width: 480.h * VeganuaryRat.aspectRatio,
+              onDressed: onBadgeDressed,
+            )
           else
             VeganuaryImage(image, height: 480.h, fit: BoxFit.contain),
           SizedBox(height: AppSpacing.section),
@@ -1717,11 +1725,15 @@ class VeganuaryDoneView extends StatelessWidget {
                 textAlign: TextAlign.center, style: yellowTitle),
           ] else if (_weekCompleted) ...[
             SizedBox(height: AppSpacing.section),
-            Text('Badge débloqué !',
+            Text(weekNumber > 1 ? 'Votre badge évolue !' : 'Badge débloqué !',
                 textAlign: TextAlign.center, style: yellowTitle),
           ],
           SizedBox(height: AppSpacing.section),
           Text(message, textAlign: TextAlign.center, style: _bodyStyle),
+          if (isLastDay) ...[
+            SizedBox(height: AppSpacing.item),
+            const _RatAvatarButton(),
+          ],
           SizedBox(height: AppSpacing.section * 1.5),
           // Shrinks rather than overflowing on a narrow screen
           FittedBox(
@@ -1753,6 +1765,43 @@ class VeganuaryDoneView extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// The last day: the rat (without its outfit) as the avatar in one tap.
+class _RatAvatarButton extends StatefulWidget {
+  const _RatAvatarButton();
+
+  @override
+  State<_RatAvatarButton> createState() => _RatAvatarButtonState();
+}
+
+class _RatAvatarButtonState extends State<_RatAvatarButton> {
+  bool _saving = false;
+  bool _done = false;
+
+  Future<void> _use() async {
+    setState(() => _saving = true);
+    await useVeganuaryRatAsAvatar();
+    if (mounted) {
+      setState(() {
+        _saving = false;
+        _done = true;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AppButton(
+      label: _done ? "C'est votre avatar !" : 'En faire mon avatar',
+      icon: _done ? Icons.check_rounded : Icons.face_rounded,
+      compact: true,
+      isLoading: _saving,
+      backgroundColor: kAccentYellow,
+      disabledBackgroundColor: kAccentYellow,
+      onPressed: _done ? null : _use,
     );
   }
 }

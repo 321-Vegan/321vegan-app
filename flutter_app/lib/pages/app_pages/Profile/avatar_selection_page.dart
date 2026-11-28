@@ -1,14 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../helpers/preference_helper.dart';
+import '../../../models/veganuary/veganuary_rat.dart';
 import '../../../services/auth_service.dart';
+import '../../../services/veganuary_launch.dart';
+import '../../../services/veganuary_service.dart';
 import '../../../themes/app_colors.dart';
 import '../../../themes/app_shapes.dart';
 import '../../../themes/app_spacing.dart';
 import '../../../themes/app_text_styles.dart';
 import '../../../widgets/settings/settings_toggle_tile.dart';
 import '../../../widgets/shared/app_background.dart';
+import '../../../widgets/shared/icon_snack_bar.dart';
 import '../../../widgets/shared/info_box.dart';
+import '../../../widgets/veganuary/saturation_filter.dart';
 
 /// Full-page avatar picker, reached from the Paramètres avatar/pencil tap.
 /// Tapping an avatar saves it immediately and pops back — there's no
@@ -33,6 +38,11 @@ class _AvatarSelectionPageState extends State<AvatarSelectionPage> {
   bool _isLoading = true;
   bool _isSaving = false;
 
+  /// The Parcours 321 Vegan's rat at the end once the course is open:
+  /// greyed out until it's done.
+  List<String> _avatars = kAvailableAvatars;
+  bool _courseDone = false;
+
   @override
   void initState() {
     super.initState();
@@ -42,9 +52,15 @@ class _AvatarSelectionPageState extends State<AvatarSelectionPage> {
 
   Future<void> _loadRandomSetting() async {
     final enabled = await PreferencesHelper.getRandomAvatarEnabled();
+    final courseDone =
+        await VeganuaryService.weeksDone() >= VeganuaryRat.stages;
     if (!mounted) return;
     setState(() {
       _randomEnabled = enabled;
+      _courseDone = courseDone;
+      if (courseDone || VeganuaryLaunch.isOpen.value) {
+        _avatars = [...kAvailableAvatars, VeganuaryRat.avatar];
+      }
       _isLoading = false;
     });
   }
@@ -135,13 +151,21 @@ class _AvatarSelectionPageState extends State<AvatarSelectionPage> {
                         mainAxisSpacing: 36.h,
                         childAspectRatio: 1,
                       ),
-                      itemCount: kAvailableAvatars.length,
+                      itemCount: _avatars.length,
                       itemBuilder: (context, index) {
-                        final avatar = kAvailableAvatars[index];
+                        final avatar = _avatars[index];
                         final isSelected = avatar == _selectedAvatar;
+                        final locked =
+                            avatar == VeganuaryRat.avatar && !_courseDone;
 
                         return GestureDetector(
-                          onTap: () => _selectAvatar(avatar),
+                          onTap: () => locked
+                              ? showInfoSnackBar(
+                                  context,
+                                  'Terminez le Parcours 321 Vegan pour le '
+                                  'débloquer.',
+                                )
+                              : _selectAvatar(avatar),
                           child: Container(
                             padding: EdgeInsets.all(24.w),
                             decoration: ShapeDecoration(
@@ -156,16 +180,7 @@ class _AvatarSelectionPageState extends State<AvatarSelectionPage> {
                                 ),
                               ),
                             ),
-                            child: Image.asset(
-                              'lib/assets/avatars/$avatar',
-                              fit: BoxFit.contain,
-                              errorBuilder: (context, error, stackTrace) =>
-                                  Icon(
-                                Icons.person,
-                                size: 80.sp,
-                                color: Colors.grey,
-                              ),
-                            ),
+                            child: _avatarImage(avatar, locked: locked),
                           ),
                         );
                       },
@@ -174,6 +189,33 @@ class _AvatarSelectionPageState extends State<AvatarSelectionPage> {
                 ),
         ),
       ),
+    );
+  }
+
+  /// Greyed out with a padlock while [locked].
+  Widget _avatarImage(String avatar, {required bool locked}) {
+    final image = Image.asset(
+      'lib/assets/avatars/$avatar',
+      fit: BoxFit.contain,
+      errorBuilder: (context, error, stackTrace) => Icon(
+        Icons.person,
+        size: 80.sp,
+        color: Colors.grey,
+      ),
+    );
+    if (!locked) return image;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Opacity(
+          opacity: 0.5,
+          child: ColorFiltered(colorFilter: saturationFilter(0), child: image),
+        ),
+        Align(
+          alignment: Alignment.bottomRight,
+          child: Icon(Icons.lock_rounded, size: 60.sp, color: kLockedContent),
+        ),
+      ],
     );
   }
 }

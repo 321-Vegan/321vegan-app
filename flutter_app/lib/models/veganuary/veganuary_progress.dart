@@ -73,6 +73,9 @@ class VeganuaryProgress {
   bool isWeekDone(VeganuaryWeek week) =>
       week.days.every((day) => isCompleted(day.number));
 
+  /// How far the course's badge evolved (see VeganuaryRat).
+  int weeksDone(List<VeganuaryWeek> weeks) => weeks.where(isWeekDone).length;
+
   /// The recipes of the days done, in order.
   List<RecipeStep> unlockedRecipes(List<VeganuaryWeek> weeks) => [
         for (final week in weeks)

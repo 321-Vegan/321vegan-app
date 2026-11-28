@@ -360,7 +360,8 @@ class _VeganuaryDayPageState extends State<VeganuaryDayPage> {
     });
   }
 
-  void _recipeUnlocked() {
+  /// The recipe unlocked, the rat dressed: like a scan (unless turned off).
+  void _vibrate() {
     if (_haptics) HapticHelper.impact();
   }
 
@@ -463,7 +464,7 @@ class _VeganuaryDayPageState extends State<VeganuaryDayPage> {
           completedDays: _savedProgress!.completedAt.keys.toSet(),
           nextAvailable: _savedProgress!.stateOf(widget.day.number + 1) ==
               VeganuaryDayState.available,
-          badgeImage: widget.week.badgeImage,
+          onBadgeDressed: _vibrate,
           weekNumber: widget.week.number,
         ),
       _RecapScreen() => VeganuaryRecapView(
@@ -576,7 +577,7 @@ class _VeganuaryDayPageState extends State<VeganuaryDayPage> {
             if (_recipeUnlocking)
               Positioned.fill(
                 child: VeganuaryRecipeUnlocked(
-                  onUnlocked: _recipeUnlocked,
+                  onUnlocked: _vibrate,
                   onDone: () => setState(() => _recipeUnlocking = false),
                 ),
               ),

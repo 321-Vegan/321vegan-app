@@ -10,10 +10,14 @@ class BadgeUnlockModal extends StatefulWidget {
   final List<app_badge.Badge> badges;
   final VoidCallback? onClose;
 
+  /// Weeks of the Parcours 321 Vegan done: its badge's image.
+  final int courseWeeks;
+
   const BadgeUnlockModal({
     super.key,
     required this.badges,
     this.onClose,
+    this.courseWeeks = 0,
   });
 
   @override
@@ -90,7 +94,7 @@ class _BadgeUnlockModalState extends State<BadgeUnlockModal> {
                         width: 400.w,
                         height: 400.w,
                         child: Image.asset(
-                          badge.iconPath,
+                          badge.icon(courseWeeks: widget.courseWeeks),
                           fit: BoxFit.contain,
                           errorBuilder: (context, error, stackTrace) {
                             return Icon(

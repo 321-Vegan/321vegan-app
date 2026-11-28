@@ -125,6 +125,19 @@ class VeganuaryService {
   static Future<VeganuaryProgress> loadProgress() async =>
       _read(await SharedPreferences.getInstance());
 
+  /// Weeks done entirely, for the course's badge (outside the course: the
+  /// badges grid). 0 without a day done, the content not even loaded then
+  /// (nor downloaded).
+  static Future<int> weeksDone() async {
+    final progress = await loadProgress();
+    if (progress.completedAt.isEmpty) return 0;
+    try {
+      return progress.weeksDone(await loadWeeks());
+    } on VeganuaryContentUnavailable {
+      return 0;
+    }
+  }
+
   static VeganuaryProgress _read(SharedPreferences prefs) {
     final raw = prefs.getString(_progressKey);
     if (raw == null) return const VeganuaryProgress();

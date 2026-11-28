@@ -151,6 +151,10 @@ flutter:
     - lib/assets/avatars/chat.png
     - lib/assets/avatars/chien.png
     - lib/assets/avatars/cow-2.png
+    # Unlocked once the Parcours 321 Vegan is done
+    - lib/assets/avatars/rat.webp
+    # The Parcours 321 Vegan's rat, dressed up week after week
+    - lib/assets/images/rat/
     # Characters
     - lib/assets/images/characters/cow-ok.webp
     - lib/assets/images/characters/cow-not.webp

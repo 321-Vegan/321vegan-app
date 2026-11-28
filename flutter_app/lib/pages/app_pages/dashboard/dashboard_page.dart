@@ -16,6 +16,7 @@ import '../../../services/b12_reminder_service.dart';
 import '../../../services/badge_service.dart';
 import '../../../services/profile_notification_service.dart';
 import '../../../services/subscription_service.dart';
+import '../../../services/veganuary_service.dart';
 import '../../../themes/app_colors.dart';
 import '../../../themes/app_shapes.dart';
 import '../../../themes/app_spacing.dart';
@@ -61,6 +62,9 @@ class DashboardPageState extends State<DashboardPage> {
   // still in flight.
   User? _user = AuthService.currentUser;
   String? _avatar;
+
+  /// Weeks of the Parcours 321 Vegan done, for its badge.
+  int _courseWeeks = 0;
   List<Partners> _partners = [];
   bool _b12BannerDismissed = true; // hidden until the real value loads
   bool _b12Enabled = false;
@@ -129,6 +133,7 @@ class DashboardPageState extends State<DashboardPage> {
 
   Future<void> _loadUser() async {
     final avatar = await PreferencesHelper.getAvatar();
+    final courseWeeks = await VeganuaryService.weeksDone();
     User? user;
     if (AuthService.isLoggedIn) {
       // Null only on cold start or right after logout. Seeding the badge
@@ -158,6 +163,7 @@ class DashboardPageState extends State<DashboardPage> {
     setState(() {
       _avatar = avatar;
       _user = user;
+      _courseWeeks = courseWeeks;
     });
   }
 
@@ -353,7 +359,7 @@ class DashboardPageState extends State<DashboardPage> {
                     SizedBox(height: AppSpacing.section),
                     SolidarityShopsSection(partners: _partners),
                     SizedBox(height: AppSpacing.section),
-                    BadgesGrid(user: _user),
+                    BadgesGrid(user: _user, courseWeeks: _courseWeeks),
                     if (_user?.isContributor ?? false) ...[
                       SizedBox(height: AppSpacing.section),
                       _buildContributorCard(context),

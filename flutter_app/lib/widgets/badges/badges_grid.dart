@@ -7,6 +7,7 @@ import '../../themes/app_shapes.dart';
 import '../../themes/app_spacing.dart';
 import '../../themes/app_text_styles.dart';
 import '../../models/user.dart';
+import '../../services/veganuary_launch.dart';
 
 /// Grid of every badge (unlocked first), with a tap-to-detail dialog.
 /// Extracted from the former profile page so it can be reused as a
@@ -14,7 +15,10 @@ import '../../models/user.dart';
 class BadgesGrid extends StatelessWidget {
   final User? user;
 
-  const BadgesGrid({super.key, this.user});
+  /// Weeks of the Parcours 321 Vegan done: its badge evolves with them.
+  final int courseWeeks;
+
+  const BadgesGrid({super.key, this.user, this.courseWeeks = 0});
 
   @override
   Widget build(BuildContext context) {
@@ -23,8 +27,15 @@ class BadgesGrid extends StatelessWidget {
     final supporterLevel = user?.supporterLevel ?? 0;
     final errorReports = user?.nbErrorReports ?? 0;
 
-    // Supporter badge always first, then unlocked before locked.
-    final sortedBadges = List<app_badge.Badge>.from(app_badge.Badges.all);
+    // Supporter badge always first, then unlocked before locked. The
+    // course's one only once it's open (or started)
+    final sortedBadges = [
+      for (final badge in app_badge.Badges.all)
+        if (badge.type != app_badge.BadgeType.veganuaryCourse ||
+            VeganuaryLaunch.isOpen.value ||
+            courseWeeks > 0)
+          badge,
+    ];
     sortedBadges.sort((a, b) {
       if (a.type == app_badge.BadgeType.supporter) return -1;
       if (b.type == app_badge.BadgeType.supporter) return 1;
@@ -34,12 +45,14 @@ class BadgesGrid extends StatelessWidget {
         veganSince: veganSince,
         supporterLevel: supporterLevel,
         errorSolved: errorReports,
+        courseWeeks: courseWeeks,
       );
       final bUnlocked = b.isUnlocked(
         productsSent: productsSent,
         veganSince: veganSince,
         supporterLevel: supporterLevel,
         errorSolved: errorReports,
+        courseWeeks: courseWeeks,
       );
       if (aUnlocked && !bUnlocked) return -1;
       if (!aUnlocked && bUnlocked) return 1;
@@ -178,9 +191,10 @@ class BadgesGrid extends StatelessWidget {
       veganSince: veganSince,
       supporterLevel: supporterLevel,
       errorSolved: errorReports,
+      courseWeeks: courseWeeks,
     );
     return _BadgeItem(
-      badge: badge,
+      image: badge.icon(courseWeeks: courseWeeks),
       isUnlocked: isUnlocked,
       size: size,
       onTap: () => _showBadgeDetails(context, badge, isUnlocked),
@@ -222,19 +236,25 @@ class BadgesGrid extends StatelessWidget {
       veganSince: user?.veganSince,
       supporterLevel: user?.supporterLevel ?? 0,
       errorSolved: user?.nbErrorReports ?? 0,
+      courseWeeks: courseWeeks,
     );
     final progressText = badge.getProgressText(
       productsSent: user?.nbProductsSent ?? 0,
       veganSince: user?.veganSince,
       supporterLevel: user?.supporterLevel ?? 0,
       errorSolved: user?.nbErrorReports ?? 0,
+      courseWeeks: courseWeeks,
     );
 
     return Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            _BadgeIcon(badge: badge, isUnlocked: isUnlocked, size: 450.w),
+            _BadgeIcon(
+              image: badge.icon(courseWeeks: courseWeeks),
+              isUnlocked: isUnlocked,
+              size: 450.w,
+            ),
             SizedBox(height: 24.h),
             Text(
               badge.name,
@@ -288,7 +308,11 @@ class BadgesGrid extends StatelessWidget {
                 ],
               ),
             ),
-            if (!isUnlocked && progressText != null) ...[
+            // The course's badge, once unlocked, still evolves
+            if ((!isUnlocked ||
+                    badge.type == app_badge.BadgeType.veganuaryCourse &&
+                        progress < 1) &&
+                progressText != null) ...[
               SizedBox(height: 24.h),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -334,13 +358,13 @@ class BadgesGrid extends StatelessWidget {
 }
 
 class _BadgeItem extends StatelessWidget {
-  final app_badge.Badge badge;
+  final String image;
   final bool isUnlocked;
   final double size;
   final VoidCallback onTap;
 
   const _BadgeItem({
-    required this.badge,
+    required this.image,
     required this.isUnlocked,
     required this.size,
     required this.onTap,
@@ -355,7 +379,7 @@ class _BadgeItem extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _BadgeIcon(badge: badge, isUnlocked: isUnlocked, size: size),
+            _BadgeIcon(image: image, isUnlocked: isUnlocked, size: size),
           ],
         ),
       ),
@@ -365,12 +389,12 @@ class _BadgeItem extends StatelessWidget {
 
 /// Badge illustration: full-color when unlocked, greyscale otherwise.
 class _BadgeIcon extends StatelessWidget {
-  final app_badge.Badge badge;
+  final String image;
   final bool isUnlocked;
   final double size;
 
   const _BadgeIcon({
-    required this.badge,
+    required this.image,
     required this.isUnlocked,
     required this.size,
   });
@@ -384,10 +408,10 @@ class _BadgeIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final image = Opacity(
+    final picture = Opacity(
       opacity: isUnlocked ? 1.0 : 0.6,
       child: Image.asset(
-        badge.iconPath,
+        image,
         fit: BoxFit.contain,
         errorBuilder: (context, error, stackTrace) => Icon(
           Icons.emoji_events,
@@ -400,7 +424,7 @@ class _BadgeIcon extends StatelessWidget {
     return SizedBox(
       width: size,
       height: size,
-      child: isUnlocked ? image : ColorFiltered(colorFilter: _greyscale, child: image),
+      child: isUnlocked ? picture : ColorFiltered(colorFilter: _greyscale, child: picture),
     );
   }
 }

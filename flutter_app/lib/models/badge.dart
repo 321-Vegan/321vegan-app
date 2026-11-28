@@ -1,3 +1,5 @@
+import 'veganuary/veganuary_rat.dart';
+
 class Badge {
   final String id;
   final String name;
@@ -15,11 +17,13 @@ class Badge {
     required this.requirement,
   });
 
+  /// [courseWeeks]: weeks of the Parcours 321 Vegan done.
   bool isUnlocked({
     required int productsSent,
     required DateTime? veganSince,
     required int supporterLevel,
     required int errorSolved,
+    int courseWeeks = 0,
   }) {
     switch (type) {
       case BadgeType.productsSent:
@@ -32,8 +36,15 @@ class Badge {
         return supporterLevel >= requirement;
       case BadgeType.errorReport:
         return errorSolved >= requirement;
+      case BadgeType.veganuaryCourse:
+        return courseWeeks >= requirement;
     }
   }
+
+  /// Its image: the course's one evolves with the weeks done.
+  String icon({int courseWeeks = 0}) => type == BadgeType.veganuaryCourse
+      ? VeganuaryRat.image(courseWeeks)
+      : iconPath;
 
   /// Progress toward unlocking this badge, from 0.0 to 1.0
   double getProgress({
@@ -41,6 +52,7 @@ class Badge {
     required DateTime? veganSince,
     required int supporterLevel,
     required int errorSolved,
+    int courseWeeks = 0,
   }) {
     double ratio;
     switch (type) {
@@ -58,6 +70,10 @@ class Badge {
       case BadgeType.errorReport:
         ratio = errorSolved / requirement;
         break;
+      // Up to the last stage, past its unlocking
+      case BadgeType.veganuaryCourse:
+        ratio = courseWeeks / VeganuaryRat.stages;
+        break;
     }
     return ratio.clamp(0.0, 1.0);
   }
@@ -69,6 +85,7 @@ class Badge {
     required DateTime? veganSince,
     required int supporterLevel,
     required int errorSolved,
+    int courseWeeks = 0,
   }) {
     switch (type) {
       case BadgeType.productsSent:
@@ -84,6 +101,8 @@ class Badge {
         return null;
       case BadgeType.errorReport:
         return '$errorSolved / $requirement';
+      case BadgeType.veganuaryCourse:
+        return '$courseWeeks / ${VeganuaryRat.stages} semaines';
     }
   }
 
@@ -109,6 +128,8 @@ class Badge {
           return 'Signaler une erreur';
         }
         return 'Signaler $requirement erreurs';
+      case BadgeType.veganuaryCourse:
+        return 'Terminer une semaine du Parcours 321 Vegan';
     }
   }
 }
@@ -118,6 +139,9 @@ enum BadgeType {
   veganYears,
   supporter,
   errorReport,
+
+  /// A single badge that evolves: the course's rat.
+  veganuaryCourse,
 }
 
 // Predefined badges
@@ -217,6 +241,17 @@ class Badges {
       iconPath: 'lib/assets/badges/sherlock.webp',
       type: BadgeType.errorReport,
       requirement: 1,
-    )
+    ),
+
+    // The Parcours 321 Vegan: its rat, dressed up a little more each week
+    Badge(
+      id: 'veganuary_course',
+      name: 'Parcours 321 Vegan',
+      description: 'Le rat du parcours, plus élégant à chaque semaine '
+          'terminée',
+      iconPath: 'lib/assets/images/rat/rat-1.webp',
+      type: BadgeType.veganuaryCourse,
+      requirement: 1,
+    ),
   ];
 }

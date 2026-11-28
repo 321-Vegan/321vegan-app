@@ -43,9 +43,6 @@ class VeganuaryWeek {
   /// days on alternating sides.
   final List<String> pathIllustrations;
 
-  /// Illustration of the badge earned once the week is done.
-  final String? badgeImage;
-
   /// Banner of the week's card in the list of weeks.
   final String? coverImage;
 
@@ -59,7 +56,6 @@ class VeganuaryWeek {
     required this.title,
     this.illustration,
     this.pathIllustrations = const [],
-    this.badgeImage,
     this.coverImage,
     required this.myths,
     required this.days,
@@ -72,7 +68,6 @@ class VeganuaryWeek {
       illustration: json['illustration'] as String?,
       pathIllustrations:
           List<String>.from(json['path_illustrations'] as List? ?? const []),
-      badgeImage: json['badge_image'] as String?,
       coverImage: json['cover_image'] as String?,
       myths: [
         for (final myth in json['myths'] as List? ?? const [])
