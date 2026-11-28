@@ -1686,9 +1686,9 @@ class VeganuaryDoneView extends StatelessWidget {
             ? 'Vous avez été là jour après jour, et ça paie : vous en savez '
                 'maintenant beaucoup plus.\nContinuez comme ça !'
             : nextAvailable
-                ? 'Leçon terminée, bien joué ! 🎉\nVous rattrapez votre '
+                ? 'Étape terminée, bien joué ! 🎉\nVous rattrapez votre '
                     'retard : le jour ${day + 1} vous attend déjà.'
-                : 'Leçon terminée, bien joué ! 🎉\nVous êtes allé·e '
+                : 'Étape terminée, bien joué ! 🎉\nVous êtes allé·e '
                     "jusqu'au bout aujourd'hui. Rendez-vous demain pour la "
                     'suite.';
     final yellowTitle =

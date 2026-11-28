@@ -68,9 +68,10 @@ class _VeganuaryRecipeUnlockedState extends State<VeganuaryRecipeUnlocked>
       ..forward();
   }
 
-  /// Straight to the fade out (unlocking first if it wasn't yet).
+  /// Straight to the fade out (unlocking first if it wasn't yet). Not by
+  /// setting the value: that stops the controller, the overlay would stay.
   void _skip() {
-    if (_controller.value < 0.82) _controller.value = 0.82;
+    if (_controller.value < 0.82) _controller.forward(from: 0.82);
   }
 
   @override

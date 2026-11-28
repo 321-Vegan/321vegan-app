@@ -130,6 +130,7 @@ class VeganuaryDownloads extends StatelessWidget {
           SizedBox(height: AppSpacing.item),
           VeganuaryDownloadCard(download: download),
         ],
+        SizedBox(height: AppSpacing.item),
         SheetOptionTile(
           card: true,
           icon: FontAwesomeIcons.trophy,

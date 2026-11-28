@@ -358,6 +358,13 @@ class _ProgressScreen extends StatelessWidget {
                     _DayDot(day: d, done: completedDays.contains(d)),
                 ],
               ),
+            const SizedBox(height: 10),
+            Text(
+              "Tout savoir sur le véganisme et l'alimentation végétale",
+              textAlign: TextAlign.center,
+              style: AppTextStyles.bodyBold11
+                  .copyWith(fontSize: 11, color: kTextPrimary),
+            ),
           ],
         ),
       ),

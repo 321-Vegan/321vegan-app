@@ -59,6 +59,10 @@ void main() {
     expect(find.text('Semaine 2 terminée !'), findsOneWidget);
     expect(find.text('15'), findsOneWidget);
     expect(find.text('14'), findsOneWidget);
+    expect(
+      find.text("Tout savoir sur le véganisme et l'alimentation végétale"),
+      findsOneWidget,
+    );
   });
 
   testWidgets('last day', (tester) async {
