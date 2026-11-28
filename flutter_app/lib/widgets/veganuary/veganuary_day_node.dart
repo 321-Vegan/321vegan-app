@@ -278,11 +278,10 @@ class _VeganuaryDayNodeState extends State<VeganuaryDayNode>
         widget.isNext && widget.state == VeganuaryDayState.available;
     Widget node = coin;
     if (hasRing) {
-      // Ring hugging the coin: 18 stroke + 14 gap on each side
-      final ringSize = width + 64.w;
-      node = SizedBox(
-        width: ringSize,
-        height: ringSize,
+      // Oval ring hugging the coin: 18 stroke + 14 gap on each side
+      final ringSize = Size(width + 64.w, faceHeight + depth + 64.w);
+      node = SizedBox.fromSize(
+        size: ringSize,
         child: Stack(
           alignment: Alignment.center,
           children: [
@@ -298,7 +297,7 @@ class _VeganuaryDayNodeState extends State<VeganuaryDayNode>
                 duration: const Duration(milliseconds: 700),
                 curve: Curves.easeOutCubic,
                 builder: (context, progress, _) => CustomPaint(
-                  size: Size.square(ringSize),
+                  size: ringSize,
                   painter: _RingPainter(
                     progress: progress,
                     color: primary,
@@ -311,9 +310,9 @@ class _VeganuaryDayNodeState extends State<VeganuaryDayNode>
           ],
         ),
       );
-      // Breathes, round like the ring, to show it's the one to do
+      // Breathes, oval like the ring, to show it's the one to do
       node = AttentionPulse(
-        radius: ringSize / 2,
+        shape: const OvalBorder(),
         color: primary,
         child: node,
       );

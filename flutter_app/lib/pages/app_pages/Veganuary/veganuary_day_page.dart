@@ -63,10 +63,10 @@ class _RecapScreen extends _Screen {
   const _RecapScreen();
 }
 
-/// A Veganuary day, page after page, under a progress bar. Done for the
-/// first time, it's saved when leaving its last content page, before a
-/// "N jour(s) !" page; opened again, it's just reread (with the idée reçue
-/// picked that day). Ends with the recap of the day, if it has one.
+/// A Veganuary day, page after page, under a progress bar, the recap of the
+/// day last if it has one. Done for the first time, it's saved when leaving
+/// that last page, before a "N jour(s) !" page ending it; opened again, it's
+/// just reread (with the idée reçue picked that day).
 class VeganuaryDayPage extends StatefulWidget {
   final VeganuaryWeek week;
   final VeganuaryDay day;
@@ -284,11 +284,11 @@ class _VeganuaryDayPageState extends State<VeganuaryDayPage> {
                         ];
                 }(),
         },
-      if (!_alreadyDone) const _DoneScreen(),
       if (widget.day.recap.isNotEmpty ||
           (widget.day.steps.any((step) => step is MythStep) &&
               widget.week.myths.any((myth) => myth.recap != null)))
         const _RecapScreen(),
+      if (!_alreadyDone) const _DoneScreen(),
     ];
   }
 
@@ -365,8 +365,8 @@ class _VeganuaryDayPageState extends State<VeganuaryDayPage> {
   }
 
   void _back() {
-    // Once saved (done or recap page), going back would only reopen the
-    // celebration or pages already read
+    // Once saved (the done page), going back would only reopen pages
+    // already read
     if (_index == 0 || _completed) {
       _close();
     } else {
@@ -389,8 +389,7 @@ class _VeganuaryDayPageState extends State<VeganuaryDayPage> {
   }
 
   String get _buttonLabel => switch (_screen) {
-        _DoneScreen() when !_isLast => 'Continuer',
-        _DoneScreen() || _RecapScreen() => 'Terminer',
+        _DoneScreen() || _RecapScreen() when _isLast => 'Terminer',
         _ when _isLast => 'Fermer',
         _ => 'Suivant',
       };

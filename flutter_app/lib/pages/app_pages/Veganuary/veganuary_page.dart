@@ -13,11 +13,9 @@ import '../../../themes/app_spacing.dart';
 import '../../../themes/app_text_styles.dart';
 import '../../../widgets/shared/app_background.dart';
 import '../../../widgets/shared/animated_reveal.dart';
-import '../../../widgets/shared/app_dialog.dart';
 import '../../../widgets/shared/empty_state_view.dart';
 import '../../../widgets/shared/icon_snack_bar.dart';
 import '../../../widgets/shared/info_box.dart';
-import '../../../widgets/shared/push_permission_prompt.dart';
 import '../../../widgets/shared/square_icon_button.dart';
 import '../../../widgets/veganuary/veganuary_day_node.dart';
 import '../../../widgets/veganuary/veganuary_downloads.dart';
@@ -333,7 +331,7 @@ class _VeganuaryPageState extends State<VeganuaryPage>
       await Future.delayed(_weekChangeDuration * 0.5);
       if (mounted) await _playIntro();
     }
-    if (progress.nextDay == 2) await _offerReminder();
+    if (progress.nextDay == 2) await _askReminderPermission();
     // The last one: the trophy turns yellow (on its own), confetti, then
     // what to keep appears
     if (finished && animate && mounted) {
@@ -345,32 +343,14 @@ class _VeganuaryPageState extends State<VeganuaryPage>
     }
   }
 
-  /// At the end of day 1 (once only): the morning reminder, off unless
-  /// asked for. Can be changed later from the list of weeks.
-  Future<void> _offerReminder() async {
-    if (await VeganuaryReminderService.isEnabled() != null) return;
+  /// At the end of day 1: the morning reminder is on by default, the phone
+  /// asks for the notifications if they're not allowed yet (once only).
+  /// Turned off in the app's settings.
+  Future<void> _askReminderPermission() async {
     // Once the bubble has moved on to day 2
     await Future.delayed(const Duration(milliseconds: 500));
     if (!mounted) return;
-    final accepted = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AppDialog(
-        image: 'lib/assets/images/characters/avocado.webp',
-        title: 'Un petit rappel chaque matin ?',
-        message: 'On vous prévient à 10h quand un nouveau jour vous attend. '
-            "Pas de rappel les jours où vous l'avez déjà commencé.",
-        primaryLabel: 'Oui, je veux bien',
-        onPrimary: () => Navigator.of(ctx).pop(true),
-        secondaryLabel: 'Non merci',
-        onSecondary: () => Navigator.of(ctx).pop(false),
-      ),
-    );
-    if (accepted != true) {
-      await VeganuaryReminderService.disable();
-      return;
-    }
-    final granted = await VeganuaryReminderService.enable();
-    if (!granted && mounted) showPushBlockedSnackBar(context);
+    await VeganuaryReminderService.askPermissionOnce();
   }
 
   Future<void> _openWeeks() async {

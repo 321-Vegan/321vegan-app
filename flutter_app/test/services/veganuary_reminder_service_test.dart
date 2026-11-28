@@ -17,33 +17,33 @@ void main() {
       );
     });
 
-    test('from the morning the next day opens, at 10h, a week ahead', () {
+    test('from the morning the next day opens, at 8h, a week ahead', () {
       final dates = VeganuaryReminderService.plannedDates(dayOneDone,
           now: DateTime(2026, 2, 2, 21));
-      expect(dates.first, DateTime(2026, 2, 3, 10));
+      expect(dates.first, DateTime(2026, 2, 3, 8));
       expect(dates, hasLength(7));
-      expect(dates.last, DateTime(2026, 2, 9, 10));
+      expect(dates.last, DateTime(2026, 2, 9, 8));
     });
 
-    test('this morning too when a day is open, if before 10h', () {
+    test('this morning too when a day is open, if before 8h', () {
+      final dates = VeganuaryReminderService.plannedDates(dayOneDone,
+          now: DateTime(2026, 2, 4, 7));
+      expect(dates.first, DateTime(2026, 2, 4, 8));
+    });
+
+    test('not this morning once past 8h', () {
       final dates = VeganuaryReminderService.plannedDates(dayOneDone,
           now: DateTime(2026, 2, 4, 9));
-      expect(dates.first, DateTime(2026, 2, 4, 10));
-    });
-
-    test('not this morning once past 10h', () {
-      final dates = VeganuaryReminderService.plannedDates(dayOneDone,
-          now: DateTime(2026, 2, 4, 11));
-      expect(dates.first, DateTime(2026, 2, 5, 10));
+      expect(dates.first, DateTime(2026, 2, 5, 8));
     });
 
     test('not this morning when today\'s day was already opened', () {
       final dates = VeganuaryReminderService.plannedDates(
         dayOneDone,
         lastOpened: DateTime(2026, 2, 4),
-        now: DateTime(2026, 2, 4, 8),
+        now: DateTime(2026, 2, 4, 7),
       );
-      expect(dates.first, DateTime(2026, 2, 5, 10));
+      expect(dates.first, DateTime(2026, 2, 5, 8));
     });
 
     test('started in January, from the next morning once caught up', () {
@@ -54,7 +54,7 @@ void main() {
       }
       final dates = VeganuaryReminderService.plannedDates(progress,
           now: DateTime(2026, 1, 5, 21));
-      expect(dates.first, DateTime(2026, 1, 6, 10));
+      expect(dates.first, DateTime(2026, 1, 6, 8));
     });
 
     test('none once the course is over', () {

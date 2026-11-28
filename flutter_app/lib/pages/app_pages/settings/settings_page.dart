@@ -9,6 +9,7 @@ import '../../../services/auth_service.dart';
 import '../../../services/b12_reminder_service.dart';
 import '../../../services/badge_service.dart';
 import '../../../services/push_notification_service.dart';
+import '../../../services/veganuary_launch.dart';
 import '../../../widgets/auth/change_email_modal.dart';
 import '../../../widgets/auth/change_password_modal.dart';
 import '../../../widgets/auth/profile_sheet.dart';
@@ -26,6 +27,7 @@ import '../../../widgets/shared/shine_wrapper.dart';
 import '../../../widgets/shared/social_feedback_buttons.dart';
 import '../../../widgets/shared/vegan_since_date_modal.dart';
 import '../../../widgets/theme/theme_selector_modal.dart';
+import '../../../widgets/veganuary/veganuary_reminder_toggle.dart';
 import '../../../main.dart';
 import '../home.dart';
 import '../Profile/auth_gate_page.dart';
@@ -643,6 +645,19 @@ class _SettingsPageState extends State<SettingsPage> {
             ],
           ),
           SizedBox(height: AppSpacing.section),
+          // Once the course is open (its tab shows a teaser before)
+          ValueListenableBuilder<bool>(
+            valueListenable: VeganuaryLaunch.isOpen,
+            builder: (context, open, _) => !open
+                ? const SizedBox.shrink()
+                : Padding(
+                    padding: EdgeInsets.only(bottom: AppSpacing.section),
+                    child: const SettingsSection(
+                      title: 'Parcours 321 Vegan',
+                      children: [VeganuaryReminderToggle()],
+                    ),
+                  ),
+          ),
           SettingsSection(
             title: 'Communauté',
             children: [

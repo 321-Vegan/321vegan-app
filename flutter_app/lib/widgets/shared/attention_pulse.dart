@@ -9,13 +9,17 @@ class AttentionPulse extends StatefulWidget {
 
   /// Corner radius of the halo, the child's own.
   final double radius;
+
+  /// The halo's shape when not a squircle of [radius] (e.g. an oval).
+  final ShapeBorder? shape;
   final Color color;
   final bool enabled;
 
   const AttentionPulse({
     super.key,
     required this.child,
-    required this.radius,
+    this.radius = 0,
+    this.shape,
     required this.color,
     this.enabled = true,
   });
@@ -80,7 +84,8 @@ class _AttentionPulseState extends State<AttentionPulse>
                   child: DecoratedBox(
                     decoration: ShapeDecoration(
                       color: widget.color.withValues(alpha: 0.45 * (1 - t)),
-                      shape: squircleBorder(radius: widget.radius),
+                      shape:
+                          widget.shape ?? squircleBorder(radius: widget.radius),
                     ),
                   ),
                 ),

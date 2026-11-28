@@ -107,6 +107,55 @@ class _VeganuaryWelcomeModalState extends State<VeganuaryWelcomeModal> {
     );
   }
 
+  Widget _buildStep(_Step step) {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 24.w),
+      // Scrolls on small screens (the disclaimer is long)
+      child: SingleChildScrollView(
+        child: Column(
+          children: [
+            Text(
+              step.title,
+              style: AppTextStyles.baloo26,
+              textAlign: TextAlign.center,
+            ),
+            SizedBox(height: 48.h),
+            if (step.image != null) ...[
+              Image.asset(step.image!, height: 380.h),
+              SizedBox(height: 48.h),
+            ],
+            Text(
+              step.text,
+              textAlign: TextAlign.center,
+              style:
+                  AppTextStyles.bodyRegular15.copyWith(color: Colors.grey[600]),
+            ),
+            if (step.discord) ...[
+              SizedBox(height: 36.h),
+              AppButton(
+                label: 'Rejoindre le Discord',
+                icon: FontAwesomeIcons.discord,
+                compact: true,
+                backgroundColor: kAccentYellow,
+                onPressed: () => openExternalUrl(
+                    context, Uri.parse(VeganuaryService.discordUrl)),
+              ),
+            ],
+            if (step.details != null) ...[
+              SizedBox(height: 24.h),
+              Text(
+                step.details!,
+                textAlign: TextAlign.center,
+                style: AppTextStyles.bodyRegular13
+                    .copyWith(color: Colors.grey[600]),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final primary = Theme.of(context).colorScheme.primary;
@@ -115,63 +164,34 @@ class _VeganuaryWelcomeModalState extends State<VeganuaryWelcomeModal> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          SizedBox(
-            height: 900.h,
-            child: PageView.builder(
-              controller: _pageController,
-              itemCount: _steps.length,
-              onPageChanged: (page) => setState(() => _page = page),
-              itemBuilder: (context, index) {
-                final step = _steps[index];
-                return Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 24.w),
-                  // Scrolls on small screens (the disclaimer is long)
-                  child: Center(
-                    child: SingleChildScrollView(
-                      child: Column(
-                        children: [
-                          Text(
-                            step.title,
-                            style: AppTextStyles.baloo26,
-                            textAlign: TextAlign.center,
-                          ),
-                          SizedBox(height: 48.h),
-                          if (step.image != null) ...[
-                            Image.asset(step.image!, height: 380.h),
-                            SizedBox(height: 48.h),
-                          ],
-                          Text(
-                            step.text,
-                            textAlign: TextAlign.center,
-                            style: AppTextStyles.bodyRegular15
-                                .copyWith(color: Colors.grey[600]),
-                          ),
-                          if (step.discord) ...[
-                            SizedBox(height: 36.h),
-                            AppButton(
-                              label: 'Rejoindre le Discord',
-                              icon: FontAwesomeIcons.discord,
-                              compact: true,
-                              backgroundColor: kAccentYellow,
-                              onPressed: () => openExternalUrl(context,
-                                  Uri.parse(VeganuaryService.discordUrl)),
-                            ),
-                          ],
-                          if (step.details != null) ...[
-                            SizedBox(height: 24.h),
-                            Text(
-                              step.details!,
-                              textAlign: TextAlign.center,
-                              style: AppTextStyles.bodyRegular13
-                                  .copyWith(color: Colors.grey[600]),
-                            ),
-                          ],
-                        ],
-                      ),
+          // As tall as the tallest step (laid out hidden underneath), the
+          // shorter ones centered in it; scrolls past 65% of the screen
+          ConstrainedBox(
+            constraints: BoxConstraints(
+                maxHeight: MediaQuery.sizeOf(context).height * 0.65),
+            child: SizedBox(
+              width: double.infinity,
+              child: Stack(
+                children: [
+                  for (final step in _steps)
+                    Visibility(
+                      visible: false,
+                      maintainSize: true,
+                      maintainAnimation: true,
+                      maintainState: true,
+                      child: _buildStep(step),
+                    ),
+                  Positioned.fill(
+                    child: PageView.builder(
+                      controller: _pageController,
+                      itemCount: _steps.length,
+                      onPageChanged: (page) => setState(() => _page = page),
+                      itemBuilder: (context, index) =>
+                          Center(child: _buildStep(_steps[index])),
                     ),
                   ),
-                );
-              },
+                ],
+              ),
             ),
           ),
           SizedBox(height: 24.h),

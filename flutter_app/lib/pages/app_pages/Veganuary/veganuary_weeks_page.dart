@@ -11,10 +11,8 @@ import '../../../themes/app_shapes.dart';
 import '../../../themes/app_spacing.dart';
 import '../../../themes/app_text_styles.dart';
 import '../../../widgets/shared/app_background.dart';
-import '../../../widgets/settings/settings_toggle_tile.dart';
 import '../../../widgets/shared/app_button.dart';
 import '../../../widgets/shared/icon_snack_bar.dart';
-import '../../../widgets/shared/push_permission_prompt.dart';
 import '../../../widgets/veganuary/saturation_filter.dart';
 import '../../../widgets/veganuary/veganuary_downloads.dart';
 import '../../../widgets/veganuary/veganuary_progress_bar.dart';
@@ -92,8 +90,6 @@ class _VeganuaryWeeksPageState extends State<VeganuaryWeeksPage> {
             padding: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 8.h,
                 AppSpacing.pageHorizontal, 32.h),
             children: [
-              const _ReminderToggle(),
-              SizedBox(height: AppSpacing.section),
               for (final week in weeks) ...[
                 _WeekCard(
                   week: week,
@@ -127,7 +123,7 @@ class _VeganuaryWeeksPageState extends State<VeganuaryWeeksPage> {
                     TextButton(
                       onPressed: () => _debug(() async {
                         await VeganuaryService.reset();
-                        // The reminder is offered again at the end of day 1
+                        // The end of day 1 asks its permission again
                         await VeganuaryReminderService.reset();
                       }, 'Parcours réinitialisé'),
                       child: const Text('Debug : réinitialiser'),
@@ -157,48 +153,6 @@ class _VeganuaryWeeksPageState extends State<VeganuaryWeeksPage> {
           ),
         ),
       ),
-    );
-  }
-}
-
-/// The morning reminder on or off (offered at the end of day 1).
-class _ReminderToggle extends StatefulWidget {
-  const _ReminderToggle();
-
-  @override
-  State<_ReminderToggle> createState() => _ReminderToggleState();
-}
-
-class _ReminderToggleState extends State<_ReminderToggle> {
-  bool _enabled = false;
-
-  @override
-  void initState() {
-    super.initState();
-    VeganuaryReminderService.isEnabled().then((enabled) {
-      if (mounted) setState(() => _enabled = enabled ?? false);
-    });
-  }
-
-  Future<void> _toggle(bool value) async {
-    setState(() => _enabled = value);
-    if (!value) {
-      await VeganuaryReminderService.disable();
-      return;
-    }
-    final granted = await VeganuaryReminderService.enable();
-    if (granted || !mounted) return;
-    setState(() => _enabled = false);
-    showPushBlockedSnackBar(context);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return SettingsToggleTile(
-      title: 'Rappel chaque matin à 10h',
-      subtitle: 'Sauf les jours où vous avez déjà commencé',
-      value: _enabled,
-      onChanged: _toggle,
     );
   }
 }

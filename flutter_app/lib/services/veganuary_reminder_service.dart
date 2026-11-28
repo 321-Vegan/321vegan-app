@@ -7,7 +7,8 @@ import 'notification_service.dart';
 import 'veganuary_launch.dart';
 import 'veganuary_service.dart';
 
-/// Veganuary daily reminder, opt-in (offered at the end of day 1): at 10h,
+/// Veganuary daily reminder, on by default (the permission it needs is
+/// asked at the end of day 1), turned off in the app's settings: at 8h,
 /// "votre jour N vous attend", unless the user already opened that day's
 /// Veganuary before.
 ///
@@ -28,9 +29,9 @@ class VeganuaryReminderService {
   static const int _openingNotificationId = 3098;
   static const String _openingKey = 'veganuary_opening_reminder';
   static const int _daysAhead = 7;
-  static const int _hour = 10;
+  static const int _hour = 8;
 
-  /// Absent: never asked.
+  /// Absent: on, its permission not asked yet.
   static const String _enabledKey = 'veganuary_reminders_enabled';
 
   /// Last day (yyyy-mm-dd) a day not done yet was opened.
@@ -38,10 +39,18 @@ class VeganuaryReminderService {
 
   static final NotificationService _notificationService = NotificationService();
 
-  /// Null if the user was never asked.
-  static Future<bool?> isEnabled() async {
+  /// On unless turned off (or its permission refused).
+  static Future<bool> isEnabled() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getBool(_enabledKey);
+    return prefs.getBool(_enabledKey) ?? true;
+  }
+
+  /// End of day 1: asks the permission the reminder needs, once, unless it
+  /// was turned off already. Nothing shown when it's granted already.
+  static Future<void> askPermissionOnce() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.containsKey(_enabledKey)) return;
+    await enable();
   }
 
   /// Asks the OS permission (call it from a user action). False if refused:
@@ -55,15 +64,14 @@ class VeganuaryReminderService {
     return granted;
   }
 
-  /// Also for "Non merci": the offer isn't made again.
   static Future<void> disable() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_enabledKey, false);
     await _cancelAll();
   }
 
-  /// Debug: as if never asked (with the progress reset, so day 1 offers
-  /// it again).
+  /// Debug: as if never asked (with the progress reset, so the end of day 1
+  /// asks the permission again).
   static Future<void> reset() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_enabledKey);
@@ -84,7 +92,7 @@ class VeganuaryReminderService {
   static Future<void> reschedule() async {
     try {
       await _cancelAll();
-      if (await isEnabled() != true) return;
+      if (!await isEnabled()) return;
       if (!await _notificationService.areNotificationsEnabled()) return;
 
       final prefs = await SharedPreferences.getInstance();
@@ -110,7 +118,7 @@ class VeganuaryReminderService {
   }
 
   /// Debug: the reminder in a few seconds, to see it (and tap it) without
-  /// waiting until 10h — a simulator's clock can't be changed.
+  /// waiting until 8h — a simulator's clock can't be changed.
   static Future<void> showTestSoon() async {
     await _notificationService.requestPermissions();
     final progress = await VeganuaryService.loadProgress();
@@ -135,9 +143,9 @@ class VeganuaryReminderService {
     );
   }
 
-  /// The mornings (10h) to remind on, from [now]: from the day the next
+  /// The mornings (8h) to remind on, from [now]: from the day the next
   /// day opens (today when it's open already), but not today once a day
-  /// was opened today. None before day 1 is done (the reminder is offered
+  /// was opened today. None before day 1 is done (its permission is asked
   /// at its end), nor once the course is over.
   @visibleForTesting
   static List<DateTime> plannedDates(
@@ -185,7 +193,7 @@ class VeganuaryReminderService {
     await _notificationService.cancelNotification(_openingNotificationId);
   }
 
-  /// Plans the opening reminder again, at [VeganuaryLaunch.opensAt] (10h
+  /// Plans the opening reminder again, at [VeganuaryLaunch.opensAt] (8h
   /// that day): the date may have changed on the API.
   static Future<void> rescheduleOpeningReminder() async {
     try {

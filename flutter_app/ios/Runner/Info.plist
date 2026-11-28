@@ -45,6 +45,8 @@
 	<string>This app needs access to location to add products to the vegandex</string>
 	<key>NSCameraUsageDescription</key>
 	<string>This app needs camera access to scan products barcodes</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Pour enregistrer dans vos photos les images de l'app : recettes, stories, certificat.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>

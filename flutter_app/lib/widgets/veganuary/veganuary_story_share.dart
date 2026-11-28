@@ -45,17 +45,6 @@ class _VeganuaryShareProgressButtonState
     extends State<VeganuaryShareProgressButton> {
   bool _sharing = false;
 
-  String get _shareText {
-    final day = widget.day;
-    const end = "de l'app 321 Vegan, disponible sur iOS et Android 🌱 "
-        'https://321vegan.fr';
-    if (day >= widget.totalDays) {
-      return "J'ai terminé les ${widget.totalDays} jours du parcours $end";
-    }
-    if (day == 1) return "J'ai commencé le parcours $end";
-    return 'Jour $day du parcours $end';
-  }
-
   Future<void> _share(BuildContext buttonContext) async {
     if (_sharing) return;
     setState(() => _sharing = true);
@@ -83,7 +72,10 @@ class _VeganuaryShareProgressButtonState
       );
       if (files.isEmpty || !buttonContext.mounted) return;
 
-      await shareImageFiles(buttonContext, files, text: _shareText);
+      // The image alone: with a text, Instagram only offers to send it in a
+      // message, not to post it as a story (the app's name and site are on
+      // the image)
+      await shareImageFiles(buttonContext, files);
     } finally {
       if (mounted) setState(() => _sharing = false);
     }
