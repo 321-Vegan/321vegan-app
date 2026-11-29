@@ -25,6 +25,16 @@ const String _defaultMythTitle =
 /// Idées reçues offered to pick from.
 const int _mythChoices = 5;
 
+/// A day of steps all of kinds this version doesn't know (left out, see
+/// VeganuaryWeek.fromRemoteJson): shown instead, the day can still be done.
+const VeganuaryInfo _updateNeeded = VeganuaryInfo(
+  title: "Mettez l'app à jour",
+  blocks: [
+    TextBlock("Ce jour a du contenu que cette version de l'app ne sait pas "
+        'encore afficher. Mettez-la à jour pour le découvrir !'),
+  ],
+);
+
 /// One screen of the day. A myth step makes two: the pick, then the answer.
 sealed class _Screen {
   const _Screen();
@@ -261,7 +271,7 @@ class _VeganuaryDayPageState extends State<VeganuaryDayPage> {
       for (final entry in widget.progress.pickedMyths.entries)
         if (entry.key != widget.day.number) entry.value,
     };
-    return [
+    final content = [
       for (final step in widget.day.steps)
         ...switch (step) {
           QuizStep() => [_QuizScreen(step)],
@@ -288,6 +298,10 @@ class _VeganuaryDayPageState extends State<VeganuaryDayPage> {
                         ];
                 }(),
         },
+    ];
+    return [
+      // Never no page before the done one: it needs the day saved
+      if (content.isEmpty) const _InfoScreen(_updateNeeded) else ...content,
       if (widget.day.recap.isNotEmpty ||
           (widget.day.steps.any((step) => step is MythStep) &&
               widget.week.myths.any((myth) => myth.recap != null)))

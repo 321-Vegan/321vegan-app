@@ -130,7 +130,7 @@ class _OpeningReminderButtonState extends State<_OpeningReminderButton> {
                   SizedBox(width: 20.w),
                   Flexible(
                     child: Text(
-                      'Tu recevras une notification le ${widget.date} !',
+                      'Vous recevrez une notification le ${widget.date} !',
                       style: AppTextStyles.bodyBold15
                           .copyWith(color: kTextPrimary),
                     ),

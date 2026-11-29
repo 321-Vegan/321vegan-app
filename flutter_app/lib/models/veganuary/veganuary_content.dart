@@ -507,7 +507,8 @@ sealed class VeganuaryBlock {
         );
       case 'grid':
         return GridBlock(
-          columns: json['columns'] as int? ?? 2,
+          // At least one (laid out row after row, `columns` at a time)
+          columns: (json['columns'] as int? ?? 2).clamp(1, 4),
           items: [
             for (final item in json['items'] as List)
               GridItem.fromJson(item as Map<String, dynamic>),

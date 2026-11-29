@@ -286,6 +286,20 @@ void main() {
       // Strict again afterwards
       expect(() => VeganuaryWeek.fromJson(week()), throwsFormatException);
     });
+
+    test('a grid has at least one column', () {
+      GridBlock grid(int columns) => VeganuaryBlock.fromJson({
+            'type': 'grid',
+            'columns': columns,
+            'items': [
+              {'label': 'Carte'},
+            ],
+          }) as GridBlock;
+      // Laid out `columns` cards at a time: 0 would never end
+      expect(grid(0).columns, 1);
+      expect(grid(-2).columns, 1);
+      expect(grid(2).columns, 2);
+    });
   });
 
   group('Grid card links', () {
