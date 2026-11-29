@@ -104,11 +104,6 @@ class _OpeningReminderButtonState extends State<_OpeningReminderButton> {
     }
   }
 
-  Future<void> _cancel() async {
-    await VeganuaryReminderService.cancelOpeningReminder();
-    if (mounted) setState(() => _set = false);
-  }
-
   @override
   Widget build(BuildContext context) {
     final set = _set;
@@ -141,16 +136,6 @@ class _OpeningReminderButtonState extends State<_OpeningReminderButton> {
                     ),
                   ),
                 ],
-              ),
-              TextButton(
-                onPressed: _cancel,
-                child: Text(
-                  'Annuler le rappel',
-                  style: AppTextStyles.bodyRegular13.copyWith(
-                    color: Colors.grey[700],
-                    decoration: TextDecoration.underline,
-                  ),
-                ),
               ),
             ],
           ),
@@ -199,7 +184,7 @@ class _CountdownState extends State<_Countdown> {
         _CountdownTile(value: days, label: days > 1 ? 'jours' : 'jour'),
         _CountdownTile(value: hours, label: hours > 1 ? 'heures' : 'heure'),
         _CountdownTile(value: minutes, label: 'min'),
-        _CountdownTile(value: seconds, label: 's'),
+        _CountdownTile(value: seconds, label: 'sec'),
       ],
     );
   }

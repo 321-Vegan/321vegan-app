@@ -775,7 +775,11 @@ class _VeganuaryGrid extends StatelessWidget {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => _GridDetailsSheet(item: item),
+      builder: (_) => _InfoSheet(
+        info: item.details!,
+        emoji: item.emoji,
+        button: item.detailsButton,
+      ),
     );
     // Read, however it was closed (button, swipe down, tap outside)
     onCardSeen?.call(item);
@@ -1026,16 +1030,24 @@ class _GridCard extends StatelessWidget {
   }
 }
 
-/// A grid card's details, opened from it in a bottom sheet: scrolls when
-/// longer than most of the screen (testimonials, cards with photos).
-class _GridDetailsSheet extends StatelessWidget {
-  final GridItem item;
+/// Information in a bottom sheet (a grid card's details, an idée reçue
+/// read again): scrolls when longer than most of the screen
+/// (testimonials, cards with photos).
+class _InfoSheet extends StatelessWidget {
+  final VeganuaryInfo info;
 
-  const _GridDetailsSheet({required this.item});
+  /// Big, above the title: not only text (testimonials).
+  final String? emoji;
+
+  /// The label of the button closing it, "J'ai compris" by default.
+  final String? button;
+
+  const _InfoSheet({required this.info, this.emoji, this.button});
 
   @override
   Widget build(BuildContext context) {
-    final details = item.details!;
+    final details = info;
+    final emoji = this.emoji;
     final media = MediaQuery.of(context);
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: media.size.height * 0.85),
@@ -1058,7 +1070,7 @@ class _GridDetailsSheet extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         // The card's emoji, big: not only text (testimonials)
-                        if (item.emoji != null) ...[
+                        if (emoji != null) ...[
                           Center(
                             child: Container(
                               width: 200.w,
@@ -1071,7 +1083,7 @@ class _GridDetailsSheet extends StatelessWidget {
                                     .withValues(alpha: 0.12),
                                 shape: BoxShape.circle,
                               ),
-                              child: Text(item.emoji!,
+                              child: Text(emoji,
                                   style: TextStyle(fontSize: 96.sp)),
                             ),
                           ),
@@ -1097,7 +1109,7 @@ class _GridDetailsSheet extends StatelessWidget {
               SizedBox(
                 width: double.infinity,
                 child: AppButton(
-                  label: item.detailsButton ?? "J'ai compris",
+                  label: button ?? "J'ai compris",
                   backgroundColor: Theme.of(context).colorScheme.primary,
                   onPressed: () => Navigator.of(context).pop(),
                 ),
@@ -1110,12 +1122,16 @@ class _GridDetailsSheet extends StatelessWidget {
   }
 }
 
-/// The idées reçues to pick from.
+/// The idées reçues to pick from, then the ones picked the days before:
+/// checked and greyed out, with their summary, to be read again.
 class VeganuaryMythPicker extends StatelessWidget {
   final String title;
   final List<VeganuaryMyth> myths;
   final String? selectedId;
   final ValueChanged<String> onSelected;
+
+  /// Picked the days before, in order.
+  final List<VeganuaryMyth> seen;
 
   /// Above the title: what kind of page it is.
   final Widget? tag;
@@ -1126,8 +1142,18 @@ class VeganuaryMythPicker extends StatelessWidget {
     required this.myths,
     required this.selectedId,
     required this.onSelected,
+    this.seen = const [],
     this.tag,
   });
+
+  Future<void> _readAgain(BuildContext context, VeganuaryMyth myth) {
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => _InfoSheet(info: myth.answer, button: 'Fermer'),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1168,7 +1194,96 @@ class VeganuaryMythPicker extends StatelessWidget {
             ),
           ],
         ),
+        if (seen.isNotEmpty) ...[
+          SizedBox(height: AppSpacing.section),
+          Text('Vues précédemment', style: AppTextStyles.baloo22),
+          SizedBox(height: AppSpacing.afterTitle),
+          for (final myth in seen) ...[
+            _SeenMythCard(myth: myth, onTap: () => _readAgain(context, myth)),
+            SizedBox(height: AppSpacing.item),
+          ],
+        ],
       ],
+    );
+  }
+}
+
+/// An idée reçue picked a day before: checked and greyed out, its summary
+/// (its recap's points) under it, its answer read again when tapped.
+class _SeenMythCard extends StatelessWidget {
+  final VeganuaryMyth myth;
+  final VoidCallback onTap;
+
+  const _SeenMythCard({required this.myth, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final grey = Colors.grey[600]!;
+    final bullets = myth.recap?.bullets ?? const <String>[];
+    return Semantics(
+      button: true,
+      label: '${myth.label}, déjà vue. Relire la réponse',
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: EdgeInsets.symmetric(horizontal: 51.w, vertical: 45.h),
+          decoration: ShapeDecoration(
+            color: kLockedFill.withValues(alpha: 0.35),
+            shape: squircleBorder(
+              radius: 48.r,
+              side: const BorderSide(color: kBorderDefault, width: 1.5),
+            ),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 66.w,
+                height: 66.w,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: kLockedContent,
+                ),
+                child: Icon(Icons.check_rounded,
+                    color: Colors.white, size: 46.sp),
+              ),
+              SizedBox(width: 39.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      myth.label,
+                      style: AppTextStyles.bodyBold15.copyWith(color: grey),
+                    ),
+                    for (final bullet in bullets) ...[
+                      SizedBox(height: 12.h),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('•  ',
+                              style: AppTextStyles.bodyRegular13
+                                  .copyWith(color: grey)),
+                          Expanded(
+                            child: VeganuaryRichText(
+                              bullet,
+                              style: AppTextStyles.bodyRegular13
+                                  .copyWith(color: grey),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              SizedBox(width: 18.w),
+              Icon(Icons.chevron_right_rounded, color: grey, size: 60.sp),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

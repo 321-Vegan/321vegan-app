@@ -43,7 +43,10 @@ class _InfoScreen extends _Screen {
 class _MythPickScreen extends _Screen {
   final String title;
   final List<VeganuaryMyth> pool;
-  const _MythPickScreen(this.title, this.pool);
+
+  /// Picked the days before, in order: to be read again.
+  final List<VeganuaryMyth> seen;
+  const _MythPickScreen(this.title, this.pool, this.seen);
 }
 
 class _MythAnswerScreen extends _Screen {
@@ -279,7 +282,8 @@ class _VeganuaryDayPageState extends State<VeganuaryDayPage> {
                   return pool.isEmpty
                       ? <_Screen>[]
                       : [
-                          _MythPickScreen(title ?? _defaultMythTitle, pool),
+                          _MythPickScreen(
+                              title ?? _defaultMythTitle, pool, _seenMyths),
                           const _MythAnswerScreen(),
                         ];
                 }(),
@@ -289,6 +293,18 @@ class _VeganuaryDayPageState extends State<VeganuaryDayPage> {
               widget.week.myths.any((myth) => myth.recap != null)))
         const _RecapScreen(),
       if (!_alreadyDone) const _DoneScreen(),
+    ];
+  }
+
+  /// The idées reçues of the week picked the days before, in order.
+  List<VeganuaryMyth> get _seenMyths {
+    final picked = widget.progress.pickedMyths.entries
+        .where((entry) => entry.key != widget.day.number)
+        .toList()
+      ..sort((a, b) => a.key.compareTo(b.key));
+    return [
+      for (final entry in picked)
+        if (widget.week.mythById(entry.value) case final myth?) myth,
     ];
   }
 
@@ -447,9 +463,11 @@ class _VeganuaryDayPageState extends State<VeganuaryDayPage> {
           recipe: recipe,
           tag: _tag('Recette', FontAwesomeIcons.bowlFood),
         ),
-      _MythPickScreen(:final title, :final pool) => VeganuaryMythPicker(
+      _MythPickScreen(:final title, :final pool, :final seen) =>
+        VeganuaryMythPicker(
           title: title,
           myths: pool,
+          seen: seen,
           selectedId: _mythId,
           onSelected: _pickMyth,
           tag: _tag('Idée reçue', FontAwesomeIcons.comments),

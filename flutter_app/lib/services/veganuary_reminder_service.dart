@@ -187,12 +187,6 @@ class VeganuaryReminderService {
     return true;
   }
 
-  static Future<void> cancelOpeningReminder() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(_openingKey);
-    await _notificationService.cancelNotification(_openingNotificationId);
-  }
-
   /// Plans the opening reminder again, at [VeganuaryLaunch.opensAt] (8h
   /// that day): the date may have changed on the API.
   static Future<void> rescheduleOpeningReminder() async {
