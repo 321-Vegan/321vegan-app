@@ -247,8 +247,7 @@ class Badges {
     Badge(
       id: 'veganuary_course',
       name: 'Parcours 321 Vegan',
-      description: 'Le rat du parcours, plus élégant à chaque semaine '
-          'terminée',
+      description: 'Le rat du parcours, plus élégant chaque semaine',
       iconPath: 'lib/assets/images/rat/rat-1.webp',
       type: BadgeType.veganuaryCourse,
       requirement: 1,

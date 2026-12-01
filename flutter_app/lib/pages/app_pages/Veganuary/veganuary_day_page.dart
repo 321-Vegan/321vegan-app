@@ -22,9 +22,6 @@ import '../../../widgets/veganuary/veganuary_step_views.dart';
 const String _defaultMythTitle =
     'Quelle idée reçue voudriez-vous apprendre à contrer ?';
 
-/// Idées reçues offered to pick from.
-const int _mythChoices = 5;
-
 /// A day of steps all of kinds this version doesn't know (left out, see
 /// VeganuaryWeek.fromRemoteJson): shown instead, the day can still be done.
 const VeganuaryInfo _updateNeeded = VeganuaryInfo(
@@ -281,14 +278,11 @@ class _VeganuaryDayPageState extends State<VeganuaryDayPage> {
               // Reread: straight to the answer picked that day, if any
               ? [if (_mythId != null) const _MythAnswerScreen()]
               : () {
-                  // A few of those left, picked at random, so the list
-                  // stays short and changes from day to day
-                  final pool = (widget.week.myths
-                          .where((myth) => !pickedElsewhere.contains(myth.id))
-                          .toList()
-                        ..shuffle())
-                      .take(_mythChoices)
-                      .toList();
+                  // All those left, in an order that changes from day to day
+                  final pool = widget.week.myths
+                      .where((myth) => !pickedElsewhere.contains(myth.id))
+                      .toList()
+                    ..shuffle();
                   return pool.isEmpty
                       ? <_Screen>[]
                       : [
