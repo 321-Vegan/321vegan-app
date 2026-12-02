@@ -5,9 +5,11 @@ import 'package:vegan_app/themes/app_text_styles.dart';
 import '../../../helpers/preference_helper.dart';
 import '../../../models/seasonal_theme.dart';
 import '../../../models/user.dart';
+import '../../../models/vegandex_progress.dart';
 import '../../../services/auth_service.dart';
 import '../../../services/b12_reminder_service.dart';
 import '../../../services/badge_service.dart';
+import '../../../services/products_of_interest_cache.dart';
 import '../../../services/push_notification_service.dart';
 import '../../../services/veganuary_launch.dart';
 import '../../../widgets/auth/change_email_modal.dart';
@@ -38,6 +40,7 @@ import '../Profile/remerciements_page.dart';
 import '../../../widgets/b12/b12_reminder_settings_modal.dart';
 import '../Scan/scan_history_page.dart';
 import '../Scan/sent_products_page.dart';
+import '../Vegandex/vegandex_page.dart';
 import 'package:vegan_app/services/subscription_service.dart';
 import '../Profile/error_reports_page.dart';
 import '../Profile/my_contributions_page.dart';
@@ -58,6 +61,9 @@ class _SettingsPageState extends State<SettingsPage> {
   User? _user;
   String? _avatar;
   bool _isLoading = true;
+
+  /// "25/37" on the Vegandex row, null until loaded (or without products).
+  VegandexProgress? _vegandexProgress;
 
   bool _b12RemindersEnabled = false;
   DateTime? _b12NextReminder;
@@ -136,6 +142,16 @@ class _SettingsPageState extends State<SettingsPage> {
       _avatar = avatar;
       _user = user;
     });
+    if (user != null) _loadVegandexProgress(user);
+  }
+
+  /// From the cached products, like the Vegandex page, so both show the
+  /// same count.
+  Future<void> _loadVegandexProgress(User user) async {
+    final products = await ProductsOfInterestCache.loadProductsOfInterest();
+    if (!mounted || products.isEmpty) return;
+    setState(() => _vegandexProgress =
+        VegandexProgress.of(products, VegandexProgress.collectedEans(user)));
   }
 
   /// "Prochain rappel : aujourd'hui/demain/<jour> à HH:mm" — null while
@@ -579,6 +595,14 @@ class _SettingsPageState extends State<SettingsPage> {
                 label: 'Signalements',
                 value: '${_user?.nbErrorReports ?? 0}',
                 onTap: _openErrorReports,
+              ),
+              SettingsRowTile(
+                label: 'Vegandex',
+                value: _vegandexProgress?.label,
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const VegandexPage()),
+                ),
               ),
             ],
           ),

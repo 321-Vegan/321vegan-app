@@ -5,7 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../models/category_tree.dart';
 import '../../../models/product_of_interest.dart';
 import '../../../models/product_category.dart';
-import '../../../models/scanned_product.dart';
+import '../../../models/vegandex_progress.dart';
 import '../../../services/api_service.dart';
 import '../../../services/auth_service.dart';
 import '../../../services/products_of_interest_cache.dart';
@@ -149,11 +149,8 @@ class _VegandexPageState extends State<VegandexPage> {
     final products = results[0] as List<ProductOfInterest>;
     final categories = results[1] as List<ProductCategory>;
 
-    final user = AuthService.currentUser;
-    final collectedEans = <String>{
-      for (final sp in user?.scannedProducts ?? const <ScannedProduct>[])
-        sp.ean,
-    };
+    final collectedEans =
+        VegandexProgress.collectedEans(AuthService.currentUser);
 
     if (mounted) {
       setState(() {
@@ -163,10 +160,6 @@ class _VegandexPageState extends State<VegandexPage> {
         _isLoading = false;
       });
     }
-  }
-
-  int _getScannedCount() {
-    return _products.where((p) => _collectedEans.contains(p.ean)).length;
   }
 
   void _openCategory(ProductCategory category) {
@@ -198,6 +191,7 @@ class _VegandexPageState extends State<VegandexPage> {
     final bool showContent = isLoggedIn && _hasLocationPermission;
 
     final horizontal = AppSpacing.pageHorizontal;
+    final progress = VegandexProgress.of(_products, _collectedEans);
 
     return AppBackground(
       child: Scaffold(
@@ -218,8 +212,8 @@ class _VegandexPageState extends State<VegandexPage> {
                     horizontal, 0, horizontal, AppSpacing.section),
                 sliver: SliverToBoxAdapter(
                   child: VegandexStatsIllustration(
-                    scannedCount: _getScannedCount(),
-                    totalCount: _products.length,
+                    scannedCount: progress.collected,
+                    totalCount: progress.total,
                   ),
                 ),
               ),
