@@ -566,9 +566,12 @@ class NotificationService {
       minute,
     );
 
-    // If the scheduled time is in the past, schedule for tomorrow
+    // If the scheduled time is in the past, schedule for tomorrow. From the
+    // calendar fields, not with add(): a day added across a clock change is
+    // 24h, so the reminder (and every repeat after it) would be an hour off.
     if (scheduledDate.isBefore(now)) {
-      scheduledDate = scheduledDate.add(const Duration(days: 1));
+      scheduledDate = tz.TZDateTime(
+          tz.local, now.year, now.month, now.day + 1, hour, minute);
     }
 
     if (kDebugMode) {
@@ -625,14 +628,16 @@ class NotificationService {
       }
     }
 
-    var scheduledDate = tz.TZDateTime(
+    // From the calendar fields, not with add() (see
+    // scheduleDailyNotification): the hour stays put across a clock change.
+    final scheduledDate = tz.TZDateTime(
       tz.local,
       now.year,
       now.month,
-      now.day,
+      now.day + daysUntilTarget,
       hour,
       minute,
-    ).add(Duration(days: daysUntilTarget));
+    );
 
     final details = _getNotificationDetails();
 

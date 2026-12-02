@@ -4,15 +4,18 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../themes/app_colors.dart';
 import '../../themes/app_shapes.dart';
 
-/// Yellow progress bar of the Veganuary (pages of a day, days of a week).
-class VeganuaryProgressBar extends StatelessWidget {
+/// Squircle progress bar, yellow by default: pages of a Veganuary day, days
+/// of a week, products collected in a Vegandex category.
+class AppProgressBar extends StatelessWidget {
   /// 0 to 1.
   final double value;
+  final Color color;
   final Color trackColor;
 
-  const VeganuaryProgressBar({
+  const AppProgressBar({
     super.key,
     required this.value,
+    this.color = kAccentYellow,
     this.trackColor = const Color(0xCCFFFFFF),
   });
 
@@ -29,11 +32,11 @@ class VeganuaryProgressBar extends StatelessWidget {
               duration: const Duration(milliseconds: 300),
               curve: Curves.easeOutCubic,
               alignment: Alignment.centerLeft,
-              widthFactor: value,
+              widthFactor: value.clamp(0.0, 1.0),
               heightFactor: 1,
               child: ClipSmoothRect(
                 radius: squircleRadius(12.h),
-                child: Container(color: kAccentYellow),
+                child: Container(color: color),
               ),
             ),
           ],

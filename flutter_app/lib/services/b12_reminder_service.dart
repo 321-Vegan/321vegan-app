@@ -12,8 +12,20 @@ import 'notification_service.dart';
 class B12ReminderService {
   static const String _settingsKey = 'b12_reminder_settings';
   static const int _notificationId = 1000;
-  static const int _biweeklyNotificationId = 1001; // biweekly's second slot
+  static const int _secondDayNotificationId = 1001; // twiceWeekly's second day
   static const String _intakeHistoryKey = 'b12_intake_history';
+
+  /// Biweekly: one-shot notifications 1100 to 1105, planned
+  /// [_biweeklyPlanned] reminders (12 weeks) ahead and planned again at each
+  /// launch, so they keep coming even if the app isn't opened in between.
+  static const int _firstBiweeklyId = 1100;
+  static const int _biweeklyPlanned = 6;
+
+  /// First planned biweekly reminder: once past, planned again on resume.
+  static const String _nextBiweeklyKey = 'b12_next_notification_date';
+
+  static const String _title = '💊 Rappel B12';
+  static const String _body = 'N\'oubliez pas de prendre votre vitamine B12 !';
 
   static final NotificationService _notificationService = NotificationService();
 
@@ -62,219 +74,284 @@ class B12ReminderService {
     ));
   }
 
-  static Future<void> scheduleReminder(B12ReminderSettings settings) async {
+  /// Saves [requested] and schedules its reminders. Asks for the
+  /// notification permission: call it from a user action only — automatic
+  /// paths go through [reschedule] / [rescheduleBiweekly], which never ask.
+  static Future<void> scheduleReminder(B12ReminderSettings requested) async {
     await cancelReminder();
 
-    if (!settings.enabled) {
-      await saveSettings(settings);
+    if (!requested.enabled) {
+      await saveSettings(requested);
       return;
     }
 
+    final settings = await _withBiweeklyAnchor(requested);
+
     // "enabled" must persist even without OS notification permission —
     // permission only gates whether we can actually schedule it.
-    final hasPermission = await _notificationService.requestPermissions();
-    if (hasPermission) {
-      const title = '💊 Rappel B12';
-      const body = 'N\'oubliez pas de prendre votre vitamine B12 !';
-
-      switch (settings.frequency) {
-        case ReminderFrequency.daily:
-          await _notificationService.scheduleDailyNotification(
-            id: _notificationId,
-            title: title,
-            body: body,
-            hour: settings.hour,
-            minute: settings.minute,
-            payload: 'b12_reminder',
-          );
-          break;
-
-        case ReminderFrequency.weekly:
-          if (settings.dayOfWeek != null) {
-            await _notificationService.scheduleWeeklyNotification(
-              id: _notificationId,
-              title: title,
-              body: body,
-              dayOfWeek: settings.dayOfWeek!,
-              hour: settings.hour,
-              minute: settings.minute,
-              payload: 'b12_reminder',
-            );
-          }
-          break;
-
-        case ReminderFrequency.twiceWeekly:
-          if (settings.daysOfWeek != null && settings.daysOfWeek!.length == 2) {
-            final sorted = List<int>.from(settings.daysOfWeek!)..sort();
-            await _notificationService.scheduleWeeklyNotification(
-              id: _notificationId,
-              title: title,
-              body: body,
-              dayOfWeek: sorted[0],
-              hour: settings.hour,
-              minute: settings.minute,
-              payload: 'b12_reminder',
-            );
-            await _notificationService.scheduleWeeklyNotification(
-              id: _biweeklyNotificationId,
-              title: title,
-              body: body,
-              dayOfWeek: sorted[1],
-              hour: settings.hour,
-              minute: settings.minute,
-              payload: 'b12_reminder',
-            );
-          }
-          break;
-
-        case ReminderFrequency.biweekly:
-          if (settings.dayOfWeek != null) {
-            await _scheduleBiweeklyNotification(
-              id: _notificationId,
-              title: title,
-              body: body,
-              dayOfWeek: settings.dayOfWeek!,
-              hour: settings.hour,
-              minute: settings.minute,
-              payload: 'b12_reminder_biweekly',
-              startDate: settings.biweeklyStartDate,
-            );
-          }
-          break;
-
-        case ReminderFrequency.monthly:
-          await _notificationService.scheduleMonthlyNotification(
-            id: _notificationId,
-            title: title,
-            body: body,
-            dayOfMonth: settings.dayOfMonth ?? 1,
-            hour: settings.hour,
-            minute: settings.minute,
-            payload: 'b12_reminder',
-          );
-          break;
-      }
+    if (await _notificationService.requestPermissions()) {
+      await _scheduleNotifications(settings);
     }
 
     // Save the settings regardless of whether scheduling succeeded.
     await saveSettings(settings);
   }
 
-  static Future<void> _scheduleBiweeklyNotification({
-    required int id,
-    required String title,
-    required String body,
-    required int dayOfWeek,
-    required int hour,
-    required int minute,
-    String? payload,
-    DateTime? startDate,
-  }) async {
-    final now = tz.TZDateTime.now(tz.local);
-    final skipToday = await _isTakenOnDay(now);
+  /// Schedules the OS notifications of [settings] (biweekly: with its start
+  /// date, see [_withBiweeklyAnchor]).
+  static Future<void> _scheduleNotifications(
+      B12ReminderSettings settings) async {
+    switch (settings.frequency) {
+      case ReminderFrequency.daily:
+        await _notificationService.scheduleDailyNotification(
+          id: _notificationId,
+          title: _title,
+          body: _body,
+          hour: settings.hour,
+          minute: settings.minute,
+          payload: 'b12_reminder',
+        );
+        break;
 
-    int daysUntilTarget = (dayOfWeek - now.weekday) % 7;
-    if (daysUntilTarget == 0) {
-      final todayScheduledTime = tz.TZDateTime(
-        tz.local,
-        now.year,
-        now.month,
-        now.day,
-        hour,
-        minute,
-      );
-      if (todayScheduledTime.isBefore(now) || skipToday) {
-        daysUntilTarget = 7;
-      }
-    }
-
-    var candidateDate = tz.TZDateTime(
-      tz.local,
-      now.year,
-      now.month,
-      now.day,
-      hour,
-      minute,
-    ).add(Duration(days: daysUntilTarget));
-
-    // Use startDate to determine which week is a "reminder week"
-    if (startDate != null) {
-      final startDay = DateTime(startDate.year, startDate.month, startDate.day);
-      final candidateDay =
-          DateTime(candidateDate.year, candidateDate.month, candidateDate.day);
-      final daysDiff = candidateDay.difference(startDay).inDays;
-      final weeksDiff = daysDiff ~/ 7;
-      if (weeksDiff % 2 != 0) {
-        candidateDate = candidateDate.add(const Duration(days: 7));
-      }
-    } else {
-      // Fallback: use last notification date for alternating
-      final prefs = await SharedPreferences.getInstance();
-      final lastNotificationMillis = prefs.getInt('b12_last_notification_date');
-      if (lastNotificationMillis != null) {
-        try {
-          final lastDate =
-              DateTime.fromMillisecondsSinceEpoch(lastNotificationMillis);
-          final daysSinceLastNotification = now.difference(lastDate).inDays;
-          if (daysSinceLastNotification < 7) {
-            candidateDate = candidateDate.add(const Duration(days: 7));
-          }
-        } catch (e) {
-          // Ignore parsing errors
+      case ReminderFrequency.weekly:
+        if (settings.dayOfWeek != null) {
+          await _notificationService.scheduleWeeklyNotification(
+            id: _notificationId,
+            title: _title,
+            body: _body,
+            dayOfWeek: settings.dayOfWeek!,
+            hour: settings.hour,
+            minute: settings.minute,
+            payload: 'b12_reminder',
+          );
         }
+        break;
+
+      case ReminderFrequency.twiceWeekly:
+        if (settings.daysOfWeek != null && settings.daysOfWeek!.length == 2) {
+          final sorted = List<int>.from(settings.daysOfWeek!)..sort();
+          await _notificationService.scheduleWeeklyNotification(
+            id: _notificationId,
+            title: _title,
+            body: _body,
+            dayOfWeek: sorted[0],
+            hour: settings.hour,
+            minute: settings.minute,
+            payload: 'b12_reminder',
+          );
+          await _notificationService.scheduleWeeklyNotification(
+            id: _secondDayNotificationId,
+            title: _title,
+            body: _body,
+            dayOfWeek: sorted[1],
+            hour: settings.hour,
+            minute: settings.minute,
+            payload: 'b12_reminder',
+          );
+        }
+        break;
+
+      case ReminderFrequency.biweekly:
+        if (settings.dayOfWeek != null) {
+          await _scheduleBiweekly(settings);
+        }
+        break;
+
+      case ReminderFrequency.monthly:
+        await _notificationService.scheduleMonthlyNotification(
+          id: _notificationId,
+          title: _title,
+          body: _body,
+          dayOfMonth: settings.dayOfMonth ?? 1,
+          hour: settings.hour,
+          minute: settings.minute,
+          payload: 'b12_reminder',
+        );
+        break;
+    }
+  }
+
+  /// Plans the next [_biweeklyPlanned] biweekly reminders as one-shot
+  /// notifications ([settings] must have its anchor, see
+  /// [_withBiweeklyAnchor]).
+  static Future<void> _scheduleBiweekly(B12ReminderSettings settings) async {
+    final now = DateTime.now();
+    final dates = biweeklyDates(
+      settings,
+      now: now,
+      takenToday: await _isTakenOnDay(now),
+    );
+    for (var i = 0; i < dates.length; i++) {
+      final date = dates[i];
+      await _notificationService.scheduleNotification(
+        id: _firstBiweeklyId + i,
+        title: _title,
+        body: _body,
+        scheduledDate: tz.TZDateTime(
+            tz.local, date.year, date.month, date.day, date.hour, date.minute),
+        payload: 'b12_reminder_biweekly',
+      );
+    }
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_nextBiweeklyKey, dates.first.millisecondsSinceEpoch);
+  }
+
+  /// Schedules the saved reminders again, without asking for any permission
+  /// (on Android 14+, asking opens the "Alarmes et rappels" settings page).
+  /// Called at each launch: brings back reminders the OS dropped (app
+  /// force-stopped, battery savers), follows a timezone change, repairs
+  /// those stuck an hour off by a clock change, and keeps the biweekly ones
+  /// planned ahead. Biweekly reminders set up without a start date (they
+  /// went off every week) get one.
+  static Future<void> reschedule() => _rescheduleSilently(biweeklyOnly: false);
+
+  /// [reschedule] for biweekly reminders only, whose one-shots change when
+  /// today's intake is recorded or removed, or once the first has passed.
+  static Future<void> rescheduleBiweekly() =>
+      _rescheduleSilently(biweeklyOnly: true);
+
+  static Future<void> _rescheduleSilently({required bool biweeklyOnly}) async {
+    try {
+      final stored = await getSettings();
+      if (!stored.enabled) return;
+      if (biweeklyOnly && stored.frequency != ReminderFrequency.biweekly) {
+        return;
       }
-    }
 
-    await _notificationService.scheduleNotification(
-      id: id,
-      title: title,
-      body: body,
-      scheduledDate: candidateDate,
-      payload: payload,
-    );
+      final settings = await _withBiweeklyAnchor(stored);
+      if (settings.biweeklyStartDate != stored.biweeklyStartDate) {
+        await saveSettings(settings);
+      }
 
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt(
-      'b12_next_notification_date',
-      candidateDate.millisecondsSinceEpoch,
-    );
-  }
-
-  /// Marks a notification as received (biweekly tracking).
-  static Future<void> markNotificationReceived() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt(
-      'b12_last_notification_date',
-      DateTime.now().millisecondsSinceEpoch,
-    );
-
-    final settings = await getSettings();
-    if (settings.enabled && settings.frequency == ReminderFrequency.biweekly) {
-      await scheduleReminder(settings);
+      await cancelReminder();
+      if (!await _notificationService.areNotificationsEnabled()) return;
+      await _scheduleNotifications(settings);
+    } catch (e) {
+      debugPrint('B12ReminderService: reschedule failed: $e');
     }
   }
 
-  /// Check if the biweekly notification has passed without being acknowledged
-  /// and reschedule if needed. Call this on app resume.
+  /// Call on app resume: plans the biweekly reminders again once the first
+  /// planned one has passed.
   static Future<void> checkAndRescheduleIfNeeded() async {
-    final settings = await getSettings();
-    if (!settings.enabled || settings.frequency != ReminderFrequency.biweekly) {
-      return;
-    }
-
     final prefs = await SharedPreferences.getInstance();
-    final nextMillis = prefs.getInt('b12_next_notification_date');
+    final nextMillis = prefs.getInt(_nextBiweeklyKey);
     if (nextMillis == null ||
         DateTime.fromMillisecondsSinceEpoch(nextMillis)
             .isBefore(DateTime.now())) {
-      await scheduleReminder(settings);
+      await rescheduleBiweekly();
     }
   }
 
+  /// Cancels every B12 reminder: [_notificationId] is also the single
+  /// biweekly one-shot of earlier versions.
   static Future<void> cancelReminder() async {
     await _notificationService.cancelNotification(_notificationId);
-    await _notificationService.cancelNotification(_biweeklyNotificationId);
+    await _notificationService.cancelNotification(_secondDayNotificationId);
+    for (var i = 0; i < _biweeklyPlanned; i++) {
+      await _notificationService.cancelNotification(_firstBiweeklyId + i);
+    }
   }
+
+  /// Biweekly [settings] with a start date on the configured weekday: kept
+  /// when it has one, computed from the intake history otherwise (none
+  /// yet, or the weekday changed). Other frequencies: [settings] as is.
+  static Future<B12ReminderSettings> _withBiweeklyAnchor(
+      B12ReminderSettings settings) async {
+    if (settings.frequency != ReminderFrequency.biweekly ||
+        settings.dayOfWeek == null) {
+      return settings;
+    }
+    final start = settings.biweeklyStartDate;
+    if (start != null && start.weekday == settings.dayOfWeek) return settings;
+
+    final intakes = await getB12Intakes();
+    final anchor = biweeklyAnchor(
+      dayOfWeek: settings.dayOfWeek!,
+      hour: settings.hour,
+      minute: settings.minute,
+      lastIntake: intakes.isEmpty ? null : intakes.first.date,
+      now: DateTime.now(),
+    );
+    // Stored as an instant: at noon, it stays on the same calendar day
+    // after a timezone change of up to 12 hours.
+    return settings.copyWith(
+      biweeklyStartDate: DateTime(anchor.year, anchor.month, anchor.day, 12),
+    );
+  }
+
+  /// First reminder of the biweekly cycle (a day on [dayOfWeek]); then
+  /// every other week. Two weeks after the [dayOfWeek] the last intake
+  /// counts for (the nearest one: a dose taken a day early or late still
+  /// counts for that week's reminder), unless that has passed already.
+  /// Otherwise the next reminder slot.
+  @visibleForTesting
+  static DateTime biweeklyAnchor({
+    required int dayOfWeek,
+    required int hour,
+    required int minute,
+    DateTime? lastIntake,
+    required DateTime now,
+  }) {
+    final today = DateTime(now.year, now.month, now.day);
+    if (lastIntake != null) {
+      var offset = (dayOfWeek - lastIntake.weekday) % 7;
+      if (offset > 3) offset -= 7;
+      final afterIntake = DateTime(lastIntake.year, lastIntake.month,
+          lastIntake.day + offset + 14, hour, minute);
+      if (afterIntake.isAfter(now)) {
+        return DateTime(afterIntake.year, afterIntake.month, afterIntake.day);
+      }
+    }
+
+    var offset = (dayOfWeek - today.weekday) % 7;
+    final slotToday =
+        DateTime(today.year, today.month, today.day, hour, minute);
+    if (offset == 0 && !slotToday.isAfter(now)) offset = 7;
+    return DateTime(today.year, today.month, today.day + offset);
+  }
+
+  /// The next [count] biweekly reminders after [now]: the configured
+  /// weekday and time, every other week from the start date (required),
+  /// none before it. Today's is skipped once [takenToday]. Built from
+  /// calendar fields, not by adding durations, so the time stays put across
+  /// a DST change.
+  @visibleForTesting
+  static List<DateTime> biweeklyDates(
+    B12ReminderSettings settings, {
+    required DateTime now,
+    bool takenToday = false,
+    int count = _biweeklyPlanned,
+  }) {
+    final start = settings.biweeklyStartDate!;
+    final anchor = DateTime(start.year, start.month, start.day);
+    final today = DateTime(now.year, now.month, now.day);
+    final from = anchor.isAfter(today) ? anchor : today;
+    var day = DateTime(from.year, from.month,
+        from.day + (settings.dayOfWeek! - from.weekday) % 7);
+    if (!_isBiweeklyWeek(anchor, day)) {
+      day = DateTime(day.year, day.month, day.day + 7);
+    }
+
+    final dates = <DateTime>[];
+    while (dates.length < count) {
+      final date = DateTime(
+          day.year, day.month, day.day, settings.hour, settings.minute);
+      if (date.isAfter(now) && !(takenToday && _isSameDay(date, now))) {
+        dates.add(date);
+      }
+      day = DateTime(day.year, day.month, day.day + 14);
+    }
+    return dates;
+  }
+
+  /// Whether [day] is in a reminder week of the cycle started at [anchor].
+  /// Counted in calendar days ([calendarDaysBetween]): a local
+  /// `difference()` loses an hour at the March change, which used to put
+  /// the summer reminders a week late.
+  static bool _isBiweeklyWeek(DateTime anchor, DateTime day) =>
+      (calendarDaysBetween(anchor, day) / 7).floor().isEven;
 
   /// Cancels the scheduled reminder and turns it off, keeping the
   /// frequency/time so it can be re-enabled in one tap. Called on logout /
@@ -310,8 +387,11 @@ class B12ReminderService {
           settings.minute,
         );
 
+        // Calendar fields, not add(): the hour stays put across a clock
+        // change (same below)
         if (nextTime.isBefore(now) || skipToday) {
-          nextTime = nextTime.add(const Duration(days: 1));
+          nextTime = DateTime(
+              now.year, now.month, now.day + 1, settings.hour, settings.minute);
         }
 
         return nextTime;
@@ -336,10 +416,10 @@ class B12ReminderService {
         return DateTime(
           now.year,
           now.month,
-          now.day,
+          now.day + daysUntilTarget,
           settings.hour,
           settings.minute,
-        ).add(Duration(days: daysUntilTarget));
+        );
 
       case ReminderFrequency.twiceWeekly:
         if (settings.daysOfWeek == null || settings.daysOfWeek!.length != 2) {
@@ -365,10 +445,10 @@ class B12ReminderService {
           final candidate = DateTime(
             now.year,
             now.month,
-            now.day,
+            now.day + daysUntil,
             settings.hour,
             settings.minute,
-          ).add(Duration(days: daysUntil));
+          );
 
           if (earliest == null || candidate.isBefore(earliest)) {
             earliest = candidate;
@@ -378,60 +458,13 @@ class B12ReminderService {
         return earliest;
 
       case ReminderFrequency.biweekly:
-        final prefs = await SharedPreferences.getInstance();
-        final nextDateMillis = prefs.getInt('b12_next_notification_date');
-
-        if (nextDateMillis != null) {
-          try {
-            final saved = DateTime.fromMillisecondsSinceEpoch(nextDateMillis);
-            if (saved.isAfter(now) && !(skipToday && _isSameDay(saved, now))) {
-              return saved;
-            }
-            // ignore: empty_catches
-          } catch (e) {}
-        }
-
         if (settings.dayOfWeek == null) return null;
-
-        int daysUntilTarget = (settings.dayOfWeek! - now.weekday) % 7;
-        if (daysUntilTarget == 0) {
-          final todayScheduledTime = DateTime(
-            now.year,
-            now.month,
-            now.day,
-            settings.hour,
-            settings.minute,
-          );
-          if (todayScheduledTime.isBefore(now) || skipToday) {
-            daysUntilTarget = 7;
-          }
-        }
-
-        var candidate = DateTime(
-          now.year,
-          now.month,
-          now.day,
-          settings.hour,
-          settings.minute,
-        ).add(Duration(days: daysUntilTarget));
-
-        // Use startDate to determine correct week parity
-        if (settings.biweeklyStartDate != null) {
-          final startDay = DateTime(
-            settings.biweeklyStartDate!.year,
-            settings.biweeklyStartDate!.month,
-            settings.biweeklyStartDate!.day,
-          );
-          final candidateDay =
-              DateTime(candidate.year, candidate.month, candidate.day);
-          final daysDiff = candidateDay.difference(startDay).inDays;
-          final weeksDiff = daysDiff ~/ 7;
-          if (weeksDiff % 2 != 0) {
-            candidate = candidate.add(const Duration(days: 7));
-          }
-        }
-
-        return candidate;
+        return biweeklyDates(
+          await _withBiweeklyAnchor(settings),
+          now: now,
+          takenToday: skipToday,
+          count: 1,
+        ).first;
 
       case ReminderFrequency.monthly:
         final dayOfMonth = settings.dayOfMonth ?? 1;
@@ -558,11 +591,10 @@ class B12ReminderService {
     await _saveIntakes(prefs, intakes);
     _notifyHistoryChanged();
 
-    // Biweekly's OS notification is a one-off tied to a tracked "next date"
-    // (unlike the other frequencies' OS-repeating triggers), so push it out
-    // to the next occurrence if today was the scheduled date.
+    // Biweekly's notifications are one-offs (unlike the other frequencies'
+    // OS-repeating triggers): drop today's once taken.
     if (_isSameDay(targetDate, DateTime.now())) {
-      await _rescheduleBiweekly(settings);
+      await rescheduleBiweekly();
     }
 
     // Mirror the intake to the API (offline-safe, queued)
@@ -587,16 +619,10 @@ class B12ReminderService {
 
     // Un-taking today makes today's biweekly slot due again.
     if (_isSameDay(targetDate, DateTime.now())) {
-      await _rescheduleBiweekly(await getSettings());
+      await rescheduleBiweekly();
     }
 
     unawaited(B12SyncService.onIntakeRemoved(targetDate));
-  }
-
-  static Future<void> _rescheduleBiweekly(B12ReminderSettings settings) async {
-    if (settings.enabled && settings.frequency == ReminderFrequency.biweekly) {
-      await scheduleReminder(settings);
-    }
   }
 
   /// Replace the whole local history. Used when the device's history was
@@ -759,10 +785,9 @@ class B12ReminderService {
         }
         final start = settings.biweeklyStartDate;
         if (start == null) return true;
-        final startDay = DateTime(start.year, start.month, start.day);
-        final dayOnly = DateTime(day.year, day.month, day.day);
-        final weeksDiff = calendarDaysBetween(startDay, dayOnly) ~/ 7;
-        return weeksDiff % 2 == 0;
+        // Nothing due before the cycle's first reminder
+        if (calendarDaysBetween(start, day) < 0) return false;
+        return _isBiweeklyWeek(start, day);
       case ReminderFrequency.monthly:
         return day.day == (settings.dayOfMonth ?? 1);
     }

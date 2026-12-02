@@ -2,12 +2,10 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import 'package:flutter/services.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upgrader/upgrader.dart';
 import 'package:vegan_app/helpers/database_helper.dart';
 import 'package:vegan_app/widgets/shared/update_dialog.dart';
 import 'package:flutter/material.dart';
-import 'package:vegan_app/models/b12_reminder_settings.dart';
 import 'helpers/first_time_launch.dart';
 import 'helpers/preference_helper.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -83,9 +81,13 @@ Future<void> _initDeferred() async {
     'PushNotificationService.init',
   );
   await _withTimeout(VeganuaryLaunch.refresh(), 'VeganuaryLaunch.refresh');
+  // Schedules the B12 reminder again (silent): brings back one the OS
+  // dropped, repairs one stuck an hour off by a clock change, plans the
+  // biweekly one-shots ahead and moves biweekly reminders set up without a
+  // start date (they went off every week) to every other week.
   await _withTimeout(
-    _migrateBiweeklyReminderIfNeeded(),
-    'migrateBiweeklyReminderIfNeeded',
+    B12ReminderService.reschedule(),
+    'B12ReminderService.reschedule',
   );
 
   // Keep the yearly vegan anniversary notification scheduled (silent: never
@@ -120,21 +122,6 @@ Future<void> _withTimeout(Future<void> future, String label) async {
   } catch (e) {
     debugPrint('Startup step "$label" failed or timed out: $e');
   }
-}
-
-/// One-time migration: cancel the old daily-repeating biweekly notification
-/// (scheduled with matchDateTimeComponents: time) and replace it with a
-/// correct one-shot notification.
-Future<void> _migrateBiweeklyReminderIfNeeded() async {
-  final prefs = await SharedPreferences.getInstance();
-  if (prefs.getBool('biweekly_migration_v1') == true) return;
-
-  final settings = await B12ReminderService.getSettings();
-  if (settings.enabled && settings.frequency == ReminderFrequency.biweekly) {
-    await B12ReminderService.scheduleReminder(settings);
-  }
-
-  await prefs.setBool('biweekly_migration_v1', true);
 }
 
 class MyApp extends StatefulWidget {

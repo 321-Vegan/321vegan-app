@@ -11,6 +11,7 @@ import '../../themes/app_spacing.dart';
 import '../../themes/app_text_styles.dart';
 import '../shared/app_button.dart';
 import '../shared/bottom_sheet_shell.dart';
+import '../shared/form_error_banner.dart';
 import '../shared/info_box.dart';
 
 const List<String> _dayLabels = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
@@ -31,6 +32,14 @@ class _B12ReminderSettingsModalState extends State<B12ReminderSettingsModal> {
   bool _isSaving = false;
   DateTime? _nextNotification;
 
+  /// Set by a Save with a choice missing: says which, until it's chosen.
+  bool _showMissingChoice = false;
+  String? _saveError;
+
+  /// In the sheet, not in a SnackBar: it would show behind the sheet.
+  String? get _errorMessage =>
+      (_showMissingChoice ? _missingChoice(_settings) : null) ?? _saveError;
+
   @override
   void initState() {
     super.initState();
@@ -50,30 +59,44 @@ class _B12ReminderSettingsModalState extends State<B12ReminderSettingsModal> {
     }
   }
 
+  /// What's missing for the chosen frequency, null when it can be saved.
+  String? _missingChoice(B12ReminderSettings settings) {
+    switch (settings.frequency) {
+      case ReminderFrequency.daily:
+        return null;
+      case ReminderFrequency.twiceWeekly:
+        return settings.daysOfWeek?.length == 2
+            ? null
+            : 'Choisissez 2 jours de la semaine.';
+      case ReminderFrequency.weekly:
+      case ReminderFrequency.biweekly:
+        return settings.dayOfWeek == null
+            ? 'Choisissez un jour de la semaine.'
+            : null;
+      case ReminderFrequency.monthly:
+        return settings.dayOfMonth == null
+            ? 'Choisissez un jour du mois.'
+            : null;
+    }
+  }
+
   Future<void> _saveSettings() async {
-    setState(() => _isSaving = true);
+    // Reaching Save (there's no separate on/off switch on this sheet
+    // anymore) means the user wants reminders on with these settings.
+    // No start date: saving restarts the biweekly cycle from the last
+    // dose (B12ReminderService sets it).
+    final settings = _settings.copyWith(enabled: true, biweeklyStartDate: null);
 
+    if (_missingChoice(settings) != null) {
+      setState(() => _showMissingChoice = true);
+      return;
+    }
+
+    setState(() {
+      _isSaving = true;
+      _saveError = null;
+    });
     try {
-      // Reaching Save (there's no separate on/off switch on this sheet
-      // anymore) means the user wants reminders on with these settings.
-      final settings = _settings.copyWith(enabled: true);
-
-      if (settings.frequency == ReminderFrequency.twiceWeekly &&
-          (settings.daysOfWeek == null || settings.daysOfWeek!.length != 2)) {
-        throw Exception(
-            'Veuillez sélectionner exactement 2 jours de la semaine');
-      }
-      if ((settings.frequency == ReminderFrequency.weekly ||
-              settings.frequency == ReminderFrequency.biweekly) &&
-          settings.dayOfWeek == null) {
-        throw Exception(
-            'Veuillez sélectionner un jour de la semaine pour ce type de rappel');
-      }
-      if (settings.frequency == ReminderFrequency.monthly &&
-          settings.dayOfMonth == null) {
-        throw Exception('Veuillez sélectionner un jour du mois');
-      }
-
       await B12ReminderService.scheduleReminder(settings);
       await NotificationService().showTestNotification();
 
@@ -81,17 +104,12 @@ class _B12ReminderSettingsModalState extends State<B12ReminderSettingsModal> {
       // the confirmation — no snackbar needed.
       if (mounted) Navigator.pop(context);
     } catch (e) {
-      setState(() => _isSaving = false);
-
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Erreur: $e'),
-            backgroundColor: kSemanticError,
-            duration: const Duration(seconds: 3),
-          ),
-        );
-      }
+      debugPrint('B12 reminder not saved: $e');
+      if (!mounted) return;
+      setState(() {
+        _isSaving = false;
+        _saveError = "Le rappel n'a pas pu être enregistré. Réessayez.";
+      });
     }
   }
 
@@ -189,6 +207,10 @@ class _B12ReminderSettingsModalState extends State<B12ReminderSettingsModal> {
                             '${_capitalizeFr(B12ReminderService.relativeDayLabel(_nextNotification!))} '
                             'à ${DateFormat('HH:mm').format(_nextNotification!)}.',
                       ),
+                    ],
+                    if (_errorMessage != null) ...[
+                      SizedBox(height: AppSpacing.item),
+                      FormErrorBanner(message: _errorMessage!),
                     ],
                     SizedBox(height: AppSpacing.section),
                     SizedBox(

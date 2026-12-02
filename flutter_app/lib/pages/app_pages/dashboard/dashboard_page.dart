@@ -71,6 +71,10 @@ class DashboardPageState extends State<DashboardPage> {
   bool _b12TakenToday = false;
   bool _b12DueToday = false;
 
+  /// Back in the app (often the next day, e.g. from the B12 reminder):
+  /// "taken today" / "due today" must be read again.
+  late final AppLifecycleListener _lifecycleListener;
+
   @override
   void initState() {
     super.initState();
@@ -80,6 +84,9 @@ class DashboardPageState extends State<DashboardPage> {
         Timer.periodic(const Duration(minutes: 1), (_) => _updateSavings());
     _loadAll();
     ProfileNotificationService.listenable.addListener(_onNotificationsChanged);
+    // An intake recorded elsewhere or restored by the sync, settings changed
+    B12ReminderService.historyRevision.addListener(_loadB12State);
+    _lifecycleListener = AppLifecycleListener(onResume: _loadB12State);
   }
 
   @override
@@ -88,6 +95,8 @@ class DashboardPageState extends State<DashboardPage> {
     _confettiController.dispose();
     ProfileNotificationService.listenable
         .removeListener(_onNotificationsChanged);
+    B12ReminderService.historyRevision.removeListener(_loadB12State);
+    _lifecycleListener.dispose();
     super.dispose();
   }
 

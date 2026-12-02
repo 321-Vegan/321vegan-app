@@ -1,28 +1,29 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../../models/category_tree.dart';
 import '../../../models/product_of_interest.dart';
-import '../../../models/scanned_product.dart';
 import '../../../models/product_category.dart';
+import '../../../models/scanned_product.dart';
 import '../../../services/api_service.dart';
 import '../../../services/auth_service.dart';
 import '../../../services/products_of_interest_cache.dart';
 import '../../../themes/app_colors.dart';
+import '../../../themes/app_spacing.dart';
 import '../../../themes/app_text_styles.dart';
 import '../../../widgets/shared/app_background.dart';
-import '../../../widgets/reviews/product_ratings_sheet.dart';
 import '../../../widgets/shared/empty_state_view.dart';
-import '../../../widgets/vegandex/category_list_view.dart';
-import '../../../widgets/vegandex/category_products_view.dart';
+import '../../../widgets/vegandex/category_grid.dart';
 import '../../../widgets/vegandex/vegandex_stats_illustration.dart';
 import '../../../widgets/vegandex/vegandex_welcome_modal.dart';
 import '../settings/settings_page.dart';
+import 'vegandex_category_page.dart';
 
-/// Full-screen Vegandex page: collection progress illustration up top,
-/// category rows below. Pushed from the Dashboard's Vegandex card and the
-/// Scan page's Vegandex button — used to be a bottom sheet.
+/// Full-screen Vegandex page: collection progress illustration up top (it
+/// scrolls away with the page), top-level categories two per row below.
+/// Pushed from the Dashboard's Vegandex card and the Scan page's Vegandex
+/// button. A category opens [VegandexCategoryPage].
 class VegandexPage extends StatefulWidget {
   const VegandexPage({super.key});
 
@@ -32,11 +33,10 @@ class VegandexPage extends StatefulWidget {
 
 class _VegandexPageState extends State<VegandexPage> {
   List<ProductOfInterest> _products = [];
-  List<ProductCategory> _categories = [];
-  Map<String, ScannedProduct> _scannedProducts = {};
+  CategoryTree _tree = CategoryTree(categories: const [], products: const []);
+  Set<String> _collectedEans = {};
   bool _isLoading = true;
   bool _hasLocationPermission = false;
-  ProductCategory? _selectedCategory;
 
   @override
   void initState() {
@@ -150,47 +150,31 @@ class _VegandexPageState extends State<VegandexPage> {
     final categories = results[1] as List<ProductCategory>;
 
     final user = AuthService.currentUser;
-    final scannedProductsList = user?.scannedProducts ?? [];
-    final scannedProductsMap = {
-      for (var sp in scannedProductsList) sp.ean: sp,
+    final collectedEans = <String>{
+      for (final sp in user?.scannedProducts ?? const <ScannedProduct>[])
+        sp.ean,
     };
 
     if (mounted) {
       setState(() {
         _products = products;
-        _categories = categories;
-        _scannedProducts = scannedProductsMap;
+        _tree = CategoryTree(categories: categories, products: products);
+        _collectedEans = collectedEans;
         _isLoading = false;
       });
     }
   }
 
-  bool _isProductScanned(String ean) {
-    return _scannedProducts.containsKey(ean);
-  }
-
   int _getScannedCount() {
-    return _products.where((product) => _isProductScanned(product.ean)).length;
+    return _products.where((p) => _collectedEans.contains(p.ean)).length;
   }
 
-  void _onCategorySelected(ProductCategory category) {
-    setState(() {
-      _selectedCategory = category;
-    });
-  }
-
-  void _onBackToCategories() {
-    setState(() {
-      _selectedCategory = null;
-    });
-  }
-
-  void _openProductRatings(ProductOfInterest product) {
-    showProductRatingsSheet(
+  void _openCategory(ProductCategory category) {
+    VegandexCategoryPage.open(
       context,
-      ean: product.ean,
-      productName: product.name,
-      brandName: product.brandName,
+      tree: _tree,
+      category: category,
+      collectedEans: _collectedEans,
     );
   }
 
@@ -213,97 +197,92 @@ class _VegandexPageState extends State<VegandexPage> {
     final bool isLoggedIn = AuthService.isLoggedIn;
     final bool showContent = isLoggedIn && _hasLocationPermission;
 
+    final horizontal = AppSpacing.pageHorizontal;
+
     return AppBackground(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        // No AppBar once a category is selected — CategoryProductsView has
-        // its own back arrow + name header, so a "Vegandex" bar on top of
-        // it would just be a redundant second header.
-        appBar: _selectedCategory == null
-            ? AppBar(
-                title: Text('Vegandex', style: AppTextStyles.baloo22),
-                centerTitle: true,
-                backgroundColor: Colors.transparent,
-                elevation: 0,
-                foregroundColor: kTextPrimary,
-              )
-            : null,
+        appBar: AppBar(
+          title: Text('Vegandex', style: AppTextStyles.baloo22),
+          centerTitle: true,
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          foregroundColor: kTextPrimary,
+        ),
         body: SafeArea(
-          top: _selectedCategory != null,
-          child: PopScope(
-            canPop: _selectedCategory == null,
-            onPopInvokedWithResult: (didPop, result) {
-              if (!didPop && _selectedCategory != null) {
-                _onBackToCategories();
-              }
-            },
-            child: Column(
-              children: [
-                if (_selectedCategory == null)
-                  Padding(
-                    padding: EdgeInsets.fromLTRB(48.w, 0, 48.w, 12.h),
-                    child: VegandexStatsIllustration(
-                      scannedCount: _getScannedCount(),
-                      totalCount: _products.length,
-                    ),
+          top: false,
+          child: CustomScrollView(
+            slivers: [
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(
+                    horizontal, 0, horizontal, AppSpacing.section),
+                sliver: SliverToBoxAdapter(
+                  child: VegandexStatsIllustration(
+                    scannedCount: _getScannedCount(),
+                    totalCount: _products.length,
                   ),
-                Expanded(child: _buildBody(isLoggedIn, showContent)),
-              ],
-            ),
+                ),
+              ),
+              _buildBody(isLoggedIn, showContent, horizontal),
+            ],
           ),
         ),
       ),
     );
   }
 
-  Widget _buildBody(bool isLoggedIn, bool showContent) {
+  /// A sliver, below the illustration.
+  Widget _buildBody(bool isLoggedIn, bool showContent, double horizontal) {
+    Widget fill(Widget child) =>
+        SliverFillRemaining(hasScrollBody: false, child: child);
+
     if (!isLoggedIn) {
-      return EmptyStateView(
+      return fill(EmptyStateView(
         title: 'Connexion requise',
         subtitle:
             'Pour participer au Vegandex et collectionner des produits, vous devez vous connecter ou créer un compte.',
         buttonLabel: 'Se connecter / S\'inscrire',
         onButtonTap: _navigateToProfile,
-      );
+      ));
     }
 
     if (!_hasLocationPermission) {
-      return EmptyStateView(
+      return fill(EmptyStateView(
         title: 'Géolocalisation requise',
         subtitle:
             'La fonctionnalité Vegandex nécessite l\'accès à votre position pour ajouter des produits à votre collection. Ces données géographiques nous permettront d\'aider les utilisateur·ices à trouver ces produits !',
         buttonLabel: 'Activer la géolocalisation',
         onButtonTap: _requestLocationPermission,
-      );
+      ));
     }
 
     if (_isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return fill(const Center(child: CircularProgressIndicator()));
     }
 
     if (_products.isEmpty) {
-      return const EmptyStateView(
+      return fill(const EmptyStateView(
         title: 'Aucun produit disponible',
         subtitle: 'Revenez plus tard, de nouveaux produits arrivent !',
-      );
+      ));
     }
 
-    return _selectedCategory == null
-        ? CategoryListView(
-            categories: _categories,
-            products: _products,
-            scannedProducts: _scannedProducts,
-            onCategoryTap: _onCategorySelected,
-          )
-        : Padding(
-            padding: EdgeInsets.symmetric(horizontal: 48.w),
-            child: CategoryProductsView(
-              category: _selectedCategory!,
-              allProducts: _products,
-              scannedProducts: _scannedProducts,
-              onBack: _onBackToCategories,
-              onProductTap: _openProductRatings,
-            ),
-          );
+    if (_tree.roots.isEmpty) {
+      return fill(const EmptyStateView(
+        title: 'Aucune catégorie disponible',
+        subtitle: 'Revenez plus tard, de nouvelles catégories arrivent !',
+      ));
+    }
+
+    return SliverPadding(
+      padding:
+          EdgeInsets.fromLTRB(horizontal, 0, horizontal, AppSpacing.section),
+      sliver: VegandexCategoryGrid(
+        tree: _tree,
+        categories: _tree.roots,
+        collectedEans: _collectedEans,
+        onCategoryTap: _openCategory,
+      ),
+    );
   }
 }

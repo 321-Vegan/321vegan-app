@@ -15,7 +15,7 @@ import '../../../widgets/shared/app_background.dart';
 import '../../../widgets/shared/app_button.dart';
 import '../../../widgets/shared/icon_snack_bar.dart';
 import '../../../widgets/shared/tag_chip.dart';
-import '../../../widgets/veganuary/veganuary_progress_bar.dart';
+import '../../../widgets/shared/app_progress_bar.dart';
 import '../../../widgets/veganuary/veganuary_recipe_unlocked.dart';
 import '../../../widgets/veganuary/veganuary_step_views.dart';
 
@@ -544,7 +544,7 @@ class _VeganuaryDayPageState extends State<VeganuaryDayPage> {
                           ),
                           SizedBox(width: 24.w),
                           Expanded(
-                            child: VeganuaryProgressBar(
+                            child: AppProgressBar(
                                 value: (_index + 1) / _screens.length),
                           ),
                         ],

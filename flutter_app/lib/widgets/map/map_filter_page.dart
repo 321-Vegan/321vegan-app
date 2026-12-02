@@ -3,6 +3,7 @@ import 'package:figma_squircle/figma_squircle.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/models/category_tree.dart';
 import 'package:vegan_app/models/product_category.dart';
 import 'package:vegan_app/models/product_of_interest.dart';
 import 'package:vegan_app/services/api_service.dart';
@@ -35,7 +36,7 @@ class _MapFilterPageState extends State<MapFilterPage> {
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
   List<ProductOfInterest> _products = [];
-  List<ProductCategory> _categories = [];
+  CategoryTree _tree = CategoryTree(categories: const [], products: const []);
   ProductCategory? _selectedCategory;
   bool _isLoading = true;
   bool _isSearchFocused = false;
@@ -62,7 +63,10 @@ class _MapFilterPageState extends State<MapFilterPage> {
     if (mounted) {
       setState(() {
         _products = (results[0] as List<ProductOfInterest>)..shuffle();
-        _categories = results[1] as List<ProductCategory>;
+        _tree = CategoryTree(
+          categories: results[1] as List<ProductCategory>,
+          products: _products,
+        );
         _isLoading = false;
       });
     }
@@ -80,7 +84,9 @@ class _MapFilterPageState extends State<MapFilterPage> {
       _products.where((p) => p.type == 'sponsored').toList();
 
   bool _matches(ProductOfInterest p) {
-    if (_selectedCategory != null && p.categoryId != _selectedCategory!.id) {
+    // A top-level category's chip also matches its sub-categories.
+    if (_selectedCategory != null &&
+        !_tree.contains(_selectedCategory!, p.categoryId)) {
       return false;
     }
     final q = _search.toLowerCase();
@@ -410,14 +416,14 @@ class _MapFilterPageState extends State<MapFilterPage> {
                 ),
               ),
               // Search applies within the selected category.
-              if (_categories.isNotEmpty) ...[
+              if (_tree.roots.isNotEmpty) ...[
                 SizedBox(height: 30.h),
                 SizedBox(
                   height: 130.h,
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     padding: EdgeInsets.symmetric(horizontal: 48.w),
-                    itemCount: _categories.length + 1,
+                    itemCount: _tree.roots.length + 1,
                     separatorBuilder: (_, __) => SizedBox(width: 24.w),
                     itemBuilder: (_, i) {
                       if (i == 0) {
@@ -428,7 +434,7 @@ class _MapFilterPageState extends State<MapFilterPage> {
                               setState(() => _selectedCategory = null),
                         );
                       }
-                      final category = _categories[i - 1];
+                      final category = _tree.roots[i - 1];
                       return _buildCategoryChip(
                         label: category.name,
                         image: category.image,

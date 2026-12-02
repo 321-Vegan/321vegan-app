@@ -307,8 +307,11 @@ class _ShopDetailSheetState extends State<ShopDetailSheet>
     setState(() {
       _isSendingReview = false;
       _myReview = result;
+      // Only a comment waits for a moderator: a rating alone is published
       _reviewFeedback = (
-        text: 'Avis soumis, en attente de validation.',
+        text: ReviewStatus.fromApi(result.status) == ReviewStatus.pending
+            ? 'Merci ! Votre commentaire sera visible après validation.'
+            : 'Merci pour votre note !',
         color: kSemanticSuccess,
       );
     });

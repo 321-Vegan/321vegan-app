@@ -15,7 +15,7 @@ import '../../../widgets/shared/app_button.dart';
 import '../../../widgets/shared/icon_snack_bar.dart';
 import '../../../widgets/veganuary/saturation_filter.dart';
 import '../../../widgets/veganuary/veganuary_downloads.dart';
-import '../../../widgets/veganuary/veganuary_progress_bar.dart';
+import '../../../widgets/shared/app_progress_bar.dart';
 import '../../../widgets/veganuary/veganuary_recipes_section.dart';
 import '../../../widgets/veganuary/veganuary_step_views.dart';
 import '../../../widgets/veganuary/veganuary_week_title.dart';
@@ -238,7 +238,7 @@ class _WeekCard extends StatelessWidget {
               ),
             )
           else
-            VeganuaryProgressBar(
+            AppProgressBar(
               value: daysDone / week.days.length,
               trackColor: kBackgroundGradientBottom,
             ),
