@@ -490,7 +490,7 @@ class _VeganuaryDayPageState extends State<VeganuaryDayPage> {
           completedDays: _savedProgress!.completedAt.keys.toSet(),
           nextAvailable: _savedProgress!.stateOf(widget.day.number + 1) ==
               VeganuaryDayState.available,
-          onBadgeDressed: _vibrate,
+          onRevealed: _vibrate,
           weekNumber: widget.week.number,
         ),
       _RecapScreen() => VeganuaryRecapView(

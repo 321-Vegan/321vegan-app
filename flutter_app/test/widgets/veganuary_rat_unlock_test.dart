@@ -18,7 +18,7 @@ void main() {
           child: Center(
             child: VeganuaryRatUnlock(
               week: week,
-              width: 200,
+              height: 200,
               onDressed: () => dressed++,
             ),
           ),
@@ -43,7 +43,13 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       expect(dressed, 1);
-      expect(shown(tester), {VeganuaryRat.image(week)});
+      expect(
+        shown(tester),
+        // The first week: out of its box, next to it
+        week == 1
+            ? {VeganuaryRat.openBox, VeganuaryRat.animatedRat}
+            : {VeganuaryRat.image(week)},
+      );
     });
   }
 

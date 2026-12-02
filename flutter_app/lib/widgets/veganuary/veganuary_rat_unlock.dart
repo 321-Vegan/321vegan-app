@@ -16,20 +16,25 @@ Future<void> useVeganuaryRatAsAvatar() async {
 }
 
 /// Week [week] just done: the rat as it was, the new item showing up big
-/// in front of it, then going to its place on it (the rat itself popping
-/// in, the first week). Straight to the end if the phone asks for fewer
+/// in front of it, then going to its place on it. The first week, the rat
+/// jumps out of the box it was in all week (see [VeganuaryRat.box]) and
+/// lands next to it. Straight to the end if the phone asks for fewer
 /// animations.
 class VeganuaryRatUnlock extends StatefulWidget {
   final int week;
-  final double width;
 
-  /// Once the item is on the rat (for a vibration).
+  /// Its width follows: the rat's, or wider the first week (the box next
+  /// to it). Shrinks to fit a narrow screen.
+  final double height;
+
+  /// Once the item is on the rat, or the rat out of its box (for a
+  /// vibration).
   final VoidCallback? onDressed;
 
   const VeganuaryRatUnlock({
     super.key,
     required this.week,
-    required this.width,
+    required this.height,
     this.onDressed,
   });
 
@@ -39,8 +44,12 @@ class VeganuaryRatUnlock extends StatefulWidget {
 
 class _VeganuaryRatUnlockState extends State<VeganuaryRatUnlock>
     with SingleTickerProviderStateMixin {
-  /// When the item reaches the rat, along the animation.
+  /// When the item reaches the rat (the rat its spot, the first week),
+  /// along the animation.
   static const double _landAt = 0.72;
+
+  /// The first week's scene, the rat next to its box: width / height.
+  static const double _outOfBoxAspectRatio = 1.6;
 
   late final AnimationController _controller = AnimationController(
     vsync: this,
@@ -55,8 +64,11 @@ class _VeganuaryRatUnlockState extends State<VeganuaryRatUnlock>
       _interval(0.45, _landAt, Curves.easeInOutCubic);
   late final Animation<double> _swap = _interval(_landAt - 0.02, 0.8);
   late final Animation<double> _bounce = _interval(_landAt, 0.92);
-  late final Animation<double> _pop = _interval(0, 0.6, Curves.elasticOut);
-  late final Animation<double> _haloOut = _interval(0.3, 0.8);
+  // The first week: the box shakes, the rat wriggling out, then jumps
+  late final Animation<double> _shake = _interval(0, 0.42);
+  late final Animation<double> _out = _interval(0.42, 0.47);
+  late final Animation<double> _leap = _interval(0.45, _landAt);
+  late final Animation<double> _haloIn = _interval(_landAt - 0.05, 1);
 
   Animation<double> _interval(double begin, double end,
           [Curve curve = Curves.linear]) =>
@@ -98,36 +110,105 @@ class _VeganuaryRatUnlockState extends State<VeganuaryRatUnlock>
 
   @override
   Widget build(BuildContext context) {
-    final size = Size(widget.width, widget.width / VeganuaryRat.aspectRatio);
     final item = VeganuaryRat.item(widget.week);
+    final size = Size(
+      widget.height *
+          (item == null ? _outOfBoxAspectRatio : VeganuaryRat.aspectRatio),
+      widget.height,
+    );
 
     return Semantics(
       image: true,
-      label: 'Badge du parcours : le rat de la semaine ${widget.week}',
-      child: SizedBox.fromSize(
-        size: size,
-        child: AnimatedBuilder(
-          animation: _controller,
-          builder: (context, _) =>
-              item == null ? _buildFirst(size) : _buildDressing(size, item),
+      label: item == null
+          ? 'Badge du parcours : le rat, sorti de sa boîte'
+          : 'Badge du parcours : le rat de la semaine ${widget.week}',
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: SizedBox.fromSize(
+          size: size,
+          child: AnimatedBuilder(
+            animation: _controller,
+            builder: (context, _) => item == null
+                ? _buildOutOfBox(size)
+                : _buildDressing(size, item),
+          ),
         ),
       ),
     );
   }
 
-  /// The first week: the rat pops in, a halo behind it.
-  Widget _buildFirst(Size size) {
+  /// The first week: the box the rat was peeking out of shakes, the rat
+  /// jumps out of its hole and lands next to it, a halo behind it.
+  Widget _buildOutOfBox(Size size) {
+    final height = size.height;
+    final boxSize =
+        Size(0.92 * height * VeganuaryRat.aspectRatio, 0.92 * height);
+    final box =
+        Offset(size.width - boxSize.width, height - boxSize.height) & boxSize;
+    final ratSize = Size(0.8 * height * VeganuaryRat.aspectRatio, 0.8 * height);
+    final spot = Offset(0, height - ratSize.height) & ratSize;
+    const hole = VeganuaryRat.boxHole;
+    final holeCenter = box.topLeft +
+        Offset(hole.center.dx * box.width, hole.center.dy * box.height);
+
+    final shake = _shake.value;
+    final angle =
+        0.04 * math.sin(math.pi * shake) * math.sin(shake * math.pi * 10);
+    final out = _out.value;
+    // From the hole to its spot, in an arc
+    final leap = _leap.value;
+    final center = Offset.lerp(holeCenter, spot.center, leap)! -
+        Offset(0, 0.35 * height * 4 * leap * (1 - leap));
+    final scale = lerpDouble(0.75, 1, leap)!;
+    // Squashes a little as it lands
+    final squash = 0.1 * math.sin(math.pi * _bounce.value);
+    final transform = Matrix4.identity()
+      ..rotateZ(-0.3 * math.sin(math.pi * leap))
+      ..scaleByDouble(scale * (1 + 0.6 * squash), scale * (1 - squash), 1, 1);
+
     return Stack(
-      alignment: Alignment.center,
       children: [
-        _halo(size, opacity: 1 - _haloOut.value),
-        Positioned.fill(
-          child: Transform.scale(
-            scale: _pop.value,
-            child:
-                Image.asset(VeganuaryRat.image(widget.week), fit: BoxFit.fill),
+        Positioned.fromRect(
+          rect: spot,
+          child: Center(
+            child: _halo(ratSize, opacity: math.sin(math.pi * _haloIn.value)),
           ),
         ),
+        Positioned.fromRect(
+          rect: box,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              // The rat peeking out, like the day before. Kept under the
+              // open box fading in (same box): not washed out
+              if (out < 1)
+                Transform.rotate(
+                  angle: angle,
+                  alignment: Alignment.bottomCenter,
+                  child: Image.asset(
+                      VeganuaryRat.box(VeganuaryRat.boxStages - 1),
+                      fit: BoxFit.fill),
+                ),
+              Opacity(
+                opacity: out,
+                child: Image.asset(VeganuaryRat.openBox, fit: BoxFit.fill),
+              ),
+            ],
+          ),
+        ),
+        if (out > 0)
+          Positioned.fromRect(
+            rect: Rect.fromCenter(
+                center: center, width: ratSize.width, height: ratSize.height),
+            child: Opacity(
+              opacity: out,
+              child: Transform(
+                alignment: Alignment.bottomCenter,
+                transform: transform,
+                child: Image.asset(VeganuaryRat.animatedRat, fit: BoxFit.fill),
+              ),
+            ),
+          ),
       ],
     );
   }

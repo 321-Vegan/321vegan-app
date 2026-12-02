@@ -23,6 +23,23 @@ void main() {
       expect(VeganuaryRat.image(9), VeganuaryRat.image(VeganuaryRat.stages));
       expect(VeganuaryRat.image(0), VeganuaryRat.image(1));
     });
+
+    test('the first week: a box per day, then open, the rat next to it', () {
+      final boxes = {
+        for (var day = 0; day < VeganuaryRat.boxStages; day++)
+          VeganuaryRat.box(day),
+      };
+      expect(boxes, hasLength(VeganuaryRat.boxStages));
+      for (final image in [
+        ...boxes,
+        VeganuaryRat.openBox,
+        VeganuaryRat.animatedRat,
+      ]) {
+        expect(File(image).existsSync(), isTrue, reason: image);
+      }
+      // A longer week: the last box
+      expect(VeganuaryRat.box(9), VeganuaryRat.box(VeganuaryRat.boxStages - 1));
+    });
   });
 
   test('weeks done: only the ones with every day done', () {

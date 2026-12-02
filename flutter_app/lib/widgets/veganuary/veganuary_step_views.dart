@@ -33,6 +33,7 @@ import '../shared/sheet_option_tile.dart';
 import '../shared/tag_chip.dart';
 import 'veganuary_certificate.dart';
 import 'veganuary_downloads.dart';
+import 'veganuary_rat_box.dart';
 import 'veganuary_rat_unlock.dart';
 import 'veganuary_story_share.dart';
 
@@ -1765,7 +1766,8 @@ class _RecipeCreditCard extends StatelessWidget {
 /// days of the week ticked so far. Once the whole week is done, the
 /// course's badge evolving instead of the usual illustration: the rat
 /// getting its item of the week (see [VeganuaryRat]); its medal the last
-/// day, and the rat as an avatar.
+/// day, and the rat as an avatar. The first week, the box the rat comes
+/// out of at its end, a little more stirring each day.
 class VeganuaryDoneView extends StatelessWidget {
   final int day;
 
@@ -1780,8 +1782,9 @@ class VeganuaryDoneView extends StatelessWidget {
   /// terminée !").
   final int weekNumber;
 
-  /// Once the rat has its item of the week (for a vibration).
-  final VoidCallback? onBadgeDressed;
+  /// Once the illustration shows what's new: the rat's item of the week,
+  /// the first week's box landing or stirring (for a vibration).
+  final VoidCallback? onRevealed;
 
   const VeganuaryDoneView({
     super.key,
@@ -1790,7 +1793,7 @@ class VeganuaryDoneView extends StatelessWidget {
     required this.completedDays,
     required this.nextAvailable,
     required this.weekNumber,
-    this.onBadgeDressed,
+    this.onRevealed,
   });
 
   bool get _weekCompleted => weekDays.every(completedDays.contains);
@@ -1813,9 +1816,13 @@ class VeganuaryDoneView extends StatelessWidget {
                     'suite.';
     final yellowTitle =
         AppTextStyles.baloo30Bold.copyWith(color: kAccentYellow);
+    // The first week, before the rat is out: its box, day after day
+    final boxStage = weekNumber == 1 ? weekDays.indexOf(day) : -1;
     final image = _weekCompleted
         ? VeganuaryRat.image(weekNumber)
-        : 'lib/assets/images/characters/avocado.webp';
+        : boxStage >= 0
+            ? VeganuaryRat.box(boxStage)
+            : 'lib/assets/images/characters/avocado.webp';
     return _CenteredScroll(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -1823,8 +1830,14 @@ class VeganuaryDoneView extends StatelessWidget {
           if (_weekCompleted)
             VeganuaryRatUnlock(
               week: weekNumber,
-              width: 480.h * VeganuaryRat.aspectRatio,
-              onDressed: onBadgeDressed,
+              height: 480.h,
+              onDressed: onRevealed,
+            )
+          else if (boxStage >= 0)
+            VeganuaryRatBox(
+              stage: boxStage,
+              height: 480.h,
+              onRevealed: onRevealed,
             )
           else
             VeganuaryImage(image, height: 480.h, fit: BoxFit.contain),
