@@ -1786,6 +1786,10 @@ class VeganuaryDoneView extends StatelessWidget {
   /// the first week's box landing or stirring (for a vibration).
   final VoidCallback? onRevealed;
 
+  /// The week done: once the rat's animation is over, for the badge's
+  /// sheet.
+  final VoidCallback? onBadgeShown;
+
   const VeganuaryDoneView({
     super.key,
     required this.day,
@@ -1794,6 +1798,7 @@ class VeganuaryDoneView extends StatelessWidget {
     required this.nextAvailable,
     required this.weekNumber,
     this.onRevealed,
+    this.onBadgeShown,
   });
 
   bool get _weekCompleted => weekDays.every(completedDays.contains);
@@ -1832,6 +1837,7 @@ class VeganuaryDoneView extends StatelessWidget {
               week: weekNumber,
               height: 480.h,
               onDressed: onRevealed,
+              onFinished: onBadgeShown,
             )
           else if (boxStage >= 0)
             VeganuaryRatBox(

@@ -8,6 +8,7 @@ import '../../../helpers/haptic_helper.dart';
 import '../../../helpers/preference_helper.dart';
 import '../../../models/veganuary/veganuary_content.dart';
 import '../../../models/veganuary/veganuary_progress.dart';
+import '../../../services/badge_service.dart';
 import '../../../services/veganuary_reminder_service.dart';
 import '../../../services/veganuary_service.dart';
 import '../../../themes/app_spacing.dart';
@@ -158,6 +159,11 @@ class _VeganuaryDayPageState extends State<VeganuaryDayPage> {
 
   /// "Recette débloquée !" over the recipe page just reached.
   bool _recipeUnlocking = false;
+
+  /// The week done with this day: the course's badge, unlocked or evolved,
+  /// to show in its sheet once the rat's animation is over, or on leaving
+  /// the page before.
+  bool _badgeToShow = false;
 
   bool get _alreadyDone => widget.progress.isCompleted(widget.day.number);
 
@@ -328,7 +334,25 @@ class _VeganuaryDayPageState extends State<VeganuaryDayPage> {
   bool get _isLast => _index == _screens.length - 1;
 
   /// Back on the path: true once the day was done.
-  void _close() => Navigator.of(context).pop(_completed);
+  void _close() {
+    final navigator = Navigator.of(context);
+    navigator.pop(_completed);
+    // Left before the badge's sheet: over the path then
+    if (_badgeToShow) {
+      _badgeToShow = false;
+      BadgeService.showCourseBadge(navigator.context,
+          weeksDone: widget.week.number);
+    }
+  }
+
+  /// The rat's animation over: the badge's sheet, a moment after (to see
+  /// the rat first).
+  Future<void> _showBadge() async {
+    await Future.delayed(const Duration(milliseconds: 600));
+    if (!mounted || !_badgeToShow) return;
+    _badgeToShow = false;
+    await BadgeService.showCourseBadge(context, weeksDone: widget.week.number);
+  }
 
   /// The day resumes where it was left, like when closed with its button.
   void _openMap(String layer) {
@@ -362,6 +386,7 @@ class _VeganuaryDayPageState extends State<VeganuaryDayPage> {
         return;
       }
       _completed = true;
+      _badgeToShow = _savedProgress!.isWeekDone(widget.week);
       // The next reminders are for the next day (and maybe from tomorrow)
       VeganuaryReminderService.reschedule();
       if (!mounted) return;
@@ -491,6 +516,7 @@ class _VeganuaryDayPageState extends State<VeganuaryDayPage> {
           nextAvailable: _savedProgress!.stateOf(widget.day.number + 1) ==
               VeganuaryDayState.available,
           onRevealed: _vibrate,
+          onBadgeShown: _showBadge,
           weekNumber: widget.week.number,
         ),
       _RecapScreen() => VeganuaryRecapView(

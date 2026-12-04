@@ -6,10 +6,12 @@ import 'package:vegan_app/widgets/veganuary/veganuary_rat_unlock.dart';
 
 void main() {
   late int dressed;
+  late int finished;
 
   Future<void> pumpRat(WidgetTester tester, int week,
       {bool fewerAnimations = false}) {
     dressed = 0;
+    finished = 0;
     return tester.pumpWidget(ScreenUtilInit(
       designSize: const Size(1170, 2532),
       builder: (_, __) => MaterialApp(
@@ -20,6 +22,7 @@ void main() {
               week: week,
               height: 200,
               onDressed: () => dressed++,
+              onFinished: () => finished++,
             ),
           ),
         ),
@@ -40,9 +43,13 @@ void main() {
       await pumpRat(tester, week);
       // Starts once the page has slid in
       await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump(const Duration(milliseconds: 1500));
+      // The badge's sheet waits for the end
+      expect(finished, 0);
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       expect(dressed, 1);
+      expect(finished, 1);
       expect(
         shown(tester),
         // The first week: out of its box, next to it
@@ -59,5 +66,7 @@ void main() {
     expect(shown(tester), {VeganuaryRat.image(3)});
     // No vibration for an animation that didn't play
     expect(dressed, 0);
+    // The badge's sheet all the same
+    expect(finished, 1);
   });
 }

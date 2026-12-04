@@ -31,11 +31,16 @@ class VeganuaryRatUnlock extends StatefulWidget {
   /// vibration).
   final VoidCallback? onDressed;
 
+  /// Once the animation is over (right away if the phone asks for fewer
+  /// animations): for the badge's sheet.
+  final VoidCallback? onFinished;
+
   const VeganuaryRatUnlock({
     super.key,
     required this.week,
     required this.height,
     this.onDressed,
+    this.onFinished,
   });
 
   @override
@@ -94,12 +99,18 @@ class _VeganuaryRatUnlockState extends State<VeganuaryRatUnlock>
     if (MediaQuery.of(context).disableAnimations) {
       _dressed = true;
       _controller.value = 1;
+      // Not while building
+      WidgetsBinding.instance.addPostFrameCallback((_) => _finished());
       return;
     }
     // Once the page has slid in
     Future.delayed(const Duration(milliseconds: 350), () {
-      if (mounted) _controller.forward();
+      if (mounted) _controller.forward().then((_) => _finished());
     });
+  }
+
+  void _finished() {
+    if (mounted) widget.onFinished?.call();
   }
 
   @override

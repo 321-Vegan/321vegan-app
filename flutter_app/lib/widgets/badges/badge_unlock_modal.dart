@@ -13,11 +13,15 @@ class BadgeUnlockModal extends StatefulWidget {
   /// Weeks of the Parcours 321 Vegan done: its badge's image.
   final int courseWeeks;
 
+  /// In place of "Nouveau badge débloqué !" (the course's badge evolving).
+  final String? title;
+
   const BadgeUnlockModal({
     super.key,
     required this.badges,
     this.onClose,
     this.courseWeeks = 0,
+    this.title,
   });
 
   @override
@@ -43,9 +47,10 @@ class _BadgeUnlockModalState extends State<BadgeUnlockModal> {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Text(
-            widget.badges.length > 1
-                ? 'Nouveaux badges débloqués !'
-                : 'Nouveau badge débloqué !',
+            widget.title ??
+                (widget.badges.length > 1
+                    ? 'Nouveaux badges débloqués !'
+                    : 'Nouveau badge débloqué !'),
             style: TextStyle(
               fontFamily: 'Baloo2',
               fontSize: 64.sp,

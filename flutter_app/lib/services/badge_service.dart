@@ -67,16 +67,24 @@ class BadgeService {
         .where((id) => !previouslyUnlocked.contains(id))
         .toList();
 
-    final newBadges = app_badge.Badges.all
-        .where((badge) => newBadgeIds.contains(badge.id))
-        .toList();
-
-    if (newBadges.isNotEmpty) {
+    if (newBadgeIds.isNotEmpty) {
       await saveUnlockedBadges(currentlyUnlocked);
     }
 
-    return newBadges;
+    return toShow(newBadgeIds);
   }
+
+  /// Among the badges just unlocked ([newIds]), those to show in their
+  /// sheet. Not the course's: it has its own, at the end of its week
+  /// ([showCourseBadge]); here it would show up on the next check, a
+  /// product sent.
+  @visibleForTesting
+  static List<app_badge.Badge> toShow(Iterable<String> newIds) => [
+        for (final badge in app_badge.Badges.all)
+          if (newIds.contains(badge.id) &&
+              badge.type != app_badge.BadgeType.veganuaryCourse)
+            badge,
+      ];
 
   static Future<void> checkAndShowNewBadges(
     BuildContext context,
@@ -86,19 +94,36 @@ class BadgeService {
     if (!mounted) return;
 
     final newBadges = await detectNewlyUnlockedBadges(user);
-    final courseWeeks = await VeganuaryService.weeksDone();
 
     if (newBadges.isNotEmpty && context.mounted) {
       await showModalBottomSheet(
         context: context,
         isScrollControlled: true,
         backgroundColor: Colors.transparent,
-        builder: (context) => BadgeUnlockModal(
-          badges: newBadges,
-          courseWeeks: courseWeeks,
-        ),
+        builder: (context) => BadgeUnlockModal(badges: newBadges),
       );
     }
+  }
+
+  /// The Parcours 321 Vegan's badge, unlocked at the end of its first week
+  /// or evolved at the end of the next ones ([weeksDone]): its sheet, from
+  /// the page of the day done. Logged in or not, like the badges grid.
+  static Future<void> showCourseBadge(
+    BuildContext context, {
+    required int weeksDone,
+  }) {
+    final badge = app_badge.Badges.all.singleWhere(
+        (badge) => badge.type == app_badge.BadgeType.veganuaryCourse);
+    return showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => BadgeUnlockModal(
+        badges: [badge],
+        courseWeeks: weeksDone,
+        title: weeksDone > 1 ? 'Votre badge évolue !' : null,
+      ),
+    );
   }
 
   /// Call on first login or profile creation to seed the badge baseline.
