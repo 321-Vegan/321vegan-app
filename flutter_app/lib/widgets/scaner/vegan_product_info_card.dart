@@ -102,12 +102,15 @@ class VeganProductInfoCard extends StatelessWidget {
       ),
       statusLabel: productInfo.biodynamic ? 'Végétalien' : 'Végane',
       brandAnswer: productInfo.brandAnswer,
-      scores: ProductScoresSection(
-        barcode: productInfo.code,
-        isSubscribed: SubscriptionService.isSubscribed,
-        enabled: showScores,
-        onDisable: onScoresDisable,
-      ),
+      // Cosmetics and household products have no Nutri-Score or Green-Score.
+      scores: productInfo.hasScores
+          ? ProductScoresSection(
+              barcode: productInfo.code,
+              isSubscribed: SubscriptionService.isSubscribed,
+              enabled: showScores,
+              onDisable: onScoresDisable,
+            )
+          : null,
       extraRows: [
         Wrap(
           spacing: 16.w,

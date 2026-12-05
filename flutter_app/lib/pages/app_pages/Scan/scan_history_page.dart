@@ -558,7 +558,10 @@ class _ScanHistoryPageState extends State<ScanHistoryPage> {
                   ],
                 ),
               ),
+              // Cosmetics and household products have no Nutri-Score or
+              // Green-Score: not even the blurred placeholder.
               if (_showScores &&
+                  product.hasScores &&
                   (!SubscriptionService.isSubscribed ||
                       scores.hasNutriscore ||
                       scores.hasEcoscore)) ...[

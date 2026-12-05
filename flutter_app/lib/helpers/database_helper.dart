@@ -7,7 +7,8 @@ import 'package:sqflite/sqflite.dart';
 import 'package:archive/archive.dart';
 
 class DatabaseHelper {
-  static Database? _database;
+  // A future, so concurrent first calls share one copy of the asset.
+  static Future<Database>? _database;
   static Database? _cosmeticsDatabase;
 
   static final DatabaseHelper instance = DatabaseHelper._init();
@@ -21,11 +22,19 @@ class DatabaseHelper {
     return _cosmeticsDatabase!;
   }
 
-  Future<Database> get database async {
-    if (_database != null) return _database!;
-    _database =
+  Future<Database> get database => _database ??= _initProductsDB();
+
+  Future<Database> _initProductsDB() async {
+    final db =
         await _initDB('vegan_products.db', 'lib/assets/vegan_products.db.gz');
-    return _database!;
+    // Exports made before the product type (the sample database, a build
+    // from an older export) get an empty column: those products count as
+    // food until the API refresh fills it in.
+    final columns = await db.rawQuery('PRAGMA table_info(products)');
+    if (!columns.any((column) => column['name'] == 'product_type')) {
+      await db.execute('ALTER TABLE products ADD COLUMN product_type TEXT');
+    }
+    return db;
   }
 
   Future<Database> _initDB(String dbFileName, String assetPath) async {
@@ -60,6 +69,7 @@ class DatabaseHelper {
     required bool biodynamic,
     required String? problem,
     required bool hasNonVeganOldRecipe,
+    required String productType,
   }) async {
     final db = await instance.database;
     await db.insert(
@@ -73,6 +83,7 @@ class DatabaseHelper {
         'biodynamie': biodynamic ? 'Y' : null,
         'problem': problem,
         'has_non_vegan_old_receipe': hasNonVeganOldRecipe ? 1 : 0,
+        'product_type': productType,
       },
       conflictAlgorithm: ConflictAlgorithm.replace,
     );

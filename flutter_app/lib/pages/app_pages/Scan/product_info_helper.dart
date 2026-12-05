@@ -112,6 +112,7 @@ class ProductInfoHelper {
       hasNonVeganOldRecipe: product['has_non_vegan_old_receipe'] == 1,
       problem: product['problem'] as String?,
       biodynamic: status != 'M' && status != 'N' ? isBiodynamie : false,
+      productType: product['product_type'] as String?,
     );
   }
 
@@ -154,7 +155,8 @@ class ProductInfoHelper {
           row['status'] == status &&
           (row['biodynamie'] == 'Y') == apiProduct.biodynamic &&
           row['problem'] == problem &&
-          (row['has_non_vegan_old_receipe'] == 1) == hasNonVeganOldRecipe;
+          (row['has_non_vegan_old_receipe'] == 1) == hasNonVeganOldRecipe &&
+          row['product_type'] == apiProduct.productType;
       if (unchanged) return (changed: false, brandAnswer: brandAnswer);
     }
 
@@ -166,6 +168,7 @@ class ProductInfoHelper {
       biodynamic: apiProduct.biodynamic,
       problem: problem,
       hasNonVeganOldRecipe: hasNonVeganOldRecipe,
+      productType: apiProduct.productType,
     );
     return (changed: true, brandAnswer: brandAnswer);
   }

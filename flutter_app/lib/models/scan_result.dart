@@ -32,6 +32,11 @@ class ScanResult {
   /// Object-storage key of the photo of the brand's reply, when one exists.
   final String? brandAnswer;
 
+  /// Category from the API: 'FOOD', 'COSMETIC' or 'HOUSEHOLD'. Null when
+  /// the product isn't in the database, or the database predates the
+  /// column (then treated as food).
+  final String? productType;
+
   const ScanResult({
     required this.code,
     required this.name,
@@ -41,6 +46,7 @@ class ScanResult {
     this.problem,
     this.biodynamic = false,
     this.brandAnswer,
+    this.productType,
   });
 
   ScanResult withBrandAnswer(String? brandAnswer) => ScanResult(
@@ -52,8 +58,13 @@ class ScanResult {
         problem: problem,
         biodynamic: biodynamic,
         brandAnswer: brandAnswer,
+        productType: productType,
       );
 
   /// EAN-8 barcodes can collide across products, so the UI shows a warning.
   bool get isEan8 => code.length == 8;
+
+  /// Only food has a Nutri-Score and Green-Score: for a cosmetic or a
+  /// household product, OpenFoodFacts isn't queried and no score is shown.
+  bool get hasScores => productType == null || productType == 'FOOD';
 }

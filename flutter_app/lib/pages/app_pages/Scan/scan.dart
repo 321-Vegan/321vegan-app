@@ -672,7 +672,8 @@ class ScanPageState extends State<ScanPage>
       _loadScanHistory();
       // Fetched once now and cached on the history entry, so the history
       // page never has to hit OpenFoodFacts again to show past scans.
-      unawaited(_cacheProductScores(barcode));
+      // Only food has scores: OpenFoodFacts isn't queried for the rest.
+      if (product.hasScores) unawaited(_cacheProductScores(barcode));
       // Biodynamic products aren't considered vegan: not rated.
       if (product.status == ScanStatus.vegan && !product.biodynamic) {
         unawaited(_loadProductRating(barcode));

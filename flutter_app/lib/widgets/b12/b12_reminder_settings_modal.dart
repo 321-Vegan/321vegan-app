@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
@@ -9,10 +10,12 @@ import '../../themes/app_colors.dart';
 import '../../themes/app_shapes.dart';
 import '../../themes/app_spacing.dart';
 import '../../themes/app_text_styles.dart';
+import '../shared/animated_reveal.dart';
 import '../shared/app_button.dart';
 import '../shared/bottom_sheet_shell.dart';
 import '../shared/form_error_banner.dart';
 import '../shared/info_box.dart';
+import '../shared/push_permission_prompt.dart';
 
 const List<String> _dayLabels = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
 
@@ -28,6 +31,9 @@ class B12ReminderSettingsModal extends StatefulWidget {
 
 class _B12ReminderSettingsModalState extends State<B12ReminderSettingsModal> {
   B12ReminderSettings _settings = B12ReminderSettings();
+
+  /// As loaded, to tell when [_settings] is edited ([_scheduleEdited]).
+  B12ReminderSettings _savedSettings = B12ReminderSettings();
   bool _isLoading = true;
   bool _isSaving = false;
   DateTime? _nextNotification;
@@ -53,9 +59,35 @@ class _B12ReminderSettingsModalState extends State<B12ReminderSettingsModal> {
     if (mounted) {
       setState(() {
         _settings = settings;
+        _savedSettings = settings;
         _nextNotification = nextTime;
         _isLoading = false;
       });
+    }
+  }
+
+  /// Whether the schedule differs from the saved one: the "Prochaine
+  /// prise" box, computed from the saved one, is hidden until it's saved
+  /// (or edited back).
+  bool get _scheduleEdited {
+    final edited = _settings;
+    final saved = _savedSettings;
+    if (edited.frequency != saved.frequency ||
+        edited.hour != saved.hour ||
+        edited.minute != saved.minute) {
+      return true;
+    }
+    switch (edited.frequency) {
+      case ReminderFrequency.daily:
+        return false;
+      case ReminderFrequency.weekly:
+      case ReminderFrequency.biweekly:
+        return edited.dayOfWeek != saved.dayOfWeek;
+      case ReminderFrequency.twiceWeekly:
+        return !setEquals(
+            edited.daysOfWeek?.toSet(), saved.daysOfWeek?.toSet());
+      case ReminderFrequency.monthly:
+        return edited.dayOfMonth != saved.dayOfMonth;
     }
   }
 
@@ -97,12 +129,16 @@ class _B12ReminderSettingsModalState extends State<B12ReminderSettingsModal> {
       _saveError = null;
     });
     try {
-      await B12ReminderService.scheduleReminder(settings);
-      await NotificationService().showTestNotification();
+      final allowed = await B12ReminderService.scheduleReminder(settings);
+      if (allowed) await NotificationService().showTestNotification();
 
       // Closing the sheet, after which the "Rappels" switch shows on, is
-      // the confirmation — no snackbar needed.
-      if (mounted) Navigator.pop(context);
+      // the confirmation — no snackbar needed. Notifications refused: the
+      // reminder is on but can't show, said once the sheet is closed (a
+      // SnackBar shows behind an open sheet).
+      if (!mounted) return;
+      Navigator.pop(context);
+      if (!allowed) showPushBlockedSnackBar(context);
     } catch (e) {
       debugPrint('B12 reminder not saved: $e');
       if (!mounted) return;
@@ -199,15 +235,21 @@ class _B12ReminderSettingsModalState extends State<B12ReminderSettingsModal> {
                     SizedBox(height: AppSpacing.section),
                     _sectionLabel('Heure'),
                     _buildTimeWheel(),
-                    if (_settings.enabled && _nextNotification != null) ...[
-                      SizedBox(height: AppSpacing.item),
-                      InfoBox(
-                        iconAsset: 'lib/assets/images/icons/info-circle.webp',
-                        text: 'Prochain rappel : '
-                            '${_capitalizeFr(B12ReminderService.relativeDayLabel(_nextNotification!))} '
-                            'à ${DateFormat('HH:mm').format(_nextNotification!)}.',
-                      ),
-                    ],
+                    AnimatedReveal(
+                      visible: _nextNotification != null && !_scheduleEdited,
+                      child: _nextNotification == null
+                          ? const SizedBox.shrink()
+                          : Padding(
+                              padding: EdgeInsets.only(top: AppSpacing.item),
+                              child: InfoBox(
+                                iconAsset:
+                                    'lib/assets/images/icons/info-circle.webp',
+                                text: 'Prochaine prise : '
+                                    '${_capitalizeFr(B12ReminderService.relativeDayLabel(_nextNotification!))} '
+                                    'à ${DateFormat('HH:mm').format(_nextNotification!)}.',
+                              ),
+                            ),
+                    ),
                     if (_errorMessage != null) ...[
                       SizedBox(height: AppSpacing.item),
                       FormErrorBanner(message: _errorMessage!),

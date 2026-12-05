@@ -5,6 +5,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:flutter_timezone/flutter_timezone.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../themes/app_colors.dart';
 import 'push_notification_service.dart';
 
@@ -15,6 +16,9 @@ class NotificationService {
 
   final FlutterLocalNotificationsPlugin _notifications =
       FlutterLocalNotificationsPlugin();
+
+  /// The "Alarmes et rappels" page was opened once (Android 12+)
+  static const String _exactAlarmsAskedKey = 'exact_alarms_permission_asked';
 
   bool _isInitialized = false;
   bool _isCoreInitialized = false;
@@ -276,27 +280,15 @@ class NotificationService {
 
       if (androidPlugin != null) {
         // Request notification permission
-        final granted = await androidPlugin.requestNotificationsPermission();
+        final granted =
+            await androidPlugin.requestNotificationsPermission() ?? false;
         if (kDebugMode) {
           print('Notification permission granted: $granted');
         }
 
-        // Request exact alarm permission for Android 12+
-        final canScheduleExact =
-            await androidPlugin.canScheduleExactNotifications();
-        if (kDebugMode) {
-          print('Can schedule exact alarms: $canScheduleExact');
-        }
+        if (granted) await _requestExactAlarmsOnce(androidPlugin);
 
-        if (canScheduleExact == false) {
-          final exactAlarmGranted =
-              await androidPlugin.requestExactAlarmsPermission();
-          if (kDebugMode) {
-            print('Exact alarm permission granted: $exactAlarmGranted');
-          }
-        }
-
-        return granted ?? false;
+        return granted;
       }
       return true; // Older Android versions
     } else if (defaultTargetPlatform == TargetPlatform.iOS) {
@@ -313,6 +305,30 @@ class NotificationService {
       }
     }
     return true;
+  }
+
+  /// Android 12+: exact alarms (off by default from Android 14) are asked
+  /// on their own settings page, "Alarmes et rappels". Opened once, not at
+  /// each reminder saved: without them, reminders still come, up to about
+  /// an hour late ([_androidScheduleMode]).
+  Future<void> _requestExactAlarmsOnce(
+      AndroidFlutterLocalNotificationsPlugin androidPlugin) async {
+    final canScheduleExact =
+        await androidPlugin.canScheduleExactNotifications();
+    if (kDebugMode) {
+      print('Can schedule exact alarms: $canScheduleExact');
+    }
+    if (canScheduleExact != false) return;
+
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool(_exactAlarmsAskedKey) ?? false) return;
+    await prefs.setBool(_exactAlarmsAskedKey, true);
+
+    final exactAlarmGranted =
+        await androidPlugin.requestExactAlarmsPermission();
+    if (kDebugMode) {
+      print('Exact alarm permission granted: $exactAlarmGranted');
+    }
   }
 
   /// Get notification details configuration

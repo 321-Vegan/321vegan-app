@@ -77,24 +77,29 @@ class B12ReminderService {
   /// Saves [requested] and schedules its reminders. Asks for the
   /// notification permission: call it from a user action only — automatic
   /// paths go through [reschedule] / [rescheduleBiweekly], which never ask.
-  static Future<void> scheduleReminder(B12ReminderSettings requested) async {
+  /// Returns false when notifications are refused, so the caller can say
+  /// so: nothing can be shown until they are allowed in the phone settings.
+  static Future<bool> scheduleReminder(B12ReminderSettings requested) async {
     await cancelReminder();
 
     if (!requested.enabled) {
       await saveSettings(requested);
-      return;
+      return true;
     }
 
     final settings = await _withBiweeklyAnchor(requested);
 
     // "enabled" must persist even without OS notification permission —
-    // permission only gates whether we can actually schedule it.
-    if (await _notificationService.requestPermissions()) {
+    // permission only gates whether we can actually schedule it. Once
+    // allowed in the phone settings, the next launch schedules it.
+    final granted = await _notificationService.requestPermissions();
+    if (granted) {
       await _scheduleNotifications(settings);
     }
 
     // Save the settings regardless of whether scheduling succeeded.
     await saveSettings(settings);
+    return granted;
   }
 
   /// Schedules the OS notifications of [settings] (biweekly: with its start

@@ -154,15 +154,17 @@ class _SettingsPageState extends State<SettingsPage> {
         VegandexProgress.of(products, VegandexProgress.collectedEans(user)));
   }
 
-  /// "Prochain rappel : aujourd'hui/demain/<jour> à HH:mm" — null while
-  /// reminders are off or nothing is scheduled yet.
+  /// "Prochaine prise : aujourd'hui/demain/<jour> à HH:mm" — null while
+  /// reminders are off or nothing is scheduled yet. A dose, not a
+  /// reminder: except biweekly ones, today's reminder still shows once
+  /// taken (OS-repeating triggers can't skip a day).
   String? get _b12NextReminderLabel {
     final next = _b12NextReminder;
     if (!_b12RemindersEnabled || next == null) return null;
 
     final dayLabel = B12ReminderService.relativeDayLabel(next);
     final timeLabel = DateFormat('HH:mm').format(next);
-    return 'Prochain : $dayLabel à $timeLabel';
+    return 'Prochaine prise : $dayLabel à $timeLabel';
   }
 
   Future<void> _loadPreferences() async {
