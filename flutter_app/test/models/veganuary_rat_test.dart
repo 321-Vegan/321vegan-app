@@ -40,6 +40,27 @@ void main() {
       // A longer week: the last box
       expect(VeganuaryRat.box(9), VeganuaryRat.box(VeganuaryRat.boxStages - 1));
     });
+
+    test('from the second week: a parcel, stamped on its sides', () {
+      expect(VeganuaryRat.inParcel(1), isFalse);
+      for (var week = 2; week <= VeganuaryRat.stages; week++) {
+        expect(VeganuaryRat.inParcel(week), isTrue);
+      }
+      expect(File(VeganuaryRat.closedBox).existsSync(), isTrue);
+      for (final face in [VeganuaryRat.boxFront, VeganuaryRat.boxSide]) {
+        expect(face, hasLength(4));
+        for (final corner in face) {
+          expect(corner.dx, inInclusiveRange(0, 1));
+          expect(corner.dy, inInclusiveRange(0, 1));
+        }
+      }
+    });
+
+    test('the rat waiting for its item: as the week before left it', () {
+      expect(VeganuaryRat.ratBefore(2), VeganuaryRat.animatedRat);
+      expect(VeganuaryRat.ratBefore(3), VeganuaryRat.image(2));
+      expect(VeganuaryRat.ratBefore(5), VeganuaryRat.image(4));
+    });
   });
 
   test('weeks done: only the ones with every day done', () {

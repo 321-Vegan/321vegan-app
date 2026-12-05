@@ -12,10 +12,12 @@ import '../../models/veganuary/veganuary_content.dart';
 import '../../models/veganuary/veganuary_rat.dart';
 import '../../pages/app_pages/Partners/partners_page.dart';
 import '../../pages/app_pages/Profile/b12_info_page.dart';
+import '../../pages/app_pages/Profile/subscription_page.dart';
 import '../../pages/app_pages/Scan/product_search_page.dart';
 import '../../pages/app_pages/Vegandex/vegandex_page.dart';
 import '../../services/api_service.dart';
 import '../../services/b12_reminder_service.dart';
+import '../../services/subscription_service.dart';
 import '../../services/veganuary_service.dart';
 import '../../themes/app_colors.dart';
 import '../../themes/app_shapes.dart';
@@ -34,6 +36,7 @@ import '../shared/tag_chip.dart';
 import 'veganuary_certificate.dart';
 import 'veganuary_downloads.dart';
 import 'veganuary_rat_box.dart';
+import 'veganuary_rat_parcel.dart';
 import 'veganuary_rat_unlock.dart';
 import 'veganuary_story_share.dart';
 
@@ -1767,7 +1770,9 @@ class _RecipeCreditCard extends StatelessWidget {
 /// course's badge evolving instead of the usual illustration: the rat
 /// getting its item of the week (see [VeganuaryRat]); its medal the last
 /// day, and the rat as an avatar. The first week, the box the rat comes
-/// out of at its end, a little more stirring each day.
+/// out of at its end, a little more stirring each day; the next ones, the
+/// parcel next to it its item comes out of, a post stamp more on it each
+/// day.
 class VeganuaryDoneView extends StatelessWidget {
   final int day;
 
@@ -1821,13 +1826,19 @@ class VeganuaryDoneView extends StatelessWidget {
                     'suite.';
     final yellowTitle =
         AppTextStyles.baloo30Bold.copyWith(color: kAccentYellow);
-    // The first week, before the rat is out: its box, day after day
-    final boxStage = weekNumber == 1 ? weekDays.indexOf(day) : -1;
+    final dayIndex = weekDays.indexOf(day);
+    // The first week, before the rat is out: its box, day after day. The
+    // next ones, a parcel next to it: a stamp more on it each day
+    final boxStage = weekNumber == 1 ? dayIndex : -1;
+    final parcelStage = VeganuaryRat.inParcel(weekNumber) ? dayIndex : -1;
     final image = _weekCompleted
         ? VeganuaryRat.image(weekNumber)
         : boxStage >= 0
             ? VeganuaryRat.box(boxStage)
-            : 'lib/assets/images/characters/avocado.webp';
+            : parcelStage >= 0
+                // The stamps too small in a story: the rat as it is
+                ? VeganuaryRat.image(weekNumber - 1)
+                : 'lib/assets/images/characters/avocado.webp';
     return _CenteredScroll(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -1836,12 +1847,20 @@ class VeganuaryDoneView extends StatelessWidget {
             VeganuaryRatUnlock(
               week: weekNumber,
               height: 480.h,
+              stamps: weekDays.length - 1,
               onDressed: onRevealed,
               onFinished: onBadgeShown,
             )
           else if (boxStage >= 0)
             VeganuaryRatBox(
               stage: boxStage,
+              height: 480.h,
+              onRevealed: onRevealed,
+            )
+          else if (parcelStage >= 0)
+            VeganuaryRatParcel(
+              week: weekNumber,
+              stage: parcelStage,
               height: 480.h,
               onRevealed: onRevealed,
             )
@@ -1972,6 +1991,88 @@ class _WeekDayDot extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// After the last day's done page, the first time: the course is free,
+/// like all of 321 Vegan, thanks to those who support the app; a link to
+/// do so (the Premium page), or thanks to those who already do.
+class VeganuarySupportView extends StatelessWidget {
+  const VeganuarySupportView({super.key});
+
+  /// The Premium page's tiers, small to big.
+  static const _tiers = ['seed', 'flower', 'tree'];
+
+  @override
+  Widget build(BuildContext context) {
+    // Back from the Premium page with a subscription: thanks
+    return ValueListenableBuilder<int>(
+      valueListenable: SubscriptionService.revision,
+      builder: (context, _, __) {
+        final supporter = SubscriptionService.isSubscribed;
+        const days = VeganuaryService.totalDays;
+        return _CenteredScroll(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  for (final (i, tier) in _tiers.indexed)
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 24.w),
+                      child: Image.asset(
+                        'lib/assets/images/buy-premium/$tier.webp',
+                        height: (150 + 75 * i).h,
+                      ),
+                    ),
+                ],
+              ),
+              SizedBox(height: AppSpacing.section),
+              Text(
+                supporter
+                    ? 'Merci pour votre soutien !'
+                    : 'Le parcours vous a plu ?',
+                textAlign: TextAlign.center,
+                style: AppTextStyles.baloo36.copyWith(height: 38 / 36),
+              ),
+              SizedBox(height: AppSpacing.afterTitle),
+              Text(
+                supporter
+                    ? 'Comme tout 321 Vegan, les $days jours du parcours sont '
+                        'gratuits, sans publicité et open source : c\'est '
+                        "grâce à des soutiens comme le vôtre. Merci d'en "
+                        'faire partie !'
+                    : 'Comme tout 321 Vegan, les $days jours du parcours sont '
+                        'gratuits, sans publicité et open source. '
+                        "L'app vit grâce à celles et ceux qui la soutiennent : "
+                        "en passant Premium, vous l'aidez à rester gratuite "
+                        'pour tout le monde.',
+                textAlign: TextAlign.center,
+                style: _bodyStyle,
+              ),
+              if (!supporter) ...[
+                SizedBox(height: AppSpacing.section),
+                SheetOptionTile(
+                  card: true,
+                  icon: Icons.favorite_rounded,
+                  color: kAccentYellow,
+                  title: 'Soutenir 321 Vegan',
+                  detail: 'Trois paliers au choix, selon vos moyens',
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                    builder: (_) => const SubscriptionPage(
+                      title: "Merci d'avoir suivi\nle parcours !",
+                    ),
+                  )),
+                ),
+              ],
+            ],
+          ),
+        );
+      },
     );
   }
 }

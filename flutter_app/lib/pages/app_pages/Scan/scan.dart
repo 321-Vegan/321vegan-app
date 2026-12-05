@@ -63,6 +63,8 @@ class ScanPageState extends State<ScanPage>
       BarcodeFormat.ean8,
       BarcodeFormat.upcA,
       BarcodeFormat.upcE,
+      // Some brands print their EAN in Code 128 (see [_isProductBarcode]).
+      BarcodeFormat.code128,
     ],
   );
   ScanResult? productInfo;
@@ -837,11 +839,21 @@ class ScanPageState extends State<ScanPage>
     );
   }
 
+  /// Some brands print their EAN in Code 128 (digits on one line, no
+  /// longer guard bars) instead of an EAN-13 symbol: such a code is kept
+  /// only if it holds a valid EAN, any other Code 128 on the pack (lot,
+  /// logistics) is ignored.
+  static bool _isProductBarcode(Barcode barcode) {
+    if (barcode.format != BarcodeFormat.code128) return true;
+    return BarcodeHelper.isValid(barcode.rawValue ?? '');
+  }
+
   /// [manualEntry]: the barcode was typed, not scanned. It then doesn't
   /// count as finding the product: no Vegandex discovery, and no scan event
   /// (which would place the product in the nearby shop on the map).
   void _handleBarcode(BarcodeCapture event, {bool manualEntry = false}) {
-    final barcode = event.barcodes.first;
+    final barcode = event.barcodes.where(_isProductBarcode).firstOrNull;
+    if (barcode == null) return;
     var barcodeValue = barcode.rawValue;
     // Workaround: EAN-13 barcodes starting with 0 sometimes get scanned as
     // 12 digits by the scan module.

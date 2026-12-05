@@ -27,6 +27,7 @@ class BarcodeHelper {
   /// 12-digit-scanned-as-13 workaround used when handling camera scans.
   static bool isValid(String raw) {
     String normalized = raw.trim();
+    if (!RegExp(r'^\d+$').hasMatch(normalized)) return false;
     if (normalized.length == 12) normalized = '0$normalized';
     if (normalized.length == 13 && isValidEAN13(normalized)) return true;
     if (normalized.length == 8 && isValidEAN8(normalized)) return true;

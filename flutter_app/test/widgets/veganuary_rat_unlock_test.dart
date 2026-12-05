@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vegan_app/models/veganuary/veganuary_rat.dart';
+import 'package:vegan_app/widgets/veganuary/veganuary_rat_parcel.dart';
 import 'package:vegan_app/widgets/veganuary/veganuary_rat_unlock.dart';
 
 void main() {
@@ -52,13 +53,36 @@ void main() {
       expect(finished, 1);
       expect(
         shown(tester),
-        // The first week: out of its box, next to it
+        // The first week: out of its box, next to it. The next ones, its
+        // parcel gone, the item on it
         week == 1
             ? {VeganuaryRat.openBox, VeganuaryRat.animatedRat}
             : {VeganuaryRat.image(week)},
       );
+      expect(find.byType(VeganuaryStampedBox), findsNothing);
     });
   }
+
+  testWidgets('a parcel: shaking with the stamps it got', (tester) async {
+    await tester.pumpWidget(ScreenUtilInit(
+      designSize: const Size(1170, 2532),
+      builder: (_, __) => const MaterialApp(
+        home: Center(
+          child: VeganuaryRatUnlock(week: 5, height: 200, stamps: 2),
+        ),
+      ),
+    ));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 300));
+    // A short week: two days before the last
+    expect(
+        tester
+            .widget<VeganuaryStampedBox>(find.byType(VeganuaryStampedBox))
+            .stamps,
+        2);
+    expect(find.image(AssetImage(VeganuaryRat.ratBefore(5))), findsOneWidget);
+    await tester.pumpAndSettle();
+  });
 
   testWidgets('fewer animations: the rat dressed right away', (tester) async {
     await pumpRat(tester, 3, fewerAnimations: true);

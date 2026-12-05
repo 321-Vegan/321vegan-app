@@ -65,6 +65,13 @@ const Color kVeganOptionsOrange = Color(0xFFF0892A);
 /// Wheat brown of the "Options sans gluten" tags.
 const Color kGlutenFreeBrown = Color(0xFF8B5E34);
 
+/// Inks of the post stamps on the rat's box, one more each day of the
+/// course's second week (the app's own stamp in [kLogoGreen]).
+const Color kStampInkBlack = Color(0xFF2E2A2B);
+const Color kStampInkRed = Color(0xFFC7352F);
+const Color kStampInkBlue = Color(0xFF2C5BA8);
+const Color kStampInkViolet = Color(0xFF6A3D9A);
+
 /// Dark green gradient for the first-launch welcome screen
 /// ("Rejoignez une communauté"), distinct from the app's default cream
 /// [kBackgroundGradientTop]/[kBackgroundGradientBottom].
