@@ -633,9 +633,15 @@ class ScanPageState extends State<ScanPage>
         : productInfo;
     if (refreshed == null || !mounted || barcode != _lastScannedBarcode) return;
 
+    final previous = productInfo;
     setState(() {
       productInfo = refreshed.withBrandAnswer(brandAnswer);
     });
+    // A product missing locally (or pending) and found on the API: what the
+    // local result didn't trigger (history, rating...).
+    if (changed) {
+      await _onProductResolved(barcode, refreshed, previous: previous);
+    }
   }
 
   Future<void> _checkVeganStatusOffline(String barcode) async {
@@ -652,11 +658,43 @@ class ScanPageState extends State<ScanPage>
       productInfo = product;
     });
 
-    // Double pulse for non-vegan, single otherwise. Skipped for
-    // unknown/notFound since those don't lock in a result yet.
-    if (_hapticFeedback &&
-        product.status != ScanStatus.unknown &&
-        product.status != ScanStatus.notFound) {
+    await _onProductResolved(barcode, product);
+  }
+
+  /// Unknown/notFound don't lock in a result yet: no haptic.
+  static bool _locksResult(ScanResult p) =>
+      p.status != ScanStatus.unknown && p.status != ScanStatus.notFound;
+
+  /// Products missing from the database (unknown, or already submitted by
+  /// the user) don't belong in the scan history.
+  static bool _belongsInHistory(ScanResult p) =>
+      p.status != ScanStatus.unknown && p.status != ScanStatus.alreadyScanned;
+
+  /// Only food has scores: OpenFoodFacts isn't queried for the rest.
+  static bool _cachesScores(ScanResult p) =>
+      _belongsInHistory(p) && p.hasScores;
+
+  /// Biodynamic products aren't considered vegan: not rated.
+  static bool _isRated(ScanResult p) =>
+      p.status == ScanStatus.vegan && !p.biodynamic;
+
+  static bool _countsForMembership(ScanResult p) =>
+      p.status == ScanStatus.vegan || p.status == ScanStatus.notVegan;
+
+  /// What a scan result triggers: haptic, history entry, cached scores,
+  /// rating, membership prompt. Called for the local result, then again
+  /// when the API changes the product ([previous] is the result shown
+  /// before): only what [previous] didn't already trigger.
+  Future<void> _onProductResolved(
+    String barcode,
+    ScanResult product, {
+    ScanResult? previous,
+  }) async {
+    bool isNew(bool Function(ScanResult) test) =>
+        test(product) && (previous == null || !test(previous));
+
+    // Double pulse for non-vegan, single otherwise.
+    if (_hapticFeedback && isNew(_locksResult)) {
       if (product.status == ScanStatus.notVegan) {
         HapticHelper.doubleImpact();
       } else {
@@ -664,29 +702,21 @@ class ScanPageState extends State<ScanPage>
       }
     }
 
-    // Products missing from the database (unknown, or already submitted by
-    // the user) don't belong in the scan history.
-    if (product.status != ScanStatus.unknown &&
-        product.status != ScanStatus.alreadyScanned) {
+    if (isNew(_belongsInHistory)) {
       await PreferencesHelper.addBarcodeToHistory(barcode);
       _loadScanHistory();
-      // Fetched once now and cached on the history entry, so the history
-      // page never has to hit OpenFoodFacts again to show past scans.
-      // Only food has scores: OpenFoodFacts isn't queried for the rest.
-      if (product.hasScores) unawaited(_cacheProductScores(barcode));
-      // Biodynamic products aren't considered vegan: not rated.
-      if (product.status == ScanStatus.vegan && !product.biodynamic) {
-        unawaited(_loadProductRating(barcode));
-      }
     }
+    // Fetched once now and cached on the history entry, so the history
+    // page never has to hit OpenFoodFacts again to show past scans.
+    if (isNew(_cachesScores)) unawaited(_cacheProductScores(barcode));
+    if (isNew(_isRated)) unawaited(_loadProductRating(barcode));
 
     // Vegandex products already open their own modal; they don't count
     // towards the membership prompt.
     final isVegandexProduct = _productsOfInterest
         .contains(_alternativeEanToMainEan[barcode] ?? barcode);
 
-    if ((product.status == ScanStatus.vegan ||
-            product.status == ScanStatus.notVegan) &&
+    if (isNew(_countsForMembership) &&
         !isVegandexProduct &&
         AuthService.isLoggedIn &&
         !SubscriptionService.isSubscribed) {
@@ -696,7 +726,6 @@ class ScanPageState extends State<ScanPage>
         _showMembershipPromptAfterDelay();
       }
     }
-
   }
 
   /// Opens [UnknownProductModal] for the current unknown/not-found result,
