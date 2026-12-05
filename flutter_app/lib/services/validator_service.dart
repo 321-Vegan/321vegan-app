@@ -48,9 +48,10 @@ class ValidatorService {
     }
   }
 
-  // GET /products/{id} — fetch the current state of a single product.
+  // GET /products/{id} — the product as it is now: the session list was
+  // loaded at the start and may be stale (another contributor treated it).
   // Returns null on network/parse error so callers can decide to proceed.
-  static Future<String?> getProductState(int id) async {
+  static Future<ValidatorProduct?> getProduct(int id) async {
     try {
       final dio = await DioClient.getDio();
       final token = AuthService.accessToken;
@@ -67,8 +68,7 @@ class ValidatorService {
       if (response.statusCode != null &&
           response.statusCode! >= 200 &&
           response.statusCode! < 300) {
-        final data = response.data as Map<String, dynamic>;
-        return data['state'] as String?;
+        return ValidatorProduct.fromJson(response.data as Map<String, dynamic>);
       }
       return null;
     } catch (_) {
@@ -76,8 +76,59 @@ class ValidatorService {
     }
   }
 
-  // PUT /products/{id} — set state=WAITING_PUBLISH + validation fields
-  static Future<bool> validateProduct({
+  // POST /products/{id}/lock — take or renew the validation lock (it expires
+  // after 10 minutes on the API). Returns the lock of the contributor already
+  // on the product (423), or null once it's ours. The lock is a convenience:
+  // any other error also returns null, never preventing the validation.
+  static Future<ProductLock?> lockProduct(int id) async {
+    try {
+      final dio = await DioClient.getDio();
+      final token = AuthService.accessToken;
+      await dio.post(
+        '/products/$id/lock',
+        options: dio_pkg.Options(
+          headers: {
+            if (token != null) 'Authorization': 'Bearer $token',
+          },
+        ),
+      );
+      return null;
+    } on dio_pkg.DioException catch (e) {
+      return _lockHolder(e);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  // DELETE /products/{id}/lock — release our lock (no-op if someone else
+  // holds it). Best effort: the lock expires on its own otherwise.
+  static Future<void> unlockProduct(int id) async {
+    try {
+      final dio = await DioClient.getDio();
+      final token = AuthService.accessToken;
+      await dio.delete(
+        '/products/$id/lock',
+        options: dio_pkg.Options(
+          headers: {
+            if (token != null) 'Authorization': 'Bearer $token',
+          },
+        ),
+      );
+    } catch (_) {}
+  }
+
+  static ProductLock? _lockHolder(dio_pkg.DioException e) {
+    final response = e.response;
+    if (response?.statusCode != 423) return null;
+    final data = response!.data;
+    final detail = data is Map<String, dynamic> ? data['detail'] : null;
+    if (detail is Map<String, dynamic>) return ProductLock.fromJson(detail);
+    return const ProductLock(lockedBy: 'un·e autre contributeur·ice');
+  }
+
+  // PUT /products/{id} — set state=WAITING_PUBLISH + validation fields.
+  // `lockedBy` is set when another contributor holds the product's lock.
+  static Future<({bool ok, ProductLock? lockedBy})> validateProduct({
     required int id,
     required String ean,
     required String state,
@@ -102,8 +153,12 @@ class ValidatorService {
         if (name != null && name.isNotEmpty) 'name': name,
         if (description != null) 'description': description,
         if (brandId != null) 'brand_id': brandId,
-        if (problemDescription != null && problemDescription.isNotEmpty)
-          'problem_description': problemDescription,
+        // Always sent: the API only updates the fields it receives, so an
+        // omitted field would keep the problem of a product now vegan.
+        'problem_description':
+            problemDescription != null && problemDescription.isNotEmpty
+                ? problemDescription
+                : null,
         'biodynamic': biodynamic,
         'has_non_vegan_old_receipe': hasNonVeganOldRecipe,
       };
@@ -118,11 +173,43 @@ class ValidatorService {
         ),
       );
 
-      return response.statusCode != null &&
+      final ok = response.statusCode != null &&
           response.statusCode! >= 200 &&
           response.statusCode! < 300;
+      return (ok: ok, lockedBy: null);
+    } on dio_pkg.DioException catch (e) {
+      return (ok: false, lockedBy: _lockHolder(e));
     } catch (_) {
-      return false;
+      return (ok: false, lockedBy: null);
+    }
+  }
+
+  // GET /brands/lookalike?name={name} — the brand whose name is close enough
+  // (similarity ≥ 0.75 on the API), or null. Stricter than the first ranked
+  // result, to pre-fill the brand without picking a wrong one.
+  static Future<ValidatorBrand?> findBrandLookalike(String name) async {
+    if (name.trim().isEmpty) return null;
+    try {
+      final dio = await DioClient.getDio();
+      final token = AuthService.accessToken;
+      final response = await dio.get(
+        '/brands/lookalike',
+        queryParameters: {'name': name.trim()},
+        options: dio_pkg.Options(
+          headers: {
+            if (token != null) 'Authorization': 'Bearer $token',
+          },
+        ),
+      );
+      if (response.statusCode != null &&
+          response.statusCode! >= 200 &&
+          response.statusCode! < 300 &&
+          response.data is Map<String, dynamic>) {
+        return ValidatorBrand.fromJson(response.data as Map<String, dynamic>);
+      }
+      return null;
+    } catch (_) {
+      return null;
     }
   }
 
@@ -235,9 +322,17 @@ class ValidatorService {
               .map((a) => (a as String).replaceAll('en:', '').toUpperCase())
               .toList();
 
+      // No brand on OFF: some names read "Product - Brand"
+      final nameParts = productName?.split(' - ') ?? const <String>[];
+      final brandName = (brands?.trim().isNotEmpty ?? false)
+          ? brands!.split(',').first.trim()
+          : nameParts.length > 1
+              ? nameParts[1].trim()
+              : null;
+
       return OffProductData(
         productName: productName,
-        brandName: brands?.split(',').first.trim(),
+        brandName: brandName?.isNotEmpty == true ? brandName : null,
         ingredients: product['ingredients_text'] as String?,
         imageUrl: product['image_url'] as String?,
         additives: rawAdditives,

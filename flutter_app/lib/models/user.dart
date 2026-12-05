@@ -50,6 +50,8 @@ class User {
   bool get isContributor =>
       const ['contributor', 'moderator', 'admin'].contains(role);
 
+  bool get isAdmin => role == 'admin';
+
   factory User.fromJson(Map<String, dynamic> json) {
     return User(
       id: json['id'] as int? ?? 0,

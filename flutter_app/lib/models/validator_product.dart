@@ -71,6 +71,24 @@ class ValidatorProduct {
   }
 }
 
+/// The validation lock of a product held by another contributor (API answers
+/// 423 with it), so that two people don't verify the same product.
+class ProductLock {
+  final String lockedBy;
+  final DateTime? lockedAt;
+
+  const ProductLock({required this.lockedBy, this.lockedAt});
+
+  factory ProductLock.fromJson(Map<String, dynamic> json) {
+    return ProductLock(
+      lockedBy: json['locked_by'] as String? ?? 'un·e autre contributeur·ice',
+      lockedAt: json['locked_at'] != null
+          ? DateTime.tryParse(json['locked_at'] as String)
+          : null,
+    );
+  }
+}
+
 class OffProductData {
   final String? productName;
   final String? brandName;

@@ -1,19 +1,32 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:figma_squircle/figma_squircle.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:vegan_app/models/e_number.dart';
 import 'package:vegan_app/models/validator_product.dart';
+import 'package:vegan_app/services/auth_service.dart';
 import 'package:vegan_app/services/translation_service.dart';
 import 'package:vegan_app/services/validator_service.dart';
 import 'package:vegan_app/themes/app_colors.dart';
 import 'package:vegan_app/themes/app_shapes.dart';
+import 'package:vegan_app/themes/app_spacing.dart';
+import 'package:vegan_app/themes/app_text_styles.dart';
+import 'package:vegan_app/widgets/shared/app_button.dart';
+import 'package:vegan_app/widgets/shared/info_box.dart';
 import 'constants.dart';
+import 'problems.dart';
 import 'shared_widgets.dart';
 import 'brand_widgets.dart';
+
+// The API lock expires after 10 minutes without being renewed.
+const _lockRenewInterval = Duration(minutes: 2);
+// While someone else is on the product, check regularly if it's free again.
+const _lockRetryInterval = Duration(seconds: 30);
 
 class ValidatingPhase extends StatefulWidget {
   final ValidatorProduct product;
@@ -40,10 +53,23 @@ class ValidatingPhase extends StatefulWidget {
 }
 
 class _ValidatingPhaseState extends State<ValidatingPhase> {
+  // The product as reloaded from the API (the session list may be stale).
+  late ValidatorProduct _product = widget.product;
+
   // While true, we are verifying the product is still untreated (CREATED)
-  // before showing the form. If another contributor already treated it, we
-  // skip to the next product without ever rendering it.
+  // and taking its lock before showing the form. If another contributor
+  // already treated it, we skip to the next product without rendering it.
   bool _checkingTreated = true;
+
+  // Validation lock, like the tool (useValidationLock): ours while we're on
+  // the product, renewed regularly, released when leaving it. If another
+  // contributor holds it, their lock is shown until it's freed.
+  ProductLock? _lockHolder;
+  bool _ownsLock = false;
+  bool _locking = false;
+  Timer? _lockTimer;
+  late final AppLifecycleListener _lifecycle;
+  bool _formStarted = false;
 
   OffProductData? _offData;
   bool _loadingOff = true;
@@ -54,8 +80,9 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
   bool _translating = false;
   bool _showTranslated = false;
 
-  // Form state
-  String _selectedState = 'WAITING_PUBLISH';
+  // Form state: like the tool, an admin publishes straight away
+  String _selectedState =
+      AuthService.currentUser?.isAdmin == true ? 'PUBLISHED' : 'WAITING_PUBLISH';
   String? _selectedStatus;
   String _selectedType = 'FOOD';
   ValidatorBrand? _selectedBrand;
@@ -64,42 +91,102 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
   final TextEditingController _nameCtrl = TextEditingController();
   final TextEditingController _descCtrl = TextEditingController();
   final TextEditingController _problemCtrl = TextEditingController();
-  final Set<String> _activeIngredients = {};
   bool _biodynamic = false;
   bool _hasOldRecipe = false;
   bool _submitting = false;
 
   bool get _needsProblem =>
       _selectedStatus == 'NON_VEGAN' || _selectedStatus == 'MAYBE_VEGAN';
-      
+
+  bool get _statusLocked => maybeVeganOnlyStates.contains(_selectedState);
+
   final String _imageBaseUrl = 'https://321vegan-objects.s3.sbg.io.cloud.ovh.net/';
 
   @override
   void initState() {
     super.initState();
-    _selectedStatus = widget.product.status;
-    _selectedType = widget.product.productType;
-    _nameCtrl.text = widget.product.name ?? '';
-    _descCtrl.text = widget.product.description ?? '';
-    _problemCtrl.text = widget.product.problemDescription ?? '';
-    _selectedBrand = widget.product.brand;
-    _verifyStillCreated();
+    _applyProduct(widget.product);
+    // Back in the app (a suspended app doesn't renew its lock): take the
+    // lock again at once, or check again if the product is free.
+    _lifecycle = AppLifecycleListener(onResume: () {
+      if (!_checkingTreated) _takeLock();
+    });
+    _start();
   }
 
-  // Re-fetch the product's current state. If another contributor already
-  // treated it (state != CREATED) since the session list was loaded, skip it.
-  // A null state means the check failed (e.g. network) — proceed rather than
-  // block a legitimate validation.
-  Future<void> _verifyStillCreated() async {
-    final currentState = await ValidatorService.getProductState(widget.product.id);
-    if (!mounted) return;
-    if (currentState != null && currentState != 'CREATED') {
+  void _applyProduct(ValidatorProduct product) {
+    _product = product;
+    _selectedStatus = product.status;
+    _selectedType = product.productType;
+    _nameCtrl.text = product.name ?? '';
+    _descCtrl.text = product.description ?? '';
+    _problemCtrl.text = product.problemDescription ?? '';
+    _selectedBrand = product.brand;
+    _biodynamic = product.biodynamic;
+    _hasOldRecipe = product.hasNonVeganOldReceipe ?? false;
+  }
+
+  Future<void> _start() async {
+    if (!await _refreshProduct()) return;
+    await _takeLock();
+  }
+
+  // Reload the product: if another contributor already treated it
+  // (state != CREATED) since the session list was loaded, skip it. Returns
+  // false when skipped. A failed reload (e.g. network) proceeds with the
+  // session's copy rather than block a legitimate validation.
+  Future<bool> _refreshProduct() async {
+    final fresh = await ValidatorService.getProduct(widget.product.id);
+    if (!mounted) return false;
+    if (fresh != null && fresh.state != 'CREATED') {
       widget.onSkip();
+      return false;
+    }
+    // Once shown, the form keeps what's been typed
+    if (fresh != null && !_formStarted) setState(() => _applyProduct(fresh));
+    return true;
+  }
+
+  // Take or renew the lock, then plan the next renewal (ours) or check
+  // (someone else's).
+  Future<void> _takeLock() async {
+    if (_locking) return;
+    _locking = true;
+    _lockTimer?.cancel();
+    final holder = await ValidatorService.lockProduct(widget.product.id);
+    _locking = false;
+    if (!mounted) {
+      // We left the product while the lock was being taken
+      if (holder == null) ValidatorService.unlockProduct(widget.product.id);
       return;
     }
-    setState(() => _checkingTreated = false);
-    _loadENumbers();
-    _fetchOff();
+
+    final wasHeld = _lockHolder != null;
+    _ownsLock = holder == null;
+    if (_ownsLock && wasHeld) {
+      // Freed by the other contributor: reload what they may have done
+      setState(() => _checkingTreated = true);
+      if (!await _refreshProduct()) return;
+    }
+    setState(() {
+      _lockHolder = holder;
+      _checkingTreated = false;
+    });
+    if (_ownsLock && !_formStarted) {
+      _formStarted = true;
+      _loadENumbers();
+      _fetchOff();
+    }
+    _lockTimer = Timer(
+      _ownsLock ? _lockRenewInterval : _lockRetryInterval,
+      _takeLock,
+    );
+  }
+
+  // The API released our lock with the save (or the product is gone)
+  void _lockReleased() {
+    _ownsLock = false;
+    _lockTimer?.cancel();
   }
 
   Future<void> _loadENumbers() async {
@@ -113,45 +200,43 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
   }
 
   Future<void> _fetchOff() async {
-    final ean = widget.product.ean;
-    final data = await ValidatorService.fetchOffData(ean);
+    final data = await ValidatorService.fetchOffData(_product.ean);
     if (!mounted) return;
 
+    // Like the tool: the brand typed by the user when sending the product
+    // (stored as its description) first, then the Open Food Facts one.
+    final userBrand = _product.description?.trim();
     ValidatorBrand? matchedBrand;
-    String? offBrandQuery;
+    if (_selectedBrand == null) {
+      matchedBrand = await ValidatorService.findBrandLookalike(userBrand ?? '') ??
+          await ValidatorService.findBrandLookalike(data.brandName ?? '');
+      if (!mounted) return;
+    }
 
-    if (_selectedBrand == null && data.brandName != null) {
-      final results = await ValidatorService.searchBrands(data.brandName!);
-      if (mounted) {
-        if (results.isNotEmpty) {
-          matchedBrand = results.first;
+    setState(() {
+      _offData = data;
+      _loadingOff = false;
+      if (_nameCtrl.text.isEmpty && data.productName != null) {
+        _nameCtrl.text = data.productName!;
+      }
+      // Picked by hand while we were searching: keep it
+      if (_selectedBrand == null) {
+        if (matchedBrand != null) {
+          _selectedBrand = matchedBrand;
         } else {
-          offBrandQuery = data.brandName;
+          // No match: pre-fill the brand search and creation
+          _offBrandQuery = data.brandName ??
+              (userBrand?.isNotEmpty == true ? userBrand : null);
         }
       }
-    }
-
-    // Guard against stale responses (user moved to next product or already picked a brand)
-    if (mounted && widget.product.ean == ean) {
-      setState(() {
-        _offData = data;
-        _loadingOff = false;
-        if (_nameCtrl.text.isEmpty && data.productName != null) {
-          _nameCtrl.text = data.productName!;
-        }
-        if (_selectedBrand == null) {
-          if (matchedBrand != null) {
-            _selectedBrand = matchedBrand;
-          } else if (offBrandQuery != null) {
-            _offBrandQuery = offBrandQuery;
-          }
-        }
-      });
-    }
+    });
   }
 
   @override
   void dispose() {
+    _lifecycle.dispose();
+    _lockTimer?.cancel();
+    if (_ownsLock) ValidatorService.unlockProduct(widget.product.id);
     _scrollCtrl.dispose();
     _nameCtrl.dispose();
     _descCtrl.dispose();
@@ -172,11 +257,15 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
       _showSnack('Veuillez sélectionner une marque');
       return;
     }
+    if (_selectedStatus != 'NOT_FOUND' && _nameCtrl.text.trim().isEmpty) {
+      _showSnack('Veuillez indiquer le nom du produit');
+      return;
+    }
 
     setState(() => _submitting = true);
-    final ok = await ValidatorService.validateProduct(
-      id: widget.product.id,
-      ean: widget.product.ean,
+    final result = await ValidatorService.validateProduct(
+      id: _product.id,
+      ean: _product.ean,
       state: _selectedState,
       status: _selectedStatus!,
       productType: _selectedType,
@@ -191,8 +280,16 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
     if (!mounted) return;
     setState(() => _submitting = false);
 
-    if (ok) {
+    if (result.ok) {
+      _lockReleased();
       widget.onComplete();
+    } else if (result.lockedBy != null) {
+      // Our lock expired (app left in the background) and someone took it
+      _showSnack(
+        'Ce produit est en cours de vérification par ${result.lockedBy!.lockedBy}.',
+        isError: true,
+      );
+      _takeLock();
     } else {
       _showSnack('Erreur lors de l\'enregistrement', isError: true);
     }
@@ -248,7 +345,7 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
                     ),
                     SizedBox(height: 12.h),
                     Text(
-                      '${widget.product.name ?? widget.product.ean}\n\nCette action est irréversible.',
+                      '${_product.name ?? _product.ean}\n\nCette action est irréversible.',
                       style: TextStyle(fontSize: 40.sp, color: Colors.grey[600]),
                       textAlign: TextAlign.center,
                     ),
@@ -295,12 +392,13 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
     if (!confirmed || !mounted) return;
 
     setState(() => _submitting = true);
-    final ok = await ValidatorService.deleteProduct(widget.product.id);
+    final ok = await ValidatorService.deleteProduct(_product.id);
 
     if (!mounted) return;
     setState(() => _submitting = false);
 
     if (ok) {
+      _lockReleased();
       widget.onComplete();
     } else {
       _showSnack('Erreur lors de la suppression', isError: true);
@@ -362,6 +460,15 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
     }
 
     final percent = widget.total > 0 ? (widget.current + 1) / widget.total : 0.0;
+
+    if (_lockHolder != null) {
+      return Column(
+        children: [
+          _buildProgressBar(percent),
+          Expanded(child: _buildLocked(_lockHolder!)),
+        ],
+      );
+    }
 
     return Column(
       children: [
@@ -430,8 +537,45 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
     );
   }
 
+  // Shown instead of the product while another contributor verifies it
+  // (tool: ProductLockedBox). It comes back on its own once freed.
+  Widget _buildLocked(ProductLock lock) {
+    final since = lock.lockedAt != null
+        ? 'depuis ${DateFormat("HH'h'mm").format(lock.lockedAt!)}'
+        : 'en ce moment';
+    return SingleChildScrollView(
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.pageHorizontal,
+        vertical: AppSpacing.section,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Déjà en cours par ${lock.lockedBy}',
+            style: AppTextStyles.baloo22.copyWith(color: kTextPrimary),
+          ),
+          SizedBox(height: AppSpacing.afterTitle),
+          InfoBox(
+            symbol: '!',
+            text: "${lock.lockedBy} vérifie ce produit $since. Il s'affichera "
+                "ici dès qu'il sera libéré.",
+          ),
+          SizedBox(height: AppSpacing.section),
+          Center(
+            child: AppButton(
+              label: 'Passer au suivant',
+              onPressed: widget.onSkip,
+              backgroundColor: Theme.of(context).colorScheme.primary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildProductInfo() {
-    final product = widget.product;
+    final product = _product;
     return buildReviewCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -971,15 +1115,19 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
           Wrap(
             spacing: 10.w,
             runSpacing: 10.h,
-            children: productStates.map((s) {
+            children: productStates
+                .where((s) =>
+                    !s.adminOnly || AuthService.currentUser?.isAdmin == true)
+                .map((s) {
               final selected = _selectedState == s.value;
               return GestureDetector(
                 onTap: () => setState(() {
                   _selectedState = s.value;
-                  if (s.value == 'NEED_CONTACT' ||
-                      s.value == 'TO_INVESTIGATE') {
+                  if (maybeVeganOnlyStates.contains(s.value)) {
                     _selectedStatus = 'MAYBE_VEGAN';
                   }
+                  // "Cosmétique à vérif" only concerns cosmetics
+                  if (s.value == 'TO_INVESTIGATE') _selectedType = 'COSMETIC';
                 }),
                 child: Container(
                   padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 12.h),
@@ -1013,9 +1161,7 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
             spacing: 10.w,
             runSpacing: 10.h,
             children: productReviewStatuses.map((s) {
-              final locked = _selectedState == 'NEED_CONTACT' ||
-                  _selectedState == 'TO_INVESTIGATE';
-              final selectable = !locked || s.value == 'MAYBE_VEGAN';
+              final selectable = !_statusLocked || s.value == 'MAYBE_VEGAN';
               final selected = _selectedStatus == s.value;
               return GestureDetector(
                 onTap: selectable ? () => setState(() => _selectedStatus = s.value) : null,
@@ -1141,7 +1287,7 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
           Divider(color: Colors.grey[100], height: 40.h),
 
           // ── Name --
-          _formLabel('Nom du produit', required:true),
+          _formLabel('Nom du produit', required: _selectedStatus != 'NOT_FOUND'),
           SizedBox(height: 12.h),
           TextField(
             controller: _nameCtrl,
@@ -1310,17 +1456,18 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
     );
   }
 
+  // Problem chips of the product type (tool: ProblemBox). They read the
+  // text, so they stay in sync when it's typed by hand.
   Widget _buildIngredientChips() {
-    final chips = _selectedState == 'NEED_CONTACT'
-        ? maybeVeganSelectableIngredients
-        : nonVeganIngredients;
     return Wrap(
       spacing: 8.w,
       runSpacing: 8.h,
-      children: chips.map((ingredient) {
-        final active = _activeIngredients.contains(ingredient);
+      children: problemsFor(_selectedType).map((ingredient) {
+        final active = hasProblem(_problemCtrl.text, ingredient);
         return GestureDetector(
-          onTap: () => _toggleIngredient(ingredient),
+          onTap: () => setState(() {
+            _problemCtrl.text = toggleProblem(_problemCtrl.text, ingredient);
+          }),
           child: Container(
             padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
             decoration: ShapeDecoration(
@@ -1349,27 +1496,6 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
     );
   }
 
-  void _toggleIngredient(String ingredient) {
-    final current = _problemCtrl.text;
-    if (_activeIngredients.contains(ingredient)) {
-      _activeIngredients.remove(ingredient);
-      final parts = current
-          .split(',')
-          .map((p) => p.trim())
-          .where((p) => p.toLowerCase() != ingredient.toLowerCase())
-          .toList();
-      _problemCtrl.text = parts.join(', ');
-    } else {
-      _activeIngredients.add(ingredient);
-      final capitalized = ingredient[0].toUpperCase() + ingredient.substring(1);
-      if (current.trim().isEmpty) {
-        _problemCtrl.text = capitalized;
-      } else {
-        _problemCtrl.text = '${current.trimRight()}, $capitalized';
-      }
-    }
-    setState(() {});
-  }
 }
 
 class _HeaderButton extends StatelessWidget {

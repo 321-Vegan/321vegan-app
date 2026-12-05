@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:vegan_app/themes/app_colors.dart';
 
 const productReviewStatuses = [
   (value: 'NOT_FOUND', label: 'Inconnu', color: Color(0xFF616161)),
@@ -7,12 +8,20 @@ const productReviewStatuses = [
   (value: 'NON_VEGAN', label: 'Non vegan', color: Color(0xFFC62828)),
 ];
 
+// Same states and order as the tool (PRODUCT_STATES): "Publié" for admins
+// only, "Cosmétique à vérif" last, apart from the brand contact flow.
 const productStates = [
-  (value: 'CREATED', label: 'À vérifier', color: Color(0xFF757575)),
-  (value: 'NEED_CONTACT', label: 'À contacter', color: Color(0xFFF57C00)),
-  (value: 'TO_INVESTIGATE', label: 'Cosmétique à vérif', color: Color(0xFF00838F)),
-  (value: 'WAITING_PUBLISH', label: 'À publier', color: Color(0xFF4527A0)),
+  (value: 'CREATED', label: 'À vérifier', color: Color(0xFF757575), adminOnly: false),
+  (value: 'NEED_CONTACT', label: 'À contacter', color: Color(0xFFF57C00), adminOnly: false),
+  (value: 'WAITING_BRAND_REPLY', label: 'Contacté', color: kAccessibilityBlue, adminOnly: false),
+  (value: 'WAITING_PUBLISH', label: 'À publier', color: Color(0xFF4527A0), adminOnly: false),
+  (value: 'PUBLISHED', label: 'Publié', color: kSemanticSuccess, adminOnly: true),
+  (value: 'TO_INVESTIGATE', label: 'Cosmétique à vérif', color: Color(0xFF00838F), adminOnly: false),
 ];
+
+// States that aren't a real "is it vegan" verdict: the status is then
+// locked to "Maybe vegan".
+const maybeVeganOnlyStates = {'NEED_CONTACT', 'TO_INVESTIGATE'};
 
 // Product type — food / cosmetic / household cleaner.
 const productTypes = [
@@ -20,13 +29,6 @@ const productTypes = [
   (value: 'COSMETIC', label: 'Cosmétique', color: Color(0xFF616161)),
   (value: 'HOUSEHOLD', label: 'Entretien', color: Color(0xFF616161)),
 ];
-
-const nonVeganIngredients = [
-  'lait', 'œuf', 'miel', 'viande', 'poisson', 'gélatine',
-  'arômes', 'arômes naturels', 'vitamines', "cire d'abeille"
-];
-
-const maybeVeganSelectableIngredients = ['arômes', 'arômes naturels', 'vitamines', 'la clarification', 'exhausteurs de goût'];
 
 // Use for highlight in validating products
 const nonVeganIngredientKeywords = [
