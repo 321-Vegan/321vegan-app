@@ -4,6 +4,7 @@ import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../helpers/external_links.dart';
+import '../../../helpers/veganuary_images.dart';
 import '../../../models/veganuary/veganuary_content.dart';
 import '../../../models/veganuary/veganuary_progress.dart';
 import '../../../services/veganuary_reminder_service.dart';
@@ -174,6 +175,7 @@ class _VeganuaryPageState extends State<VeganuaryPage>
     try {
       final weeks = await VeganuaryService.loadWeeks();
       final progress = await VeganuaryService.loadProgress();
+      await _precacheIllustrations(weeks, _weekOfDay(weeks, progress.nextDay));
       // First visit: an empty path behind the intro sheet, filled once closed
       if (!await VeganuaryService.welcomeSeen() && !_intro.isAnimating) {
         _introWeek = null;
@@ -191,6 +193,26 @@ class _VeganuaryPageState extends State<VeganuaryPage>
     }
   }
 
+  /// The illustrations of [week] and of the next one (reached at the end
+  /// of this one), decoded before the path shows them: there at once, not
+  /// fading in. Not waited for long (not downloaded yet, offline): they
+  /// fade in then.
+  Future<void> _precacheIllustrations(
+      List<VeganuaryWeek> weeks, VeganuaryWeek week) async {
+    final images = {
+      for (final shown in weeks.skip(weeks.indexOf(week)).take(2)) ...[
+        if (shown.illustration != null) shown.illustration!,
+        ...shown.pathIllustrations,
+      ],
+    };
+    if (!mounted || images.isEmpty) return;
+    await Future.wait([
+      for (final src in images)
+        precacheImage(veganuaryImageProvider(src), context,
+            onError: (_, __) {}),
+    ]).timeout(const Duration(milliseconds: 800), onTimeout: () => []);
+  }
+
   void _retry() {
     setState(() => _error = null);
     _load();
@@ -200,14 +222,17 @@ class _VeganuaryPageState extends State<VeganuaryPage>
   /// While the day just done changes color, still its week (its last day
   /// done shouldn't jump to the next week before turning yellow).
   VeganuaryWeek get _currentWeek {
-    final weeks = _weeks!;
     final focusDay =
         _heldBackDay != null ? _heldBackDay! - 1 : _progress.nextDay;
-    return weeks.firstWhere(
-      (week) => week.days.any((day) => day.number >= focusDay),
-      orElse: () => weeks.last,
-    );
+    return _weekOfDay(_weeks!, focusDay);
   }
+
+  /// Week of the day [focusDay]; the last written one when it isn't yet.
+  static VeganuaryWeek _weekOfDay(List<VeganuaryWeek> weeks, int focusDay) =>
+      weeks.firstWhere(
+        (week) => week.days.any((day) => day.number >= focusDay),
+        orElse: () => weeks.last,
+      );
 
   /// The week on screen: the current one, unless an earlier one was gone
   /// back to.
@@ -489,6 +514,8 @@ class _VeganuaryPageState extends State<VeganuaryPage>
     final week = _week;
     final now = DateTime.now();
     final isLastWeek = week.days.last.number == VeganuaryService.totalDays;
+    // The day with the bubble and the ring
+    bool isNext(int day) => day == _progress.nextDay && day != _heldBackDay;
 
     return NotificationListener<ScrollNotification>(
       onNotification: _onPathScroll,
@@ -524,6 +551,9 @@ class _VeganuaryPageState extends State<VeganuaryPage>
                         ),
                         SizedBox(height: AppSpacing.afterTitle),
                         const VeganuaryDownloads(),
+                        // Seen once at the end of the last day otherwise
+                        SizedBox(height: AppSpacing.section),
+                        const VeganuarySupportLink(),
                       ],
                     ),
                   ),
@@ -536,6 +566,10 @@ class _VeganuaryPageState extends State<VeganuaryPage>
           final state = heldBack
               ? VeganuaryDayState.locked
               : _progress.stateOf(day.number, now: now);
+          // The bubble over the next day ("COMMENCER") already spaces it
+          // out: closer to the day before it
+          final bubbleBelow =
+              i + 1 < week.days.length && isNext(week.days[i + 1].number);
           // Winding path: center, left, left, center, right, right...
           final bend = sin(i * pi / 3);
           // One illustration per bend, from its first day, on the other side
@@ -544,8 +578,11 @@ class _VeganuaryPageState extends State<VeganuaryPage>
               i % 3 == 1 && illustrationIndex < week.pathIllustrations.length
                   ? week.pathIllustrations[illustrationIndex]
                   : null;
-          return Padding(
-            padding: EdgeInsets.only(bottom: 54.h),
+          return AnimatedPadding(
+            // Like the bubble coming in (see VeganuaryDayNode)
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeOutCubic,
+            padding: EdgeInsets.only(bottom: bubbleBelow ? 24.h : 54.h),
             child: Stack(
               clipBehavior: Clip.none,
               children: [
@@ -558,7 +595,7 @@ class _VeganuaryPageState extends State<VeganuaryPage>
                       day: day.number,
                       icon: day.icon,
                       state: state,
-                      isNext: day.number == _progress.nextDay && !heldBack,
+                      isNext: isNext(day.number),
                       dayProgress: _progress.dayProgress(day.number),
                       hasRecipe: day.steps.any((step) => step is RecipeStep),
                       onTap: () => _openDay(day),

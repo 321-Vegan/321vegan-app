@@ -74,10 +74,16 @@ class _RecapScreen extends _Screen {
   const _RecapScreen();
 }
 
+/// The course just done: supporting the app (see [VeganuarySupportView]).
+class _SupportScreen extends _Screen {
+  const _SupportScreen();
+}
+
 /// A Veganuary day, page after page, under a progress bar, the recap of the
 /// day last if it has one. Done for the first time, it's saved when leaving
-/// that last page, before a "N jour(s) !" page ending it; opened again, it's
-/// just reread (with the idée reçue picked that day).
+/// that last page, before a "N jour(s) !" page ending it (the last day of
+/// the course, then a page to support the app); opened again, it's just
+/// reread (with the idée reçue picked that day).
 class VeganuaryDayPage extends StatefulWidget {
   final VeganuaryWeek week;
   final VeganuaryDay day;
@@ -307,6 +313,8 @@ class _VeganuaryDayPageState extends State<VeganuaryDayPage> {
               widget.week.myths.any((myth) => myth.recap != null)))
         const _RecapScreen(),
       if (!_alreadyDone) const _DoneScreen(),
+      // The course just done, the first time
+      if (!_alreadyDone && _isLastDay) const _SupportScreen(),
     ];
   }
 
@@ -439,7 +447,10 @@ class _VeganuaryDayPageState extends State<VeganuaryDayPage> {
   }
 
   String get _buttonLabel => switch (_screen) {
-        _DoneScreen() || _RecapScreen() when _isLast => 'Terminer',
+        _DoneScreen() ||
+        _RecapScreen() ||
+        _SupportScreen() when _isLast =>
+          'Terminer',
         _ when _isLast => 'Fermer',
         _ => 'Suivant',
       };
@@ -523,6 +534,7 @@ class _VeganuaryDayPageState extends State<VeganuaryDayPage> {
           cards: _recapCards,
           tag: _tag('Récap', FontAwesomeIcons.listCheck),
         ),
+      _SupportScreen() => const VeganuarySupportView(),
     };
   }
 
@@ -542,10 +554,11 @@ class _VeganuaryDayPageState extends State<VeganuaryDayPage> {
             SafeArea(
               child: Column(
                 children: [
-                  // Hidden on the done page (kept in the layout so the
-                  // pages don't jump)
+                  // Hidden on the done page and after it (kept in the
+                  // layout so the pages don't jump)
                   Visibility(
-                    visible: _screen is! _DoneScreen,
+                    visible:
+                        _screen is! _DoneScreen && _screen is! _SupportScreen,
                     maintainSize: true,
                     maintainAnimation: true,
                     maintainState: true,

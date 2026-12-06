@@ -8,14 +8,15 @@ import '../../themes/app_colors.dart';
 import '../../themes/app_text_styles.dart';
 
 /// The rat next to a box (the one it came out of as the first week ends,
-/// the parcel of the second): where each one is in a scene of a given size.
+/// the parcels of the next ones): where each one is in a scene of a given
+/// size.
 abstract final class VeganuaryRatScene {
   /// Width / height: the box the rat came out of right next to it.
   static const double aspectRatio = 1.6;
 
-  /// The second week: the parcel a little further, its stamped front not
-  /// behind the rat.
-  static const double parcelAspectRatio = 1.7;
+  /// The next weeks, the other way round (see [parcel]): wider, the bigger
+  /// rat's nose not against the parcel.
+  static const double parcelAspectRatio = 1.8;
 
   /// The rat, on the left.
   static Rect rat(Size size) {
@@ -30,6 +31,21 @@ abstract final class VeganuaryRatScene {
         Size(0.92 * size.height * VeganuaryRat.aspectRatio, 0.92 * size.height);
     return Offset(size.width - boxSize.width, size.height - boxSize.height) &
         boxSize;
+  }
+
+  /// The next weeks: the parcel on the left, as big as [box], a little
+  /// lower (its bottom on the scene's, the image's margin below it)...
+  static Rect parcel(Size size) {
+    final box = VeganuaryRatScene.box(size);
+    return box.translate(-box.left, 0.04 * size.height);
+  }
+
+  /// ... and the rat on the right, facing it, bigger than the first week.
+  static Rect ratByParcel(Size size) {
+    final ratSize =
+        Size(0.9 * size.height * VeganuaryRat.aspectRatio, 0.9 * size.height);
+    return Offset(size.width - ratSize.width, size.height - ratSize.height) &
+        ratSize;
   }
 
   /// The middle of the box's hole (see [VeganuaryRat.boxHole]).
@@ -176,11 +192,11 @@ class _VeganuaryRatParcelState extends State<VeganuaryRatParcel>
               clipBehavior: Clip.none,
               children: [
                 Positioned.fromRect(
-                  rect: VeganuaryRatScene.box(size),
+                  rect: VeganuaryRatScene.parcel(size),
                   child: box,
                 ),
                 Positioned.fromRect(
-                  rect: VeganuaryRatScene.rat(size),
+                  rect: VeganuaryRatScene.ratByParcel(size),
                   child: Transform.translate(
                     offset: Offset(0, -hop),
                     child: Image.asset(VeganuaryRat.ratBefore(widget.week),

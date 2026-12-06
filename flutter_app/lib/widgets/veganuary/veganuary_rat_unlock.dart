@@ -241,8 +241,8 @@ class _VeganuaryRatUnlockState extends State<VeganuaryRatUnlock>
   /// to the middle, a halo behind it.
   Widget _buildOutOfParcel(Size size, VeganuaryRatItem item) {
     final height = size.height;
-    final box = VeganuaryRatScene.box(size);
-    final spot = VeganuaryRatScene.rat(size);
+    final box = VeganuaryRatScene.parcel(size);
+    final spot = VeganuaryRatScene.ratByParcel(size);
     // The item's place on the rat, in its spot
     final bounds = Rect.fromLTRB(
       item.bounds.left * spot.width,
@@ -280,7 +280,7 @@ class _VeganuaryRatUnlockState extends State<VeganuaryRatUnlock>
     final jump = 1 + 0.06 * math.sin(math.pi * _settle.value);
     final toMiddle = _toMiddle.value;
     final rat = spot.shift(Offset(
-      (size.width - spot.width) / 2 * toMiddle,
+      ((size.width - spot.width) / 2 - spot.left) * toMiddle,
       -0.12 * height * math.sin(math.pi * toMiddle),
     ));
     final swap = _swap.value;

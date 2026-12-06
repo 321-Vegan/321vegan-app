@@ -26,6 +26,7 @@ import '../../themes/app_text_styles.dart';
 import '../b12/b12_reminder_settings_modal.dart';
 import '../homepage/solidarity_shops_section.dart';
 import '../shared/animated_reveal.dart';
+import '../shared/app_background.dart';
 import '../shared/attention_pulse.dart';
 import '../shared/app_button.dart';
 import '../shared/app_card.dart';
@@ -219,8 +220,12 @@ class VeganuaryImage extends StatelessWidget {
         height: height,
         width: width,
         fit: fit,
-        placeholder: (context, url) =>
-            Container(height: height ?? 450.h, color: kBorderDefault),
+        // A grey box for a photo; nothing for a cut-out illustration, nor
+        // a box of another height: the image comes centered on it while
+        // fading in, then jumps when it goes
+        placeholder: (context, url) => fit == BoxFit.contain
+            ? SizedBox(height: height)
+            : Container(height: height ?? 450.h, color: kBorderDefault),
         errorWidget: (context, url, error) => const SizedBox.shrink(),
       );
     }
@@ -1997,9 +2002,27 @@ class _WeekDayDot extends StatelessWidget {
 
 /// After the last day's done page, the first time: the course is free,
 /// like all of 321 Vegan, thanks to those who support the app; a link to
-/// do so (the Premium page), or thanks to those who already do.
+/// do so (the Premium page), or thanks to those who already do. Found
+/// again under the finish line (see [VeganuarySupportLink]).
 class VeganuarySupportView extends StatelessWidget {
   const VeganuarySupportView({super.key});
+
+  /// On its own page, a back button on top.
+  static Future<void> open(BuildContext context) {
+    return Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => AppBackground(
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          appBar: AppBar(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            foregroundColor: Colors.black87,
+          ),
+          body: const SafeArea(top: false, child: VeganuarySupportView()),
+        ),
+      ),
+    ));
+  }
 
   /// The Premium page's tiers, small to big.
   static const _tiers = ['seed', 'flower', 'tree'];
@@ -2023,10 +2046,10 @@ class VeganuarySupportView extends StatelessWidget {
                 children: [
                   for (final (i, tier) in _tiers.indexed)
                     Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 24.w),
+                      padding: EdgeInsets.symmetric(horizontal: 12.w),
                       child: Image.asset(
                         'lib/assets/images/buy-premium/$tier.webp',
-                        height: (150 + 75 * i).h,
+                        height: (220 + 100 * i).h,
                       ),
                     ),
                 ],
@@ -2043,7 +2066,7 @@ class VeganuarySupportView extends StatelessWidget {
               Text(
                 supporter
                     ? 'Comme tout 321 Vegan, les $days jours du parcours sont '
-                        'gratuits, sans publicité et open source : c\'est '
+                        "gratuits, sans publicité et open source : c'est "
                         "grâce à des soutiens comme le vôtre. Merci d'en "
                         'faire partie !'
                     : 'Comme tout 321 Vegan, les $days jours du parcours sont '
@@ -2071,6 +2094,32 @@ class VeganuarySupportView extends StatelessWidget {
               ],
             ],
           ),
+        );
+      },
+    );
+  }
+}
+
+/// Under the finish line once the course is done: the page to support the
+/// app ([VeganuarySupportView]), only seen once at its end otherwise.
+class VeganuarySupportLink extends StatelessWidget {
+  const VeganuarySupportLink({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<int>(
+      valueListenable: SubscriptionService.revision,
+      builder: (context, _, __) {
+        final supporter = SubscriptionService.isSubscribed;
+        return SheetOptionTile(
+          card: true,
+          icon: Icons.favorite_rounded,
+          color: kAccentYellow,
+          title: supporter ? 'Merci pour votre soutien' : 'Soutenir 321 Vegan',
+          detail: supporter
+              ? 'Grâce à vous, le parcours reste gratuit'
+              : "Le parcours vous a plu ? Aidez l'app à rester gratuite",
+          onTap: () => VeganuarySupportView.open(context),
         );
       },
     );
