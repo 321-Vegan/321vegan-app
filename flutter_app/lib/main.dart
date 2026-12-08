@@ -81,6 +81,12 @@ Future<void> _initDeferred() async {
     'PushNotificationService.init',
   );
   await _withTimeout(VeganuaryLaunch.refresh(), 'VeganuaryLaunch.refresh');
+  // B12 intakes from a reminder's button while the app was closed: recorded
+  // before the reminders are planned again
+  await _withTimeout(
+    B12ReminderService.applyNotificationIntakes(),
+    'B12ReminderService.applyNotificationIntakes',
+  );
   // Schedules the B12 reminder again (silent): brings back one the OS
   // dropped, repairs one stuck an hour off by a clock change, plans the
   // biweekly one-shots ahead and moves biweekly reminders set up without a

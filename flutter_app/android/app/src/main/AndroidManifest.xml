@@ -94,6 +94,11 @@
             android:enabled="true"
             android:exported="false"
             android:stopWithTask="false" />
+
+        <!-- Notification action buttons handled without opening the app
+             (B12 reminder's "J'ai pris ma B12") -->
+        <receiver android:name="com.dexterous.flutterlocalnotifications.ActionBroadcastReceiver"
+            android:exported="false" />
     </application>
     <uses-permission android:name="android.permission.CAMERA"/>
     <uses-permission android:name="android.permission.FLASHLIGHT"/>

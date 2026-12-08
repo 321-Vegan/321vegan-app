@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:vegan_app/models/b12_reminder_settings.dart';
 import 'package:vegan_app/services/b12_reminder_service.dart';
 
@@ -170,6 +172,62 @@ void main() {
         await B12ReminderService.getNextNotificationTime(),
         DateTime(lastDose.year, lastDose.month, lastDose.day + 14, 9),
       );
+    });
+  });
+
+  group('B12ReminderService: the button of the reminder', () {
+    // The day the button was pressed, read in each test (not once for the
+    // group: a run across midnight would compare two days)
+    DateTime today() {
+      final now = DateTime.now();
+      return DateTime(now.year, now.month, now.day);
+    }
+
+    setUp(() {
+      SharedPreferencesAsyncPlatform.instance =
+          InMemorySharedPreferencesAsync.empty();
+    });
+
+    test('noted in the background, recorded once by the app', () async {
+      SharedPreferences.setMockInitialValues({
+        'b12_reminder_settings': jsonEncode(B12ReminderSettings(
+          frequency: ReminderFrequency.weekly,
+          dayOfWeek: DateTime.monday,
+        ).toJson()),
+      });
+
+      await B12ReminderService.recordIntakeFromNotification();
+      // The history is the app's alone
+      expect(await B12ReminderService.getB12Intakes(), isEmpty);
+
+      final revision = B12ReminderService.historyRevision.value;
+      await B12ReminderService.applyNotificationIntakes();
+      final intakes = await B12ReminderService.getB12Intakes();
+      expect(intakes.map((intake) => intake.date), [today()]);
+      expect(intakes.single.frequency, 'weekly');
+      expect(B12ReminderService.historyRevision.value, revision + 1);
+
+      // Nothing left to record
+      await B12ReminderService.applyNotificationIntakes();
+      expect(B12ReminderService.historyRevision.value, revision + 1);
+    });
+
+    test('a day already taken in the app stays as is', () async {
+      final day = today().toIso8601String().substring(0, 10);
+      SharedPreferences.setMockInitialValues({
+        'b12_intake_history': [
+          jsonEncode({'date': day, 'frequency': 'daily'}),
+        ],
+      });
+
+      await B12ReminderService.recordIntakeFromNotification();
+      final revision = B12ReminderService.historyRevision.value;
+      await B12ReminderService.applyNotificationIntakes();
+
+      final intakes = await B12ReminderService.getB12Intakes();
+      expect(intakes.map((intake) => intake.date), [today()]);
+      expect(intakes.single.frequency, 'daily');
+      expect(B12ReminderService.historyRevision.value, revision);
     });
   });
 }

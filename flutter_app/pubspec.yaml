@@ -90,6 +90,8 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  # In-memory SharedPreferencesAsync for the tests
+  shared_preferences_platform_interface: ^2.4.1
 
 flutter_launcher_icons:
   android: true

@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:isolate';
+import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -7,7 +9,24 @@ import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../themes/app_colors.dart';
+import 'b12_reminder_service.dart';
 import 'push_notification_service.dart';
+
+/// A notification action pressed without opening the app ("J'ai pris ma
+/// B12" of the B12 reminders). The plugin runs it in an isolate of its own,
+/// app open, in the background or closed: none of the app's init has run
+/// there, and the app's isolate (if any) keeps its own preferences cache.
+@pragma('vm:entry-point')
+Future<void> onNotificationActionInBackground(
+    NotificationResponse response) async {
+  if (response.actionId != NotificationService.b12TakenActionId) return;
+  DartPluginRegistrant.ensureInitialized();
+  await B12ReminderService.recordIntakeFromNotification();
+  // The app is running: it records the intake right away. Otherwise (or if
+  // the port outlived its isolate) at its next launch or resume.
+  IsolateNameServer.lookupPortByName(NotificationService._b12TakenPortName)
+      ?.send(null);
+}
 
 class NotificationService {
   static final NotificationService _instance = NotificationService._internal();
@@ -20,8 +39,24 @@ class NotificationService {
   /// The "Alarmes et rappels" page was opened once (Android 12+)
   static const String _exactAlarmsAskedKey = 'exact_alarms_permission_asked';
 
+  /// "J'ai pris ma B12" button of the B12 reminders, handled by
+  /// [onNotificationActionInBackground]. On iOS, it comes from the
+  /// reminders' category, registered at init.
+  static const String b12TakenActionId = 'b12_taken';
+  static const String _b12CategoryId = 'b12_reminder';
+
+  /// Port through which [onNotificationActionInBackground] tells the app's
+  /// isolate, when it runs, that an intake waits to be recorded.
+  static const String _b12TakenPortName = 'b12_taken_from_notification';
+
   bool _isInitialized = false;
   bool _isCoreInitialized = false;
+
+  /// Whether [initialize] set the local timezone (`tz.local` throws before):
+  /// nothing can be scheduled until then.
+  static bool get timezoneReady => _timezoneReady;
+  static bool _timezoneReady = false;
+
   static final Completer<void> _launchCheckCompleter = Completer<void>();
 
   /// Resolves once the cold-start "was the app launched by tapping a
@@ -67,20 +102,33 @@ class NotificationService {
       // Use default icon (app icon) for Android
       const androidSettings =
           AndroidInitializationSettings('@mipmap/ic_launcher');
-      const iosSettings = DarwinInitializationSettings(
+      final iosSettings = DarwinInitializationSettings(
         requestAlertPermission: false,
         requestBadgePermission: false,
         requestSoundPermission: false,
+        notificationCategories: [
+          DarwinNotificationCategory(
+            _b12CategoryId,
+            // No foreground option: handled without opening the app
+            actions: [
+              DarwinNotificationAction.plain(
+                  b12TakenActionId, "J'ai pris ma B12"),
+            ],
+          ),
+        ],
       );
 
-      const initSettings = InitializationSettings(
+      final initSettings = InitializationSettings(
         android: androidSettings,
         iOS: iosSettings,
       );
 
+      _listenToB12TakenFromNotification();
       await _notifications.initialize(
         initSettings,
         onDidReceiveNotificationResponse: _onNotificationTap,
+        onDidReceiveBackgroundNotificationResponse:
+            onNotificationActionInBackground,
       );
 
       _isCoreInitialized = true;
@@ -92,6 +140,16 @@ class NotificationService {
         _launchCheckCompleter.complete();
       }
     }
+  }
+
+  /// Takes in, while the app runs, the intakes recorded by
+  /// [onNotificationActionInBackground]. A port left by a previous isolate
+  /// (hot restart) is replaced.
+  void _listenToB12TakenFromNotification() {
+    final port = ReceivePort();
+    IsolateNameServer.removePortNameMapping(_b12TakenPortName);
+    IsolateNameServer.registerPortWithName(port.sendPort, _b12TakenPortName);
+    port.listen((_) => B12ReminderService.applyNotificationIntakes());
   }
 
   /// Initialize the notification service
@@ -108,6 +166,7 @@ class NotificationService {
       final TimezoneInfo timeZoneInfos =
           await FlutterTimezone.getLocalTimezone();
       tz.setLocalLocation(tz.getLocation(timeZoneInfos.identifier));
+      _timezoneReady = true;
 
       // Explicitly create notification channel for Android
       await _createNotificationChannel();
@@ -331,9 +390,10 @@ class NotificationService {
     }
   }
 
-  /// Get notification details configuration
-  NotificationDetails _getNotificationDetails() {
-    const androidDetails = AndroidNotificationDetails(
+  /// Details of the B12 notifications: the reminders have the "J'ai pris
+  /// ma B12" button ([b12TakenActionId]), the test notification doesn't.
+  NotificationDetails _getNotificationDetails({bool takenAction = true}) {
+    final androidDetails = AndroidNotificationDetails(
       'b12_reminders',
       'Rappels B12',
       channelDescription:
@@ -344,22 +404,30 @@ class NotificationService {
       icon: 'ic_notification',
       color: kLogoGreen,
       // Large colored icon showing the app's logo
-      largeIcon: DrawableResourceAndroidBitmap('@mipmap/ic_launcher'),
+      largeIcon: const DrawableResourceAndroidBitmap('@mipmap/ic_launcher'),
       playSound: true,
       enableVibration: true,
       channelShowBadge: true,
       visibility: NotificationVisibility.public,
       ongoing: false,
       autoCancel: true,
+      // Without opening the app (showsUserInterface false), and the
+      // notification goes away
+      actions: takenAction
+          ? const [
+              AndroidNotificationAction(b12TakenActionId, "J'ai pris ma B12"),
+            ]
+          : null,
     );
 
-    const iosDetails = DarwinNotificationDetails(
+    final iosDetails = DarwinNotificationDetails(
       presentAlert: true,
       presentBadge: true,
       presentSound: true,
+      categoryIdentifier: takenAction ? _b12CategoryId : null,
     );
 
-    return const NotificationDetails(
+    return NotificationDetails(
       android: androidDetails,
       iOS: iosDetails,
     );
@@ -508,7 +576,7 @@ class NotificationService {
       print('Showing immediate test notification');
     }
 
-    final details = _getNotificationDetails();
+    final details = _getNotificationDetails(takenAction: false);
 
     await _notifications.show(
       9999,

@@ -25,7 +25,13 @@ class B12ReminderService {
   static const String _nextBiweeklyKey = 'b12_next_notification_date';
 
   static const String _title = '💊 Rappel B12';
-  static const String _body = 'N\'oubliez pas de prendre votre vitamine B12 !';
+  /// iOS shows the "J'ai pris ma B12" button only once the notification is
+  /// expanded with a long press, which few people know: the text says so.
+  /// Android shows it right under the notification.
+  static String get _body => defaultTargetPlatform == TargetPlatform.iOS
+      ? "N'oubliez pas de prendre votre vitamine B12 ! "
+          'Appuyez longuement pour valider votre prise.'
+      : "N'oubliez pas de prendre votre vitamine B12 !";
 
   static final NotificationService _notificationService = NotificationService();
 
@@ -223,6 +229,10 @@ class B12ReminderService {
       if (biweeklyOnly && stored.frequency != ReminderFrequency.biweekly) {
         return;
       }
+      // Nothing can be planned before the launch sets the timezone (a resume
+      // or an intake from the notification in the first seconds): leave the
+      // reminders as they are, the launch plans them again right after.
+      if (!NotificationService.timezoneReady) return;
 
       final settings = await _withBiweeklyAnchor(stored);
       if (settings.biweeklyStartDate != stored.biweeklyStartDate) {
@@ -604,6 +614,58 @@ class B12ReminderService {
 
     // Mirror the intake to the API (offline-safe, queued)
     unawaited(B12SyncService.onIntakeRecorded(targetDate, settings.frequency));
+  }
+
+  /// Days ('yyyy-MM-dd') on which "J'ai pris ma B12" was pressed on a
+  /// reminder, not recorded by the app yet ([applyNotificationIntakes]). In
+  /// [SharedPreferencesAsync], which has no cache: the button runs in an
+  /// isolate of its own while the app's may be running too, and each
+  /// [SharedPreferences] cache would miss the other's writes.
+  static const String _fromNotificationKey = 'b12_intakes_from_notification';
+
+  /// The reminder's "J'ai pris ma B12" button, in the isolate the
+  /// notification plugin starts for it (no app init: no session, no
+  /// timezone). Only notes the day: the history is written by the app alone,
+  /// in [applyNotificationIntakes], so no isolate overwrites the other's.
+  static Future<void> recordIntakeFromNotification() async {
+    final store = SharedPreferencesAsync();
+    final now = DateTime.now();
+    final today = _dayFormat.format(DateTime(now.year, now.month, now.day));
+    final pending = await store.getStringList(_fromNotificationKey) ?? [];
+    if (pending.contains(today)) return;
+    await store.setStringList(_fromNotificationKey, [...pending, today]);
+  }
+
+  static Future<void> _applying = Future.value();
+
+  /// Records the days noted by [recordIntakeFromNotification], like the
+  /// app's own button ([recordB12Intake]: screens, API, biweekly reminder).
+  /// At launch, on resume, and right away when the app is running (port of
+  /// [NotificationService]). Calls are chained, not run side by side.
+  static Future<void> applyNotificationIntakes() =>
+      _applying = _applying.then((_) => _applyNotificationIntakes());
+
+  static Future<void> _applyNotificationIntakes() async {
+    try {
+      final store = SharedPreferencesAsync();
+      final days = await store.getStringList(_fromNotificationKey) ?? [];
+      if (days.isEmpty) return;
+      for (final day in days) {
+        final date = DateTime.tryParse(day);
+        if (date != null) await recordB12Intake(day: date);
+      }
+      // Only those recorded: one pressed meanwhile waits for the next pass
+      final left = (await store.getStringList(_fromNotificationKey) ?? [])
+          .where((day) => !days.contains(day))
+          .toList();
+      if (left.isEmpty) {
+        await store.remove(_fromNotificationKey);
+      } else {
+        await store.setStringList(_fromNotificationKey, left);
+      }
+    } catch (e) {
+      debugPrint('B12ReminderService: notification intakes failed: $e');
+    }
   }
 
   /// Remove the intake recorded for [day], e.g. a day marked by mistake

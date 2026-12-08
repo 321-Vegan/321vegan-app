@@ -136,7 +136,10 @@ class MyHomePageState extends State<MyHomePage>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      B12ReminderService.checkAndRescheduleIfNeeded();
+      // B12 intakes from a reminder's button meanwhile, recorded first:
+      // they can drop today's biweekly reminder
+      B12ReminderService.applyNotificationIntakes()
+          .then((_) => B12ReminderService.checkAndRescheduleIfNeeded());
       // Selections sent, signalement answers... while the app was in the
       // background (it can stay there for days)
       ProfileNotificationService.refreshAll();
