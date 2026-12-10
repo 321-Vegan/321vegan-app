@@ -23,9 +23,9 @@ if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
 }
 
-def flutterVersionCode = "188"
+def flutterVersionCode = "190"
 
-def flutterVersionName = "6.4.0"
+def flutterVersionName = "6.4.2"
 
 
 android {
