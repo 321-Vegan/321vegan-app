@@ -37,6 +37,7 @@ import 'package:vegan_app/widgets/shared/photo_source_sheet.dart';
 import 'package:vegan_app/widgets/shared/sheet_option_tile.dart';
 import 'package:vegan_app/widgets/shared/square_icon_button.dart';
 import 'package:vegan_app/widgets/shared/tag_chip.dart';
+import 'package:vegan_app/widgets/auth/terms_sheet.dart';
 
 /// Inline confirmation/error, shown next to what it is about.
 typedef _Feedback = ({String text, Color color});
@@ -250,6 +251,7 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
   // ── Photos ────────────────────────────────────────────────────────────────
 
   Future<void> _addPhotos() async {
+    if (!await TermsGate.ensureAccepted(context) || !mounted) return;
     // A grocery only has photos of the place: no need to ask
     final kind = _restaurant.hasNoMenu
         ? RestaurantPhoto.kindPlace
@@ -420,6 +422,7 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
   }
 
   Future<void> _showReviewDialog({RestaurantReview? existing}) async {
+    if (!await TermsGate.ensureAccepted(context) || !mounted) return;
     final draft = ReviewDrafts.get(_reviewDraftKey);
     final Map<String, int?> initialCriteria = {
       ...?(draft?.criteria ?? existing?.criteria),

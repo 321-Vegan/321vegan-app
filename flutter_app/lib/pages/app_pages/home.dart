@@ -26,6 +26,7 @@ import 'package:vegan_app/services/push_notification_service.dart';
 import 'package:vegan_app/widgets/homepage/anniversary_dialog.dart';
 import 'package:vegan_app/models/restaurants/restaurant_selection.dart';
 import 'package:vegan_app/widgets/auth/auth_bottom_sheet.dart';
+import 'package:vegan_app/widgets/auth/terms_sheet.dart';
 import 'package:vegan_app/widgets/restaurants/selection_page.dart';
 import 'package:vegan_app/services/restaurant_api_service.dart';
 import 'package:vegan_app/themes/app_colors.dart';
@@ -118,8 +119,8 @@ class MyHomePageState extends State<MyHomePage>
     WidgetsBinding.instance.addPostFrameCallback((_) => _showAnnouncement());
   }
 
-  /// Shows the next unseen app news (one per launch), once the home screen
-  /// has settled.
+  /// Shows the terms to accept if they changed, or else the next unseen app
+  /// news (one per launch), once the home screen has settled.
   Future<void> _showAnnouncement() async {
     await Future.delayed(const Duration(seconds: 1));
     // Don't stack it on the anniversary popup, a selection opened by a link
@@ -130,6 +131,7 @@ class MyHomePageState extends State<MyHomePage>
         _openedFromLink) {
       return;
     }
+    if (await TermsGate.showAtLaunch(context) || !mounted) return;
     await AnnouncementCenter.showNext(context, home: this);
   }
 

@@ -7,6 +7,7 @@ import 'package:vegan_app/services/api_service.dart';
 import 'package:vegan_app/themes/app_colors.dart';
 import 'package:vegan_app/themes/app_shapes.dart';
 import 'package:vegan_app/themes/app_text_styles.dart';
+import 'package:vegan_app/widgets/auth/terms_sheet.dart';
 import 'package:vegan_app/widgets/shared/app_button.dart';
 import 'package:vegan_app/widgets/shared/app_text_field.dart';
 import 'package:vegan_app/widgets/shared/info_box.dart';
@@ -126,6 +127,12 @@ class _ReportErrorModalContentState extends State<_ReportErrorModalContent> {
 
   Future<void> _submit() async {
     if (_commentController.text.trim().isEmpty || _isSending) return;
+    // Before closing the form: declined, the report stays as typed
+    if (!await TermsGate.ensureAccepted(context) ||
+        !mounted ||
+        !widget.rootContext.mounted) {
+      return;
+    }
     setState(() => _isSending = true);
 
     Navigator.of(context).pop();

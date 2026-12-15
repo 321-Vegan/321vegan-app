@@ -4,12 +4,14 @@ import 'package:intl/intl.dart';
 import '../../services/auth_service.dart';
 import '../../models/auth.dart';
 import '../../helpers/email.dart';
+import '../../helpers/legal_links.dart';
 import '../../helpers/preference_helper.dart';
 import '../../themes/app_colors.dart';
 import '../../themes/app_text_styles.dart';
 import '../shared/app_button.dart';
 import '../shared/app_text_field.dart';
 import '../shared/vegan_since_date_modal.dart';
+import 'consent_checkbox.dart';
 
 class RegisterForm extends StatefulWidget {
   final VoidCallback? onRegisterSuccess;
@@ -38,6 +40,9 @@ class _RegisterFormState extends State<RegisterForm> {
   bool _isLoading = false;
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
+  // Unticked by default: the terms are required, the emails are not
+  bool _acceptTerms = false;
+  bool _marketingEmails = false;
 
   @override
   void initState() {
@@ -55,13 +60,15 @@ class _RegisterFormState extends State<RegisterForm> {
 
   void _onFieldChanged() => setState(() {});
 
-  /// Every required field has a value and the email looks valid (Végane
-  /// depuis is optional) — gates the submit button.
+  /// Every required field has a value, the email looks valid and the terms
+  /// are accepted (Végane depuis and the emails are optional) — gates the
+  /// submit button.
   bool get _canSubmit =>
       isValidEmail(_emailController.text) &&
       _nicknameController.text.trim().isNotEmpty &&
       _passwordController.text.isNotEmpty &&
-      _confirmPasswordController.text.isNotEmpty;
+      _confirmPasswordController.text.isNotEmpty &&
+      _acceptTerms;
 
   @override
   void dispose() {
@@ -121,6 +128,8 @@ class _RegisterFormState extends State<RegisterForm> {
       password: password,
       veganSince: _veganSince,
       nbProductsSent: nbProductsSent,
+      acceptTerms: _acceptTerms,
+      marketingEmails: _marketingEmails,
     );
 
     final result = await AuthService.register(request);
@@ -288,6 +297,32 @@ class _RegisterFormState extends State<RegisterForm> {
               }
               return null;
             },
+          ),
+          SizedBox(height: 24.h),
+
+          ConsentCheckbox(
+            value: _acceptTerms,
+            onChanged: _isLoading
+                ? null
+                : (value) => setState(() => _acceptTerms = value),
+            label: const [
+              ConsentText("J'accepte les "),
+              ConsentText("conditions d'utilisation", url: kTermsUrl),
+              ConsentText(' de 321 Vegan, et sa '),
+              ConsentText('politique de confidentialité',
+                  url: kPrivacyPolicyUrl),
+              ConsentText(' sur mes données.'),
+            ],
+          ),
+          ConsentCheckbox(
+            value: _marketingEmails,
+            onChanged: _isLoading
+                ? null
+                : (value) => setState(() => _marketingEmails = value),
+            label: const [
+              ConsentText('Recevoir des nouvelles de 321 Vegan par mail'),
+            ],
+            detail: 'Facultatif, désinscription possible à tout moment.',
           ),
           SizedBox(height: 32.h),
 

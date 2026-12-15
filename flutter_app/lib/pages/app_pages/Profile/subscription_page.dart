@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:vegan_app/themes/app_text_styles.dart';
+import '../../../helpers/legal_links.dart';
 import '../../../services/subscription_service.dart';
 import '../../../services/auth_service.dart';
 import '../../../themes/app_colors.dart';
@@ -791,9 +792,15 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
     );
   }
 
+  /// Required by the stores next to a subscription: the terms (CGU) and
+  /// the privacy policy, on the website.
   Widget _buildLegalLinks() {
-    const legalUrl =
-        'https://docs.google.com/document/d/15Crd8NB5C5OwEy5KNz_HXwFPVMoSWAVO98a2PCfRl38/edit?usp=sharing';
+    final linkStyle = TextStyle(
+      fontSize: 40.sp,
+      color: Colors.white,
+      decoration: TextDecoration.underline,
+      decorationColor: Colors.white,
+    );
 
     return Column(
       children: [
@@ -807,21 +814,20 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
           textAlign: TextAlign.center,
         ),
         SizedBox(height: 12.h),
-        GestureDetector(
-          onTap: () => launchUrl(
-            Uri.parse(legalUrl),
-            mode: LaunchMode.externalApplication,
-          ),
-          child: Text(
-            'Conditions d\'utilisation & Politique de confidentialité',
-            style: TextStyle(
-              fontSize: 40.sp,
-              color: Colors.white,
-              decoration: TextDecoration.underline,
-              decorationColor: Colors.white,
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 24.w,
+          runSpacing: 8.h,
+          children: [
+            GestureDetector(
+              onTap: () => openLegalPage(kTermsUrl),
+              child: Text('Conditions d\'utilisation', style: linkStyle),
             ),
-            textAlign: TextAlign.center,
-          ),
+            GestureDetector(
+              onTap: () => openLegalPage(kPrivacyPolicyUrl),
+              child: Text('Politique de confidentialité', style: linkStyle),
+            ),
+          ],
         ),
       ],
     );

@@ -25,6 +25,17 @@ class User {
   /// generated, premium users can choose it.
   final String? friendCode;
 
+  /// The terms (CGU) in force are accepted: needed to contribute (see
+  /// [TermsGate]). True when the API doesn't say (before it kept consents).
+  final bool termsUpToDate;
+
+  /// The version of the terms in force, to ask for them at launch once per
+  /// version. Null when the API doesn't say.
+  final String? currentTermsVersion;
+
+  /// News from 321 Vegan by email agreed to.
+  final bool marketingEmails;
+
   User({
     required this.id,
     required this.email,
@@ -45,6 +56,9 @@ class User {
     this.subscriptionBypass = false,
     this.role,
     this.friendCode,
+    this.termsUpToDate = true,
+    this.currentTermsVersion,
+    this.marketingEmails = false,
   });
 
   bool get isContributor =>
@@ -84,6 +98,9 @@ class User {
           json['subscription_bypass'] == 1,
       role: json['role'] as String?,
       friendCode: json['friend_code'] as String?,
+      termsUpToDate: json['terms_up_to_date'] as bool? ?? true,
+      currentTermsVersion: json['current_terms_version'] as String?,
+      marketingEmails: json['marketing_emails'] == true,
     );
   }
 

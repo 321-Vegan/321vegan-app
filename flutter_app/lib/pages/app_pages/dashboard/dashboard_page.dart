@@ -21,6 +21,7 @@ import '../../../themes/app_colors.dart';
 import '../../../themes/app_shapes.dart';
 import '../../../themes/app_spacing.dart';
 import '../../../themes/app_text_styles.dart';
+import '../../../widgets/auth/terms_sheet.dart';
 import '../../../widgets/badges/badges_grid.dart';
 import '../../../widgets/homepage/b12_reminder_banner.dart';
 import '../../../widgets/homepage/notifications_sheet.dart';
@@ -701,11 +702,17 @@ class DashboardPageState extends State<DashboardPage> {
             child: AppButton(
               label: 'Valider des produits',
               backgroundColor: Theme.of(context).colorScheme.primary,
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                    builder: (context) => const ProductReviewPage()),
-              ),
+              onPressed: () async {
+                if (!await TermsGate.ensureAccepted(context) ||
+                    !context.mounted) {
+                  return;
+                }
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (context) => const ProductReviewPage()),
+                );
+              },
             ),
           ),
         ],

@@ -12,7 +12,8 @@ import '../../../widgets/shared/info_box.dart';
 
 /// Full-screen "Remerciements" page, reached from Paramètres › Communauté —
 /// credits the product-validation/brand-contact contributors, the codebase
-/// contributors, the illustrators and the UI/UX designer.
+/// contributors, Open Food Facts (where the products database comes from),
+/// the illustrators and the UI/UX designer.
 class RemerciementsPage extends StatelessWidget {
   const RemerciementsPage({super.key});
 
@@ -60,6 +61,18 @@ class RemerciementsPage extends StatelessWidget {
                 linkIcon: Icons.open_in_new,
                 linkLabel: 'github.com/321-Vegan',
                 url: 'https://github.com/321-Vegan',
+              ),
+              SizedBox(height: AppSpacing.item),
+              const _CreditCard(
+                title: 'Open Food Facts',
+                description: "Notre base de données des produits a été "
+                    "construite à partir d'Open Food Facts, base alimentaire "
+                    'collaborative et libre, puis corrigée et complétée.',
+                tagLabel: 'Données',
+                placeholderIcon: Icons.storage_outlined,
+                linkIcon: Icons.open_in_new,
+                linkLabel: 'openfoodfacts.org',
+                url: 'https://world.openfoodfacts.org',
               ),
               SizedBox(height: AppSpacing.item),
               const _CreditCard(

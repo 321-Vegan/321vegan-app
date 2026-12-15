@@ -154,14 +154,22 @@ class _ProductScoresSectionState extends State<ProductScoresSection> {
         child: const CircularProgressIndicator(strokeWidth: 2),
       );
     }
-    return GestureDetector(
-      onTap: _showInfoDialog,
-      child: ScoreBadges(
-        nutriscoreGrade: _scores?.nutriscoreGrade,
-        ecoscoreGrade: _scores?.ecoscoreGrade,
-        scale: 0.75,
-        direction: Axis.vertical,
-      ),
+    final hasScores = _scores != null &&
+        (_scores!.hasNutriscore || _scores!.hasEcoscore);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        GestureDetector(
+          onTap: _showInfoDialog,
+          child: ScoreBadges(
+            nutriscoreGrade: _scores?.nutriscoreGrade,
+            ecoscoreGrade: _scores?.ecoscoreGrade,
+            scale: 0.75,
+            direction: Axis.vertical,
+          ),
+        ),
+        if (hasScores) const ScoresSource(),
+      ],
     );
   }
 

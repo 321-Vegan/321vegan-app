@@ -10,6 +10,7 @@ import 'package:vegan_app/widgets/shared/app_button.dart';
 import 'package:vegan_app/widgets/shared/app_text_field.dart';
 import 'package:vegan_app/widgets/shared/bottom_sheet_shell.dart';
 import 'package:vegan_app/widgets/shared/info_box.dart';
+import 'package:vegan_app/widgets/auth/terms_sheet.dart';
 
 class CreateShopSheet extends StatefulWidget {
   final LatLng coordinates;
@@ -128,6 +129,7 @@ class _CreateShopSheetState extends State<CreateShopSheet> {
   Future<void> _submit() async {
     final form = _formKey.currentState;
     if (form == null || !form.validate()) return;
+    if (!await TermsGate.ensureAccepted(context) || !mounted) return;
 
     setState(() => _isSubmitting = true);
     // Capture before any async gap — context may be unmounted after pop()

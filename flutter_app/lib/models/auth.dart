@@ -48,6 +48,12 @@ class RegisterRequest {
   final DateTime? veganSince;
   final int nbProductsSent;
 
+  /// The terms (CGU) in force accepted: kept as proof by the API.
+  final bool acceptTerms;
+
+  /// News from 321 Vegan by email agreed to.
+  final bool marketingEmails;
+
   RegisterRequest({
     required this.email,
     required this.password,
@@ -56,6 +62,8 @@ class RegisterRequest {
     this.isActive = true,
     this.veganSince,
     this.nbProductsSent = 0,
+    required this.acceptTerms,
+    this.marketingEmails = false,
   });
 
   Map<String, dynamic> toJson() {
@@ -66,6 +74,8 @@ class RegisterRequest {
       'role': role,
       'is_active': isActive,
       'nb_products_sent': nbProductsSent,
+      'accept_terms': acceptTerms,
+      'marketing_emails': marketingEmails,
     };
 
     if (veganSince != null) {

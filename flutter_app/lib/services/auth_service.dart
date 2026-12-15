@@ -42,14 +42,23 @@ class AuthService {
     await _clearToken();
   }
 
+  static Future<void>? _launchProfileFetch;
+
+  /// Completes once the launch-time profile fetch is done (successful or
+  /// not), right away when logged out: [currentUser] is then fresh, e.g. to
+  /// ask to accept new terms.
+  static Future<void> get launchProfileFetched =>
+      _launchProfileFetch ?? Future.value();
+
   static Future<void> init() async {
     await _loadStoredToken();
     if (isLoggedIn) {
       // Run network calls in background — don't block app startup.
       unawaited(_checkAndRefreshToken());
+      _launchProfileFetch = _syncUserDataToPreferences();
       // Scan-count and B12 syncs run after the profile fetch: they need
       // currentUser.
-      unawaited(_syncUserDataToPreferences().then((_) {
+      unawaited(_launchProfileFetch!.then((_) {
         unawaited(ScanCountSyncService.sync());
         unawaited(B12SyncService.sync());
         unawaited(VeganuarySyncService.sync());
@@ -574,6 +583,34 @@ class AuthService {
     } catch (e) {
       debugPrint('❌ Unexpected update user error: $e');
       return AuthResult.error('Impossible de contacter le serveur');
+    }
+  }
+
+  /// Accepts the terms (CGU) in force (POST /me/terms): the API keeps the
+  /// version and the date as proof.
+  static Future<bool> acceptTerms() => _updateConsent(
+      (dio, options) => dio.post('/me/terms', options: options));
+
+  /// Agrees to, or stops, news from 321 Vegan by email
+  /// (PUT /me/marketing-emails): each change is kept with its date.
+  static Future<bool> setMarketingEmails(bool accepted) =>
+      _updateConsent((dio, options) => dio.put('/me/marketing-emails',
+          data: {'accepted': accepted}, options: options));
+
+  static Future<bool> _updateConsent(
+      Future<Response> Function(Dio dio, Options options) request) async {
+    try {
+      final dio = await DioClient.getDio();
+      final response = await request(
+        dio,
+        Options(headers: {'Authorization': 'Bearer $_accessToken'}),
+      );
+      if (response.statusCode != 200) return false;
+      _currentUser = User.fromJson(response.data);
+      return true;
+    } catch (e) {
+      debugPrint('❌ Consent update error: $e');
+      return false;
     }
   }
 

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:vegan_app/themes/app_shapes.dart';
+import 'package:vegan_app/themes/app_text_styles.dart';
 
 /// Nutriscore + Green-score
 class ScoreBadges extends StatelessWidget {
@@ -124,6 +126,36 @@ class _ScoreImage extends StatelessWidget {
           fit: BoxFit.contain,
         ),
       ],
+    );
+  }
+}
+
+/// "Source : Open Food Facts" under the scores, which come from its API:
+/// its licence (ODbL) asks to name it next to the data. Opens its site.
+class ScoresSource extends StatelessWidget {
+  final CrossAxisAlignment alignment;
+
+  const ScoresSource({super.key, this.alignment = CrossAxisAlignment.center});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => launchUrl(Uri.parse('https://world.openfoodfacts.org'),
+          mode: LaunchMode.externalApplication),
+      child: Padding(
+        padding: EdgeInsets.only(top: 8.h),
+        child: Text(
+          'Source :\nOpen Food Facts',
+          textAlign: switch (alignment) {
+            CrossAxisAlignment.start => TextAlign.start,
+            CrossAxisAlignment.end => TextAlign.end,
+            _ => TextAlign.center,
+          },
+          style: AppTextStyles.bodyRegular10
+              .copyWith(color: Colors.grey[500], height: 1.2),
+        ),
+      ),
     );
   }
 }

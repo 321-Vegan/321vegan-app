@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
 import 'package:vegan_app/themes/app_text_styles.dart';
+import '../../../helpers/legal_links.dart';
 import '../../../helpers/preference_helper.dart';
 import '../../../models/seasonal_theme.dart';
 import '../../../models/user.dart';
@@ -23,6 +24,7 @@ import '../../../themes/app_spacing.dart';
 import '../../../widgets/settings/settings_toggle_tile.dart';
 import '../../../widgets/shared/app_background.dart';
 import '../../../widgets/shared/app_button.dart';
+import '../../../widgets/shared/icon_snack_bar.dart';
 import '../../../widgets/shared/premium_badge.dart';
 import '../../../widgets/shared/push_permission_prompt.dart';
 import '../../../widgets/shared/shine_wrapper.dart';
@@ -73,6 +75,9 @@ class _SettingsPageState extends State<SettingsPage> {
   bool _openOnScanPage = false;
 
   bool _pushEnabled = false;
+
+  /// The emails choice shown while it's being saved, then the user's.
+  bool? _marketingEmailsSaving;
 
   /// Back from the phone settings (snack bar "Réglages"): the notifications
   /// switch follows the OS permission given or removed there.
@@ -185,6 +190,21 @@ class _SettingsPageState extends State<SettingsPage> {
       _openOnScanPage = openOnScanPage;
       _pushEnabled = pushEnabled;
     });
+  }
+
+  Future<void> _toggleMarketingEmails(bool value) async {
+    setState(() => _marketingEmailsSaving = value);
+    final saved = await AuthService.setMarketingEmails(value);
+    if (!mounted) return;
+    setState(() {
+      _marketingEmailsSaving = null;
+      if (saved) _user = AuthService.currentUser;
+    });
+    if (!saved) {
+      showResultSnackBar(
+          context, "Votre choix n'a pas pu être enregistré, réessayez.",
+          error: true);
+    }
   }
 
   Future<void> _togglePushNotifications(bool value) async {
@@ -540,6 +560,13 @@ class _SettingsPageState extends State<SettingsPage> {
                 value: _pushEnabled,
                 onChanged: _togglePushNotifications,
               ),
+              SettingsToggleTile(
+                title: 'Recevoir des mails',
+                value: _marketingEmailsSaving ??
+                    _user?.marketingEmails ??
+                    false,
+                onChanged: _toggleMarketingEmails,
+              ),
             ],
           ),
           SizedBox(height: AppSpacing.section),
@@ -717,6 +744,23 @@ class _SettingsPageState extends State<SettingsPage> {
                   MaterialPageRoute(builder: (_) => const RemerciementsPage()),
                 ),
               ),
+            ],
+          ),
+          SizedBox(height: AppSpacing.section),
+          SettingsSection(
+            title: 'Informations légales',
+            children: [
+              for (final (label, url) in const [
+                ("Conditions d'utilisation", kTermsUrl),
+                ('Politique de confidentialité', kPrivacyPolicyUrl),
+                ('Mentions légales', kLegalNoticeUrl),
+              ])
+                SettingsRowTile(
+                  label: label,
+                  trailing: Icon(Icons.arrow_forward_ios,
+                      size: 32.sp, color: Colors.grey[400]),
+                  onTap: () => openLegalPage(url),
+                ),
             ],
           ),
           SizedBox(height: AppSpacing.section),

@@ -13,6 +13,7 @@ import 'package:vegan_app/themes/app_text_styles.dart';
 import 'package:vegan_app/widgets/shared/app_button.dart';
 import 'package:vegan_app/widgets/shared/bottom_sheet_shell.dart';
 import 'package:vegan_app/widgets/shared/info_box.dart';
+import 'package:vegan_app/widgets/auth/terms_sheet.dart';
 
 /// Asks to confirm that [product] was seen at [shop] without scanning it,
 /// then sends a "found" report. Unlike a scan, the report doesn't add the
@@ -63,6 +64,7 @@ class _ReportSeenProductSheetState extends State<_ReportSeenProductSheet> {
       dotenv.env['API_BASE_URL'] ?? 'https://api.321vegan.fr';
 
   Future<void> _send() async {
+    if (!await TermsGate.ensureAccepted(context) || !mounted) return;
     setState(() {
       _isSending = true;
       _failed = false;

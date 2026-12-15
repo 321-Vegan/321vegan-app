@@ -15,6 +15,7 @@ import 'rating_summary.dart';
 import 'review_card.dart';
 import 'review_form_sheet.dart';
 import 'reviews_empty_state.dart';
+import '../auth/terms_sheet.dart';
 
 /// Opens a product's ratings: average + distribution, the current user's
 /// own rating (to add or edit it) and the community's approved ratings.
@@ -187,6 +188,7 @@ class _ProductRatingsSheetState extends State<_ProductRatingsSheet> {
   }
 
   Future<void> _openForm() async {
+    if (!await TermsGate.ensureAccepted(context) || !mounted) return;
     final existing = _myRating;
     final draft = ReviewDrafts.get(_draftKey);
     final result = await showReviewFormSheet(

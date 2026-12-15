@@ -25,6 +25,7 @@ import 'package:vegan_app/widgets/map/report_seen_product_sheet.dart';
 import 'package:vegan_app/widgets/shared/animated_reveal.dart';
 import 'package:vegan_app/widgets/shared/app_button.dart';
 import 'package:vegan_app/widgets/shared/square_icon_button.dart';
+import 'package:vegan_app/widgets/auth/terms_sheet.dart';
 
 class ShopDetailSheet extends StatefulWidget {
   final Shop shop;
@@ -144,6 +145,7 @@ class _ShopDetailSheetState extends State<ShopDetailSheet>
   }
 
   Future<void> _reportFound(String ean) async {
+    if (!await TermsGate.ensureAccepted(context) || !mounted) return;
     final success = await ApiService.postProductFoundReport(
       ean: ean,
       shopId: widget.shop.id,
@@ -174,6 +176,7 @@ class _ShopDetailSheetState extends State<ShopDetailSheet>
   }
 
   Future<void> _reportNotFound(String ean) async {
+    if (!await TermsGate.ensureAccepted(context) || !mounted) return;
     final success = await ApiService.postProductNotFoundReport(
       ean: ean,
       shopId: widget.shop.id,
@@ -264,6 +267,7 @@ class _ShopDetailSheetState extends State<ShopDetailSheet>
   }
 
   Future<void> _showReviewDialog({ShopReview? existing}) async {
+    if (!await TermsGate.ensureAccepted(context) || !mounted) return;
     final draft = ReviewDrafts.get(_reviewDraftKey);
     final entry = await showReviewFormSheet(
       context,

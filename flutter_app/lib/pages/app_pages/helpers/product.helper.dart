@@ -6,6 +6,7 @@ import 'package:vegan_app/services/api_service.dart';
 import 'package:vegan_app/services/auth_service.dart';
 import 'package:vegan_app/services/badge_service.dart';
 import 'package:vegan_app/themes/app_colors.dart';
+import 'package:vegan_app/widgets/auth/terms_sheet.dart';
 import '../../../models/vegan_status.dart';
 
 class ProductHelper {
@@ -41,6 +42,9 @@ class ProductHelper {
     String brand = '',
     File? photo,
   }) async {
+    if (!await TermsGate.ensureAccepted(context) || !context.mounted) {
+      return false;
+    }
     if (!await _checkConnectivityAndShowSnackbar(context)) return false;
     try {
       final productId = await ApiService.postProduct(
@@ -110,6 +114,9 @@ class ProductHelper {
   static Future<bool> tryAddError(
       BuildContext context, String code, String message,
       {String contact = ''}) async {
+    if (!await TermsGate.ensureAccepted(context) || !context.mounted) {
+      return false;
+    }
     if (!await _checkConnectivityAndShowSnackbar(context)) return false;
     try {
       final success = await ApiService.postErrorReport(

@@ -16,6 +16,7 @@ import '../../themes/app_colors.dart';
 import '../../themes/app_shapes.dart';
 import '../../themes/app_spacing.dart';
 import '../../themes/app_text_styles.dart';
+import '../auth/terms_sheet.dart';
 import '../shared/app_background.dart';
 import '../shared/app_button.dart';
 import '../shared/app_dialog.dart';
@@ -408,6 +409,8 @@ class _SelectionEditorPageState extends State<SelectionEditorPage> {
       confirmLabel: 'Rendre publique',
     );
     if (!confirmed || !mounted) return;
+    // Published to everyone (texts, cover): a contribution
+    if (!await TermsGate.ensureAccepted(context) || !mounted) return;
     if (_isNew) {
       setState(() => _isPublic = true);
       return;

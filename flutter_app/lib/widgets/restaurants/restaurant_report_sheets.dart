@@ -11,6 +11,7 @@ import '../shared/app_button.dart';
 import '../shared/app_text_field.dart';
 import '../shared/bottom_sheet_shell.dart';
 import '../shared/form_error_banner.dart';
+import '../auth/terms_sheet.dart';
 
 typedef _SendResult = ({bool ok, String? error});
 
@@ -50,6 +51,7 @@ class _ReportSheetState extends State<_ReportSheet> {
   }
 
   Future<void> _send() async {
+    if (!await TermsGate.ensureAccepted(context) || !mounted) return;
     setState(() {
       _isSending = true;
       _error = null;

@@ -9,6 +9,7 @@ import 'package:vegan_app/services/auth_service.dart';
 import 'package:vegan_app/themes/app_colors.dart';
 import 'package:vegan_app/themes/app_shapes.dart';
 import 'package:vegan_app/themes/app_text_styles.dart';
+import 'package:vegan_app/widgets/auth/terms_sheet.dart';
 import 'package:vegan_app/widgets/shared/app_button.dart';
 import 'package:vegan_app/widgets/shared/app_text_field.dart';
 import 'package:vegan_app/widgets/shared/info_box.dart';
@@ -87,6 +88,8 @@ class _UnknownProductModalState extends State<UnknownProductModal> {
     // submitted product already has one on file.
     if (photo == null || _isSending) return;
     if (!widget.alreadySubmitted && _status == null) return;
+    // Here, not only in ProductHelper: declined, no "erreur" snack bar
+    if (!await TermsGate.ensureAccepted(context) || !mounted) return;
     setState(() => _isSending = true);
 
     final bool success;

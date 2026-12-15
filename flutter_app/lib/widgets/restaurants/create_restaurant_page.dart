@@ -35,6 +35,7 @@ import 'restaurant_drafts_list.dart';
 import 'restaurant_labels.dart';
 import 'restaurant_pin.dart';
 import 'stop_editor_page.dart';
+import '../auth/terms_sheet.dart';
 
 // noHotDrinks is sent as serves_hot_drinks false, without surcharge
 enum _MilkPrice { unknown, noHotDrinks, same, plantCostsMore, cowCostsMore }
@@ -1096,6 +1097,7 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
       setState(() => _error = problem ?? 'Vérifiez les champs en rouge.');
       return;
     }
+    if (!await TermsGate.ensureAccepted(context) || !mounted) return;
     if (_isSuggestion) return _submitSuggestion();
     if (_isEdit) return _submitEdit();
 

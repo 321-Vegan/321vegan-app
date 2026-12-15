@@ -17,6 +17,7 @@ import 'package:vegan_app/themes/app_shapes.dart';
 import 'package:vegan_app/themes/app_text_styles.dart';
 import 'package:vegan_app/widgets/scaner/info_modal.dart';
 import 'package:vegan_app/widgets/scaner/product_rating_pill.dart';
+import 'package:vegan_app/widgets/scaner/score_badge.dart';
 import 'package:vegan_app/widgets/shared/app_background.dart';
 import 'package:vegan_app/widgets/shared/info_box.dart';
 import 'package:vegan_app/widgets/shared/square_icon_button.dart';
@@ -421,7 +422,7 @@ class _ScanHistoryPageState extends State<ScanHistoryPage> {
       if (!scores.hasNutriscore && !scores.hasEcoscore) {
         return const SizedBox.shrink();
       }
-      return _scoreImages(scores);
+      return _scoreImagesWithSource(scores);
     }
 
     final displayScores = (scores.hasNutriscore || scores.hasEcoscore)
@@ -472,6 +473,18 @@ class _ScanHistoryPageState extends State<ScanHistoryPage> {
         if (scores.hasEcoscore)
           Image.asset(_ecoAssets[scores.ecoscoreGrade]!,
               width: 200.w, fit: BoxFit.contain),
+      ],
+    );
+  }
+
+  /// A subscriber's real scores, with their source.
+  Widget _scoreImagesWithSource(ProductScores scores) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _scoreImages(scores),
+        const ScoresSource(alignment: CrossAxisAlignment.end),
       ],
     );
   }
