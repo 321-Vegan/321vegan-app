@@ -1264,7 +1264,9 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Réponse générale de ${_selectedBrand!.name}',
+                          _selectedBrand!.backgroundParentName != null
+                              ? 'Réponse générale de la maison mère ${_selectedBrand!.backgroundParentName}'
+                              : 'Réponse générale de ${_selectedBrand!.name}',
                           style: TextStyle(
                               fontSize: 34.sp,
                               fontWeight: FontWeight.w600,

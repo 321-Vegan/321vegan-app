@@ -1,15 +1,33 @@
 class ValidatorBrand {
   final int id;
   final String name;
+
+  /// The brand's general answer, or else the one it inherits from its
+  /// closest parent brand having one.
   final String? background;
 
-  ValidatorBrand({required this.id, required this.name, this.background});
+  /// The name of the parent brand [background] is inherited from, null when
+  /// it is the brand's own.
+  final String? backgroundParentName;
+
+  ValidatorBrand({
+    required this.id,
+    required this.name,
+    this.background,
+    this.backgroundParentName,
+  });
 
   factory ValidatorBrand.fromJson(Map<String, dynamic> json) {
+    final source = json['root_background_brand'] as Map<String, dynamic>?;
+    final id = json['id'] as int;
     return ValidatorBrand(
-      id: json['id'] as int,
+      id: id,
       name: json['name'] as String,
-      background: json['background'] as String?,
+      // root_background: not sent by an API older than the inheritance
+      background: (json['root_background'] ?? json['background']) as String?,
+      backgroundParentName: source != null && source['id'] != id
+          ? source['name'] as String?
+          : null,
     );
   }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import '../../helpers/email.dart';
 import '../../models/restaurants/restaurant.dart';
 import '../../models/restaurants/restaurant_selection.dart';
 import '../../services/deep_link_service.dart';
@@ -50,8 +51,6 @@ class _SendSelectionSheet extends StatefulWidget {
 }
 
 class _SendSelectionSheetState extends State<_SendSelectionSheet> {
-  static final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
-
   final _input = TextEditingController();
   bool _byCode = true;
   bool _isSending = false;
@@ -166,7 +165,7 @@ class _SendSelectionSheetState extends State<_SendSelectionSheet> {
   @override
   Widget build(BuildContext context) {
     final value = _input.text.trim();
-    final canSend = _byCode ? value.length >= 4 : _emailPattern.hasMatch(value);
+    final canSend = _byCode ? value.length >= 4 : isValidEmail(value);
     return Padding(
       padding:
           EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),

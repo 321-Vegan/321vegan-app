@@ -1,15 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import '../../helpers/email.dart';
 import '../../services/auth_service.dart';
 import '../../models/auth.dart';
 import '../../themes/app_colors.dart';
 import '../../themes/app_text_styles.dart';
 import '../shared/app_button.dart';
 import '../shared/app_text_field.dart';
-
-/// Same check the email field's validator uses, so the submit-button gate
-/// and the inline error agree.
-final RegExp _kEmailRegExp = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
 
 class LoginForm extends StatefulWidget {
   final VoidCallback? onLoginSuccess;
@@ -46,7 +43,7 @@ class _LoginFormState extends State<LoginForm> {
   /// Every required field has a value and the email looks valid — gates the
   /// submit button.
   bool get _canSubmit =>
-      _kEmailRegExp.hasMatch(_emailController.text.trim()) &&
+      isValidEmail(_emailController.text) &&
       _passwordController.text.isNotEmpty;
 
   @override
@@ -111,7 +108,7 @@ class _LoginFormState extends State<LoginForm> {
               if (value == null || value.isEmpty) {
                 return 'Veuillez entrer votre email';
               }
-              if (!_kEmailRegExp.hasMatch(value)) {
+              if (!isValidEmail(value)) {
                 return 'Veuillez entrer un email valide';
               }
               return null;

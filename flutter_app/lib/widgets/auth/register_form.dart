@@ -3,16 +3,13 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
 import '../../services/auth_service.dart';
 import '../../models/auth.dart';
+import '../../helpers/email.dart';
 import '../../helpers/preference_helper.dart';
 import '../../themes/app_colors.dart';
 import '../../themes/app_text_styles.dart';
 import '../shared/app_button.dart';
 import '../shared/app_text_field.dart';
 import '../shared/vegan_since_date_modal.dart';
-
-/// Same check the email field's validator uses, so the submit-button gate
-/// and the inline error agree.
-final RegExp _kEmailRegExp = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
 
 class RegisterForm extends StatefulWidget {
   final VoidCallback? onRegisterSuccess;
@@ -61,7 +58,7 @@ class _RegisterFormState extends State<RegisterForm> {
   /// Every required field has a value and the email looks valid (Végane
   /// depuis is optional) — gates the submit button.
   bool get _canSubmit =>
-      _kEmailRegExp.hasMatch(_emailController.text.trim()) &&
+      isValidEmail(_emailController.text) &&
       _nicknameController.text.trim().isNotEmpty &&
       _passwordController.text.isNotEmpty &&
       _confirmPasswordController.text.isNotEmpty;
@@ -192,7 +189,7 @@ class _RegisterFormState extends State<RegisterForm> {
               if (value == null || value.isEmpty) {
                 return 'Veuillez entrer votre email';
               }
-              if (!_kEmailRegExp.hasMatch(value)) {
+              if (!isValidEmail(value)) {
                 return 'Veuillez entrer un email valide';
               }
               return null;
