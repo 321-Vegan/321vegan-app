@@ -284,7 +284,6 @@ class BoycottData {
       ],
       brands: [
         BoycottBrand('danone', 'Danone'),
-        BoycottBrand('materne', 'Materne'),
         BoycottBrand('alpro', 'Alpro'),
         BoycottBrand('volvic', 'Volvic'),
         BoycottBrand('evian', 'Evian'),
