@@ -8,6 +8,7 @@ import '../../../helpers/vegan_savings.dart';
 import '../../../models/partners/partners.dart';
 import '../../../models/seasonal_theme.dart';
 import '../../../models/user.dart';
+import '../../../services/analytics_service.dart';
 import '../../../services/anniversary_service.dart';
 import '../../../services/app_notification_service.dart';
 import '../../../services/api_service.dart';
@@ -203,6 +204,7 @@ class DashboardPageState extends State<DashboardPage> {
 
   Future<void> _markB12Taken() async {
     await B12ReminderService.recordB12Intake();
+    AnalyticsService.event('B12', 'Prise notée', name: 'Accueil');
     if (!mounted) return;
     setState(() => _b12TakenToday = true);
     ScaffoldMessenger.of(context).showSnackBar(
@@ -529,7 +531,8 @@ class DashboardPageState extends State<DashboardPage> {
       child: GestureDetector(
         onTap: () => Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => const SubscriptionPage()),
+          MaterialPageRoute(
+              builder: (_) => const SubscriptionPage(source: 'Bouton accueil')),
         ),
         child: Container(
           width: 144.w,

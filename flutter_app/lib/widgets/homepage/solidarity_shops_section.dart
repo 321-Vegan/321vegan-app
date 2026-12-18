@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../models/partners/partners.dart';
 import '../../models/seasonal_theme.dart';
 import '../../pages/app_pages/Partners/partners_page.dart';
+import '../../services/analytics_service.dart';
 import '../../themes/app_colors.dart';
 import '../../themes/app_shapes.dart';
 import '../../themes/app_spacing.dart';
@@ -145,6 +146,7 @@ class _ShopCard extends StatelessWidget {
   });
 
   Future<void> _openWebsite(BuildContext context) async {
+    AnalyticsService.event('Partenaires', 'Site ouvert', name: partner.name);
     try {
       await launchUrl(Uri.parse(partner.url),
           mode: LaunchMode.externalApplication);

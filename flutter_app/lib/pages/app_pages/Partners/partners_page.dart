@@ -6,6 +6,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:vegan_app/models/partners/partners.dart';
 import 'package:vegan_app/models/partners/partners_category.dart';
+import 'package:vegan_app/services/analytics_service.dart';
 import 'package:vegan_app/services/api_service.dart';
 import 'package:vegan_app/themes/app_colors.dart';
 import 'package:vegan_app/themes/app_shapes.dart';
@@ -314,7 +315,11 @@ class _PartnersPageState extends State<PartnersPage> {
   Widget _buildPartnerCard(Partners partner) {
     final logoUrl = '$_baseUrl/${partner.logoPath}';
     return GestureDetector(
-      onTap: () => _launchWebsite(context, partner.url),
+      onTap: () {
+        AnalyticsService.event('Partenaires', 'Site ouvert',
+            name: partner.name);
+        _launchWebsite(context, partner.url);
+      },
       child: AppCard(
         radius: 60.r,
         padding: EdgeInsets.all(45.w),

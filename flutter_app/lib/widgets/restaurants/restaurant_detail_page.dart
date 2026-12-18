@@ -7,6 +7,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:vegan_app/helpers/external_links.dart';
 import 'package:vegan_app/models/restaurants/restaurant.dart';
 import 'package:vegan_app/models/restaurants/restaurant_review.dart';
+import 'package:vegan_app/services/analytics_service.dart';
 import 'package:vegan_app/services/auth_service.dart';
 import 'package:vegan_app/services/restaurant_api_service.dart';
 import 'package:vegan_app/themes/app_colors.dart';
@@ -67,6 +68,12 @@ class RestaurantDetailPage extends StatefulWidget {
     String? selectionNote,
     String? selectionNoteAuthor,
   }) {
+    // Which places are looked at (the page itself is tracked as a screen)
+    final city = restaurant.city;
+    AnalyticsService.event('Restaurants', 'Fiche ouverte',
+        name: city == null || city.isEmpty
+            ? restaurant.name
+            : '${restaurant.name} ($city)');
     return Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => RestaurantDetailPage(
         restaurant: restaurant,

@@ -2088,6 +2088,7 @@ class VeganuarySupportView extends StatelessWidget {
                   onTap: () => Navigator.of(context).push(MaterialPageRoute(
                     builder: (_) => const SubscriptionPage(
                       title: "Merci d'avoir suivi\nle parcours !",
+                      source: 'Fin du parcours',
                     ),
                   )),
                 ),

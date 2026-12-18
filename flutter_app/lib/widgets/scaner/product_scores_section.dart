@@ -122,7 +122,8 @@ class _ProductScoresSectionState extends State<ProductScoresSection> {
   void _openSubscriptionPage() {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => const SubscriptionPage()),
+      MaterialPageRoute(
+          builder: (_) => const SubscriptionPage(source: 'Scores (scan)')),
     );
   }
 

@@ -11,6 +11,7 @@ import 'helpers/preference_helper.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'services/analytics_service.dart';
 import 'services/auth_service.dart';
 import 'services/b12_reminder_service.dart';
 import 'services/deep_link_service.dart';
@@ -62,6 +63,8 @@ void main() async {
 }
 
 Future<void> _initDeferred() async {
+  // First: the screens seen meanwhile wait for it
+  await _withTimeout(AnalyticsService.init(), 'AnalyticsService.init');
   await _withTimeout(
     NotificationService().checkLaunchedFromNotification(),
     'NotificationService.checkLaunchedFromNotification',
@@ -152,6 +155,9 @@ class MyAppState extends State<MyApp> {
 
   late final Upgrader _upgrader;
 
+  /// Pages seen, for the usage statistics (one for the app's lifetime).
+  final _analyticsObserver = AnalyticsRouteObserver();
+
   /// Closes the keyboard when the app leaves the foreground: switching apps
   /// with it open leaves its inset stuck on iOS once back (layout squeezed
   /// with no keyboard). On hide, not inactive: the Face ID prompt of password
@@ -168,7 +174,9 @@ class MyAppState extends State<MyApp> {
         if (defaultTargetPlatform == TargetPlatform.iOS) {
           FocusManager.instance.primaryFocus?.unfocus();
         }
+        AnalyticsService.onHide();
       },
+      onShow: AnalyticsService.onShow,
     );
     const appcastURL =
         'https://raw.githubusercontent.com/llambrecht/321vegan_appcast/main/appcast.xml';
@@ -231,6 +239,7 @@ class MyAppState extends State<MyApp> {
             .copyWith(textScaler: const TextScaler.linear(1.0)),
         child: MaterialApp(
           navigatorKey: navigatorKey,
+          navigatorObservers: [_analyticsObserver],
           title: '321 Vegan',
           debugShowCheckedModeBanner: false,
           theme: _currentTheme,

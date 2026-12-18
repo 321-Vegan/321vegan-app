@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/timezone.dart' as tz;
 import '../models/b12_intake.dart';
 import '../models/b12_reminder_settings.dart';
+import 'analytics_service.dart';
 import 'b12_sync_service.dart';
 import 'notification_service.dart';
 
@@ -652,7 +653,9 @@ class B12ReminderService {
       if (days.isEmpty) return;
       for (final day in days) {
         final date = DateTime.tryParse(day);
-        if (date != null) await recordB12Intake(day: date);
+        if (date == null) continue;
+        await recordB12Intake(day: date);
+        AnalyticsService.event('B12', 'Prise notée', name: 'Notification');
       }
       // Only those recorded: one pressed meanwhile waits for the next pass
       final left = (await store.getStringList(_fromNotificationKey) ?? [])

@@ -6,6 +6,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:vegan_app/themes/app_text_styles.dart';
 import '../../../helpers/legal_links.dart';
+import '../../../services/analytics_service.dart';
 import '../../../services/subscription_service.dart';
 import '../../../services/auth_service.dart';
 import '../../../themes/app_colors.dart';
@@ -19,7 +20,11 @@ import '../../../widgets/subscription_goal_widget.dart';
 class SubscriptionPage extends StatefulWidget {
   final String? title;
 
-  const SubscriptionPage({super.key, this.title});
+  /// Where it was opened from (« Paramètres », « Fin du parcours »...), for
+  /// the usage statistics: which screens lead to the offer.
+  final String source;
+
+  const SubscriptionPage({super.key, this.title, required this.source});
 
   @override
   State<SubscriptionPage> createState() => _SubscriptionPageState();
@@ -80,6 +85,10 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
   void initState() {
     super.initState();
     SubscriptionService.revision.addListener(_onSubscriptionChanged);
+    // Not for a subscriber looking at their plan
+    if (!SubscriptionService.isSubscribed) {
+      AnalyticsService.paywallShown(widget.source);
+    }
   }
 
   @override
@@ -132,6 +141,7 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
       _errorMessage = null;
     });
 
+    AnalyticsService.purchaseStarted();
     try {
       await SubscriptionService.buyProduct(product);
     } catch (e) {

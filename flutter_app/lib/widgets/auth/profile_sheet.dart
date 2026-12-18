@@ -110,7 +110,8 @@ class _ProfileSheetState extends State<_ProfileSheet> {
     if (!SubscriptionService.isSubscribed) {
       Navigator.of(context).pop(_updated);
       Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => const SubscriptionPage()),
+        MaterialPageRoute(
+            builder: (_) => const SubscriptionPage(source: 'Code ami')),
       );
       return;
     }

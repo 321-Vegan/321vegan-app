@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
 import '../../../models/b12_reminder_settings.dart';
+import '../../../services/analytics_service.dart';
 import '../../../services/b12_reminder_service.dart';
 import '../../../themes/app_colors.dart';
 import '../../../themes/app_spacing.dart';
@@ -104,6 +105,7 @@ class _B12HistorySheetState extends State<B12HistorySheet> {
 
   Future<void> _markTaken() async {
     await B12ReminderService.recordB12Intake();
+    AnalyticsService.event('B12', 'Prise notée', name: 'Historique');
     await _load(showSpinner: false);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(

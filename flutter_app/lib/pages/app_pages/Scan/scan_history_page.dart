@@ -432,7 +432,8 @@ class _ScanHistoryPageState extends State<ScanHistoryPage> {
     return GestureDetector(
       onTap: () => Navigator.push(
         context,
-        MaterialPageRoute(builder: (_) => const SubscriptionPage()),
+        MaterialPageRoute(
+            builder: (_) => const SubscriptionPage(source: 'Scores (historique)')),
       ),
       child: Stack(
         alignment: Alignment.center,

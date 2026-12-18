@@ -16,6 +16,7 @@ import '../../../services/veganuary_launch.dart';
 import '../../../widgets/auth/change_email_modal.dart';
 import '../../../widgets/auth/change_password_modal.dart';
 import '../../../widgets/auth/profile_sheet.dart';
+import '../../../widgets/settings/analytics_toggle.dart';
 import '../../../widgets/settings/settings_row_tile.dart';
 import '../../../widgets/settings/settings_section.dart';
 import '../../../themes/app_colors.dart';
@@ -452,7 +453,19 @@ class _SettingsPageState extends State<SettingsPage> {
               : AuthService.isLoggedIn
                   ? _buildLoggedInBody(context)
                   : SingleChildScrollView(
-                      child: AuthGatePage(onLoginSuccess: _goToHome),
+                      child: Column(
+                        children: [
+                          AuthGatePage(onLoginSuccess: _goToHome),
+                          Padding(
+                            padding: EdgeInsets.fromLTRB(
+                                AppSpacing.pageHorizontal,
+                                0,
+                                AppSpacing.pageHorizontal,
+                                32.h),
+                            child: _buildLegalSection(),
+                          ),
+                        ],
+                      ),
                     ),
         ),
       ),
@@ -747,22 +760,7 @@ class _SettingsPageState extends State<SettingsPage> {
             ],
           ),
           SizedBox(height: AppSpacing.section),
-          SettingsSection(
-            title: 'Informations légales',
-            children: [
-              for (final (label, url) in const [
-                ("Conditions d'utilisation", kTermsUrl),
-                ('Politique de confidentialité', kPrivacyPolicyUrl),
-                ('Mentions légales', kLegalNoticeUrl),
-              ])
-                SettingsRowTile(
-                  label: label,
-                  trailing: Icon(Icons.arrow_forward_ios,
-                      size: 32.sp, color: Colors.grey[400]),
-                  onTap: () => openLegalPage(url),
-                ),
-            ],
-          ),
+          _buildLegalSection(),
           SizedBox(height: AppSpacing.section),
           AppButton(
             label: 'Se déconnecter',
@@ -780,6 +778,27 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
+  /// The usage statistics switch and the legal pages, logged in or not.
+  Widget _buildLegalSection() {
+    return SettingsSection(
+      title: 'Informations légales',
+      children: [
+        const AnalyticsToggle(),
+        for (final (label, url) in const [
+          ("Conditions d'utilisation", kTermsUrl),
+          ('Politique de confidentialité', kPrivacyPolicyUrl),
+          ('Mentions légales', kLegalNoticeUrl),
+        ])
+          SettingsRowTile(
+            label: label,
+            trailing: Icon(Icons.arrow_forward_ios,
+                size: 32.sp, color: Colors.grey[400]),
+            onTap: () => openLegalPage(url),
+          ),
+      ],
+    );
+  }
+
   /// Green banner matching the Figma "Passez Premium !" card, with a yellow
   /// call-to-action while not subscribed and the pineapple illustration.
   Widget _buildPremiumBanner(BuildContext context) {
@@ -789,7 +808,8 @@ class _SettingsPageState extends State<SettingsPage> {
     return GestureDetector(
       onTap: () => Navigator.push(
         context,
-        MaterialPageRoute(builder: (context) => const SubscriptionPage()),
+        MaterialPageRoute(
+            builder: (context) => const SubscriptionPage(source: 'Paramètres')),
       ).then((_) {
         if (mounted) setState(() {});
       }),

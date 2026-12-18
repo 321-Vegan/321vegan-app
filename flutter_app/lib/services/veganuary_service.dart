@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../helpers/veganuary_images.dart';
 import '../models/veganuary/veganuary_content.dart';
 import '../models/veganuary/veganuary_progress.dart';
+import 'analytics_service.dart';
 import 'api_service.dart';
 import 'veganuary_sync_service.dart';
 
@@ -165,7 +166,11 @@ class VeganuaryService {
       done = true;
       return progress.withCompleted(day, mythId: mythId);
     });
-    if (done) unawaited(VeganuarySyncService.onDayCompleted(day));
+    if (done) {
+      unawaited(VeganuarySyncService.onDayCompleted(day));
+      AnalyticsService.event('Parcours', 'Jour terminé',
+          name: 'Jour $day', value: day);
+    }
     return updated;
   }
 

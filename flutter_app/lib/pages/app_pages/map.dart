@@ -14,6 +14,7 @@ import 'package:vegan_app/models/restaurants/restaurant.dart';
 import 'package:vegan_app/models/shops/shop.dart';
 import 'package:vegan_app/pages/app_pages/Profile/saved_restaurants_page.dart';
 import 'package:vegan_app/pages/app_pages/Profile/subscription_page.dart';
+import 'package:vegan_app/services/analytics_service.dart';
 import 'package:vegan_app/services/api_service.dart';
 import 'package:vegan_app/services/auth_service.dart';
 import 'package:vegan_app/services/restaurant_api_service.dart';
@@ -144,6 +145,7 @@ class _MapPageState extends State<MapPage> with SingleTickerProviderStateMixin {
         MaterialPageRoute(
           builder: (_) => const SubscriptionPage(
             title: 'Vous utilisez souvent la carte,\nsoutenez le projet ?',
+            source: 'Carte fréquente',
           ),
         ),
       );
@@ -520,6 +522,12 @@ class _MapPageState extends State<MapPage> with SingleTickerProviderStateMixin {
   }
 
   Future<void> _onShopTap(Shop shop) async {
+    // A sheet, not a page: not seen by the screens' tracking
+    final city = shop.city;
+    AnalyticsService.event('Magasins', 'Fiche ouverte',
+        name: city == null || city.isEmpty
+            ? shop.name
+            : '${shop.name} ($city)');
     await showModalBottomSheet(
       context: context,
       isScrollControlled: true,

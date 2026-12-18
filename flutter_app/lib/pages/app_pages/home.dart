@@ -15,6 +15,7 @@ import 'package:vegan_app/widgets/veganuary/veganuary_teaser.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:confetti/confetti.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:vegan_app/services/analytics_service.dart';
 import 'package:vegan_app/services/anniversary_service.dart';
 import 'package:vegan_app/services/app_notification_service.dart';
 import 'package:vegan_app/services/auth_service.dart';
@@ -59,6 +60,9 @@ class MyHomePageState extends State<MyHomePage>
   bool _notificationForcedDashboard = false;
   bool _notificationForcedVeganuary = false;
   bool _openedFromLink = false;
+
+  /// The tab last sent to the usage statistics.
+  int? _trackedTab;
 
   @override
   void initState() {
@@ -117,6 +121,23 @@ class MyHomePageState extends State<MyHomePage>
     WidgetsBinding.instance.addPostFrameCallback((_) => _onPushOpened());
 
     WidgetsBinding.instance.addPostFrameCallback((_) => _showAnnouncement());
+
+    // A little later: the Scan tab may open instead (preference, link...)
+    Future.delayed(const Duration(seconds: 1), _trackTab);
+  }
+
+  /// The tab shown, for the usage statistics, once it has settled.
+  void _trackTab() {
+    if (!mounted || _tabController.indexIsChanging) return;
+    final index = _tabController.index;
+    if (index == _trackedTab) return;
+    _trackedTab = index;
+    AnalyticsService.tab(switch (index) {
+      _dashboardTabIndex => 'Accueil',
+      _scanTabIndex => 'Scan',
+      _mapTabIndex => 'Carte',
+      _ => VeganuaryLaunch.isOpen.value ? 'Parcours' : 'Parcours (teaser)',
+    });
   }
 
   /// Shows the terms to accept if they changed, or else the next unseen app
@@ -289,6 +310,7 @@ class MyHomePageState extends State<MyHomePage>
   void _onTabIndexChanged() {
     if (mounted) {
       setState(() {});
+      _trackTab();
     }
   }
 

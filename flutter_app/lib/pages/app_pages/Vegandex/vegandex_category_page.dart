@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../models/category_tree.dart';
 import '../../../models/product_category.dart';
 import '../../../models/product_of_interest.dart';
+import '../../../services/analytics_service.dart';
 import '../../../themes/app_colors.dart';
 import '../../../themes/app_spacing.dart';
 import '../../../themes/app_text_styles.dart';
@@ -36,6 +37,9 @@ class VegandexCategoryPage extends StatelessWidget {
     required ProductCategory category,
     required Set<String> collectedEans,
   }) {
+    // Which categories are looked at (the page itself is a screen)
+    AnalyticsService.event('Vegandex', 'Catégorie ouverte',
+        name: category.name);
     return Navigator.push(
       context,
       MaterialPageRoute(

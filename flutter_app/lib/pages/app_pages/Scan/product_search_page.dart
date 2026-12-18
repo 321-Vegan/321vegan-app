@@ -9,6 +9,7 @@ import 'package:vegan_app/helpers/database_helper.dart';
 import 'package:vegan_app/helpers/helper.dart';
 import 'package:vegan_app/helpers/preference_helper.dart';
 import 'package:vegan_app/models/e_number.dart';
+import 'package:vegan_app/services/analytics_service.dart';
 import 'package:vegan_app/themes/app_colors.dart';
 import 'package:vegan_app/themes/app_shapes.dart';
 import 'package:vegan_app/themes/app_text_styles.dart';
@@ -47,11 +48,18 @@ class _ProductSearchPageState extends State<ProductSearchPage> {
   List<Map<String, dynamic>> _barcodeResults = [];
   String? _barcodeError;
 
+  /// The chip last sent to the usage statistics.
+  ProductSearchCategory? _trackedCategory;
+
   @override
   void initState() {
     super.initState();
     _loadENumbers();
-    if (widget.initialCategory == null) _loadLastSearchCategory();
+    if (widget.initialCategory == null) {
+      _loadLastSearchCategory().whenComplete(_trackCategory);
+    } else {
+      _trackCategory();
+    }
   }
 
   Future<void> _loadLastSearchCategory() async {
@@ -63,6 +71,17 @@ class _ProductSearchPageState extends State<ProductSearchPage> {
         break;
       }
     }
+  }
+
+  /// Each chip is a screen of its own in the usage statistics.
+  void _trackCategory() {
+    if (!mounted || _category == _trackedCategory) return;
+    _trackedCategory = _category;
+    AnalyticsService.searchCategory(switch (_category) {
+      ProductSearchCategory.aliment => 'Code-barres',
+      ProductSearchCategory.cosmetique => 'Cosmétiques',
+      ProductSearchCategory.additif => 'Additifs',
+    });
   }
 
   @override
@@ -102,6 +121,7 @@ class _ProductSearchPageState extends State<ProductSearchPage> {
       _barcodeError = null;
     });
     PreferencesHelper.setLastSearchCategoryPref(category.name);
+    _trackCategory();
     if (category == ProductSearchCategory.cosmetique && _query.isNotEmpty) {
       _searchCosmetics(_query);
     } else if (category == ProductSearchCategory.aliment && _query.isNotEmpty) {

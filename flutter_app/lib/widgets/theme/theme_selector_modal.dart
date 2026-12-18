@@ -113,7 +113,8 @@ class _ThemeSelectorModalState extends State<ThemeSelectorModal> {
     Navigator.pop(context);
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (context) => const SubscriptionPage()),
+      MaterialPageRoute(
+          builder: (context) => const SubscriptionPage(source: 'Thèmes')),
     );
   }
 

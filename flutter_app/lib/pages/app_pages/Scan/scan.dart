@@ -16,6 +16,7 @@ import 'package:vegan_app/pages/app_pages/Scan/product_info_helper.dart';
 import 'package:vegan_app/pages/app_pages/Scan/product_search_page.dart';
 import 'package:vegan_app/models/product_of_interest.dart';
 import 'package:vegan_app/models/scan_result.dart';
+import 'package:vegan_app/services/analytics_service.dart';
 import 'package:vegan_app/services/api_service.dart';
 import 'package:vegan_app/services/auth_service.dart';
 import 'package:vegan_app/services/offline_scan_service.dart';
@@ -695,6 +696,12 @@ class ScanPageState extends State<ScanPage>
     bool isNew(bool Function(ScanResult) test) =>
         test(product) && (previous == null || !test(previous));
 
+    // Once per scan, with the first result (never the barcode)
+    if (previous == null) {
+      AnalyticsService.event('Scan', 'Produit scanné',
+          name: product.status.name);
+    }
+
     // Double pulse for non-vegan, single otherwise.
     if (_hapticFeedback && isNew(_locksResult)) {
       if (product.status == ScanStatus.notVegan) {
@@ -785,6 +792,7 @@ class ScanPageState extends State<ScanPage>
       MaterialPageRoute(
         builder: (_) => const SubscriptionPage(
           title: 'Vous scannez souvent,\npassez Premium ?',
+          source: 'Scans fréquents',
         ),
       ),
     );
