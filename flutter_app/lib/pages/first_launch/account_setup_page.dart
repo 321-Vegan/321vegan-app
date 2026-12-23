@@ -10,6 +10,7 @@ import '../../widgets/auth/forgot_password_form.dart';
 import '../../widgets/auth/login_form.dart';
 import '../../widgets/auth/register_form.dart';
 import '../../widgets/shared/announcement_sheet.dart';
+import '../../widgets/theme/seasonal_theme_sheet.dart';
 import '../../widgets/shared/app_button.dart';
 import '../../widgets/shared/app_card.dart';
 import '../app_pages/home.dart';
@@ -51,6 +52,7 @@ class _AccountSetupPageState extends State<AccountSetupPage> {
     await prefs.setBool('hasSeenOnboarding', true);
     // Fresh install: no need to show "what's new"
     await markAnnouncementsSeen(appAnnouncements());
+    await SeasonalThemePrompt.markCurrentSeasonShown();
     if (!context.mounted) return;
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => const MyHomePage()),

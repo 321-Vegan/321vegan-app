@@ -28,6 +28,7 @@ import 'package:vegan_app/widgets/homepage/anniversary_dialog.dart';
 import 'package:vegan_app/models/restaurants/restaurant_selection.dart';
 import 'package:vegan_app/widgets/auth/auth_bottom_sheet.dart';
 import 'package:vegan_app/widgets/auth/terms_sheet.dart';
+import 'package:vegan_app/widgets/theme/seasonal_theme_sheet.dart';
 import 'package:vegan_app/widgets/restaurants/selection_page.dart';
 import 'package:vegan_app/services/restaurant_api_service.dart';
 import 'package:vegan_app/themes/app_colors.dart';
@@ -153,7 +154,10 @@ class MyHomePageState extends State<MyHomePage>
       return;
     }
     if (await TermsGate.showAtLaunch(context) || !mounted) return;
-    await AnnouncementCenter.showNext(context, home: this);
+    if (await AnnouncementCenter.showNext(context, home: this) || !mounted) {
+      return;
+    }
+    await SeasonalThemePrompt.showAtLaunch(context);
   }
 
   @override

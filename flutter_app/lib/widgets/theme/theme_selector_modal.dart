@@ -26,7 +26,23 @@ String _pouleAssetForSeason(Season season) {
 }
 
 class ThemeSelectorModal extends StatefulWidget {
-  const ThemeSelectorModal({super.key});
+  /// Card to open on instead of the active theme's (seasonal reminder): a
+  /// theme the user has unlocked is applied, as if swiped to.
+  final Season? initialSeason;
+
+  const ThemeSelectorModal({super.key, this.initialSeason});
+
+  static Future<void> show(BuildContext context, {Season? initialSeason}) {
+    return showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => SizedBox(
+        height: MediaQuery.of(context).size.height * 0.65,
+        child: ThemeSelectorModal(initialSeason: initialSeason),
+      ),
+    );
+  }
 
   @override
   State<ThemeSelectorModal> createState() => _ThemeSelectorModalState();
@@ -71,19 +87,29 @@ class _ThemeSelectorModalState extends State<ThemeSelectorModal> {
     final activeSeason = isAuto
         ? ThemeHelper.getCurrentSeason()
         : (savedSeason ?? Season.defaultTheme);
+    final target = widget.initialSeason;
+    final opensOnTarget = target != null && target != activeSeason;
 
     final initialIndex = allThemes
-        .indexWhere((t) => t.season == activeSeason)
+        .indexWhere((t) => t.season == (opensOnTarget ? target : activeSeason))
         .clamp(0, allThemes.length - 1);
 
+    if (!mounted) return;
     setState(() {
-      _isAutoTheme = isAuto;
-      _selectedSeason = savedSeason ??
-          (isAuto ? ThemeHelper.getCurrentSeason() : Season.defaultTheme);
+      // Landing on another card is a swipe to it: auto mode goes off
+      _isAutoTheme = isAuto && !opensOnTarget;
+      _selectedSeason = opensOnTarget
+          ? target
+          : savedSeason ??
+              (isAuto ? ThemeHelper.getCurrentSeason() : Season.defaultTheme);
       _currentPage = initialIndex;
       _pageOffset = initialIndex.toDouble();
       _isLoading = false;
     });
+    final targetLocked = opensOnTarget &&
+        ThemeHelper.getThemeBySeason(target).isPremium &&
+        !SubscriptionService.isSubscribed;
+    if (opensOnTarget && !targetLocked) _applyThemeSilently();
 
     // Recreate the PageController with the correct initial page
     // to avoid triggering onPageChanged (which disables auto theme)

@@ -126,6 +126,26 @@ class SubscriptionService {
     return _backendAnswered;
   }
 
+  /// Waits (5 s at most) for [isEntitlementDetermined], e.g. before a
+  /// launch-time sheet whose audience depends on the subscription.
+  static Future<void> waitForEntitlement() async {
+    if (isEntitlementDetermined) return;
+    final completer = Completer<void>();
+    void listener() {
+      if (isEntitlementDetermined && !completer.isCompleted) {
+        completer.complete();
+      }
+    }
+
+    revision.addListener(listener);
+    try {
+      await completer.future
+          .timeout(const Duration(seconds: 5), onTimeout: () {});
+    } finally {
+      revision.removeListener(listener);
+    }
+  }
+
   static Future<void> queryProducts() async {
     if (!_isAvailable) return;
 

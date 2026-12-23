@@ -23,8 +23,9 @@ class ThemeHelper {
     ];
   }
 
-  static Season getCurrentSeason() {
-    final now = DateTime.now();
+  /// The season of [now] (today by default).
+  static Season getCurrentSeason([DateTime? now]) {
+    now ??= DateTime.now();
     final month = now.month;
     final day = now.day;
 
@@ -51,6 +52,16 @@ class ThemeHelper {
     }
     // Winter: December 21 – March 19
     return Season.winter;
+  }
+
+  /// One key per season occurrence, e.g. 'winter-2026' from December 21,
+  /// 2026 to March 19, 2027: winter is counted in the year it starts.
+  static String seasonPeriodKey([DateTime? now]) {
+    now ??= DateTime.now();
+    final season = getCurrentSeason(now);
+    final year =
+        season == Season.winter && now.month <= 3 ? now.year - 1 : now.year;
+    return '${season.name}-$year';
   }
 
   static SeasonalTheme getThemeBySeason(Season season) {

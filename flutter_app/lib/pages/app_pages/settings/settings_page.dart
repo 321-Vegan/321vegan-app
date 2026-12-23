@@ -288,17 +288,7 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
-  void _showThemeSelector() {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => SizedBox(
-        height: MediaQuery.of(context).size.height * 0.65,
-        child: const ThemeSelectorModal(),
-      ),
-    );
-  }
+  void _showThemeSelector() => ThemeSelectorModal.show(context);
 
   Future<void> _openProfileSheet() async {
     final user = _user;

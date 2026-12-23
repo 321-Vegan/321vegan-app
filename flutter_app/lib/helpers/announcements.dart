@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:vegan_app/helpers/preference_helper.dart';
 import 'package:vegan_app/pages/app_pages/home.dart';
@@ -92,33 +90,16 @@ class AnnouncementCenter {
 
   /// Launch-time display: waits for the subscription status (audience
   /// checks depend on it), shows the next unseen announcement, then syncs
-  /// the bell badge.
-  static Future<void> showNext(
+  /// the bell badge. Returns whether one was shown.
+  static Future<bool> showNext(
     BuildContext context, {
     required MyHomePageState home,
   }) async {
-    await _waitForEntitlement();
-    if (!context.mounted) return;
-    await showNextAnnouncement(context, appAnnouncements(home: home));
+    await SubscriptionService.waitForEntitlement();
+    if (!context.mounted) return false;
+    final shown =
+        await showNextAnnouncement(context, appAnnouncements(home: home));
     await refreshUnseenCount();
-  }
-}
-
-/// Waits (briefly) for the cold-start subscription check to settle.
-Future<void> _waitForEntitlement() async {
-  if (SubscriptionService.isEntitlementDetermined) return;
-  final completer = Completer<void>();
-  void listener() {
-    if (SubscriptionService.isEntitlementDetermined && !completer.isCompleted) {
-      completer.complete();
-    }
-  }
-
-  SubscriptionService.revision.addListener(listener);
-  try {
-    await completer.future
-        .timeout(const Duration(seconds: 5), onTimeout: () {});
-  } finally {
-    SubscriptionService.revision.removeListener(listener);
+    return shown;
   }
 }

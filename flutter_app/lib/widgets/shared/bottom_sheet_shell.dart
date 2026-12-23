@@ -12,21 +12,28 @@ class BottomSheetShell extends StatelessWidget {
   final Color backgroundColor;
   final EdgeInsetsGeometry? padding;
 
+  /// Painted over [backgroundColor], behind the content, clipped to the
+  /// sheet's shape and sized to it (e.g. a seasonal gradient with
+  /// particles, see `SeasonalThemeSheet`).
+  final Widget? background;
+
+  /// False when a decoration laid over the top edge covers the drag handle
+  /// (winter ice): it keeps its room, so the content doesn't move.
+  final bool showHandle;
+
   const BottomSheetShell({
     super.key,
     required this.child,
     this.radius = 24,
     this.backgroundColor = Colors.white,
     this.padding,
+    this.background,
+    this.showHandle = true,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: ShapeDecoration(
-        color: backgroundColor,
-        shape: squircleBorderOnly(topLeft: radius, topRight: radius),
-      ),
+    final content = Padding(
       padding: padding ??
           EdgeInsets.only(
             left: 24.w,
@@ -42,16 +49,33 @@ class BottomSheetShell extends StatelessWidget {
             child: Container(
               width: 70.w,
               height: 8.h,
-              decoration: BoxDecoration(
-                color: Colors.grey[400],
-                borderRadius: BorderRadius.circular(3.r),
-              ),
+              decoration: showHandle
+                  ? BoxDecoration(
+                      color: Colors.grey[400],
+                      borderRadius: BorderRadius.circular(3.r),
+                    )
+                  : null,
             ),
           ),
           SizedBox(height: 64.h),
           child,
         ],
       ),
+    );
+    return Container(
+      decoration: ShapeDecoration(
+        color: backgroundColor,
+        shape: squircleBorderOnly(topLeft: radius, topRight: radius),
+      ),
+      clipBehavior: background == null ? Clip.none : Clip.antiAlias,
+      child: background == null
+          ? content
+          : Stack(
+              children: [
+                Positioned.fill(child: background!),
+                content,
+              ],
+            ),
     );
   }
 }
