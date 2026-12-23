@@ -30,16 +30,27 @@ class ThemeSelectorModal extends StatefulWidget {
   /// theme the user has unlocked is applied, as if swiped to.
   final Season? initialSeason;
 
-  const ThemeSelectorModal({super.key, this.initialSeason});
+  /// [SubscriptionPage.source] of the offer opened from here.
+  final String source;
 
-  static Future<void> show(BuildContext context, {Season? initialSeason}) {
+  const ThemeSelectorModal({
+    super.key,
+    this.initialSeason,
+    this.source = 'Thèmes',
+  });
+
+  static Future<void> show(
+    BuildContext context, {
+    Season? initialSeason,
+    String source = 'Thèmes',
+  }) {
     return showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) => SizedBox(
         height: MediaQuery.of(context).size.height * 0.65,
-        child: ThemeSelectorModal(initialSeason: initialSeason),
+        child: ThemeSelectorModal(initialSeason: initialSeason, source: source),
       ),
     );
   }
@@ -140,7 +151,7 @@ class _ThemeSelectorModalState extends State<ThemeSelectorModal> {
     Navigator.push(
       context,
       MaterialPageRoute(
-          builder: (context) => const SubscriptionPage(source: 'Thèmes')),
+          builder: (context) => SubscriptionPage(source: widget.source)),
     );
   }
 

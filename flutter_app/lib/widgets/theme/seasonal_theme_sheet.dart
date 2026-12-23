@@ -16,33 +16,41 @@ import '../shared/premium_badge.dart';
 import 'theme_selector_modal.dart';
 
 /// Once per season, at launch: [SeasonalThemeSheet] reminds that the
-/// season's theme exists, unless it's already the active one. Its button
-/// opens the theme selector on that season's card (to switch, or to
-/// subscribe).
+/// season's theme exists. Not shown, and the season counts as done, if
+/// that theme is already the active one. Its button opens the theme
+/// selector on that season's card (to switch, or to subscribe).
 class SeasonalThemePrompt {
   SeasonalThemePrompt._();
 
-  /// The [ThemeHelper.seasonPeriodKey] the sheet was last shown for.
+  /// The [ThemeHelper.seasonPeriodKey] the season was last done for.
   static const _shownKey = 'seasonal_theme_prompt_shown';
 
-  /// Shows the sheet if it's due. Returns whether it was shown, to show
-  /// nothing else in its place.
-  static Future<bool> showAtLaunch(BuildContext context) async {
-    final period = ThemeHelper.seasonPeriodKey();
+  /// Shows the sheet if it's due and [canShow] (checked last, after the
+  /// awaits) still allows it. Not due yet, it waits for a later launch.
+  /// Returns whether it was shown, to show nothing else in its place.
+  static Future<bool> showAtLaunch(
+    BuildContext context, {
+    required bool Function() canShow,
+  }) async {
+    // Only on a confirmed subscription status: on an expired cached one,
+    // maybe renewed since, a subscriber would get the non-subscriber sheet
+    if (!SubscriptionService.isEntitlementConfirmed) return false;
+
+    final now = DateTime.now();
+    final period = ThemeHelper.seasonPeriodKey(now);
+    final season = ThemeHelper.getCurrentSeason(now);
     final prefs = await SharedPreferences.getInstance();
     if (prefs.getString(_shownKey) == period) return false;
 
-    // The active theme falls back to the default one for a lapsed
-    // subscription, once the entitlement is known
-    await SubscriptionService.waitForEntitlement();
-    final season = ThemeHelper.getCurrentSeason();
+    // Its theme on already: nothing to remind this season, even if it's
+    // turned off later
     final active = await ThemeHelper.getCurrentTheme();
-    if (active.season == season) return false;
-
-    // Never pop up over a page the user opened in the meantime
-    if (!context.mounted || ModalRoute.of(context)?.isCurrent == false) {
+    if (active.season == season) {
+      await prefs.setString(_shownKey, period);
       return false;
     }
+
+    if (!context.mounted || !canShow()) return false;
     unawaited(prefs.setString(_shownKey, period));
     final theme = ThemeHelper.getThemeBySeason(season);
     AnalyticsService.event('Thèmes', 'Rappel de saison affiché',
@@ -57,7 +65,11 @@ class SeasonalThemePrompt {
     if (open == true && context.mounted) {
       AnalyticsService.event('Thèmes', 'Rappel de saison ouvert',
           name: theme.name);
-      await ThemeSelectorModal.show(context, initialSeason: season);
+      await ThemeSelectorModal.show(
+        context,
+        initialSeason: season,
+        source: 'Thèmes (rappel de saison)',
+      );
     }
     return true;
   }
@@ -96,11 +108,15 @@ class SeasonalThemeSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Drawings and texts exist for the four seasons only
+    assert(theme.isPremium, 'A season, not the default theme');
     final isSubscribed = SubscriptionService.isSubscribed;
 
     final isWinter = theme.season == Season.winter;
     final sheet = BottomSheetShell(
       radius: _radius,
+      // No white under the gradient: it would tint its anti-aliased edge
+      backgroundColor: Colors.transparent,
       // Under the ice, it would only show through its gaps
       showHandle: !isWinter,
       // The app background, as the theme paints it, with fewer particles

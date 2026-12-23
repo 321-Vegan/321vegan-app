@@ -126,6 +126,13 @@ class SubscriptionService {
     return _backendAnswered;
   }
 
+  /// Whether [isSubscribed] can be trusted for a choice that sticks, like a
+  /// once-a-season sheet: subscribed, logged out, or answered by the backend
+  /// this session. Unlike [isEntitlementDetermined], false on an expired
+  /// cached status the backend hasn't confirmed yet: it may have renewed.
+  static bool get isEntitlementConfirmed =>
+      isSubscribed || !AuthService.isLoggedIn || _backendAnswered;
+
   /// Waits (5 s at most) for [isEntitlementDetermined], e.g. before a
   /// launch-time sheet whose audience depends on the subscription.
   static Future<void> waitForEntitlement() async {

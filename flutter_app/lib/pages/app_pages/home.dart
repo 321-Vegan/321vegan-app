@@ -62,6 +62,10 @@ class MyHomePageState extends State<MyHomePage>
   bool _notificationForcedVeganuary = false;
   bool _openedFromLink = false;
 
+  /// The seasonal theme reminder's turn came on another tab (e.g. Scan,
+  /// opened at launch): it opens on the first return to Accueil.
+  bool _seasonalPromptPending = false;
+
   /// The tab last sent to the usage statistics.
   int? _trackedTab;
 
@@ -141,24 +145,47 @@ class MyHomePageState extends State<MyHomePage>
     });
   }
 
-  /// Shows the terms to accept if they changed, or else the next unseen app
-  /// news (one per launch), once the home screen has settled.
+  /// Once the home screen has settled, one sheet per launch: the terms to
+  /// accept if they changed, or else the next unseen app news, or else the
+  /// seasonal theme reminder.
   Future<void> _showAnnouncement() async {
     await Future.delayed(const Duration(seconds: 1));
-    // Don't stack it on the anniversary popup, a selection opened by a link
-    // or the Veganuary day the reminder brought the user to
-    if (!mounted ||
-        _notificationForcedDashboard ||
-        _notificationForcedVeganuary ||
-        _openedFromLink) {
-      return;
-    }
+    if (!mounted || !_launchSheetAllowed()) return;
     if (await TermsGate.showAtLaunch(context) || !mounted) return;
+    // The terms wait for the profile (seconds): checked again
+    if (!_launchSheetAllowed()) return;
     if (await AnnouncementCenter.showNext(context, home: this) || !mounted) {
       return;
     }
-    await SeasonalThemePrompt.showAtLaunch(context);
+    await _showSeasonalPrompt();
   }
+
+  /// The seasonal theme reminder, on the Accueil tab only (not over the
+  /// scanner): from another tab, it waits for the first return to Accueil.
+  Future<void> _showSeasonalPrompt() async {
+    if (!mounted) return;
+    if (_tabController.index != _dashboardTabIndex) {
+      _seasonalPromptPending = true;
+      return;
+    }
+    _seasonalPromptPending = false;
+    await SeasonalThemePrompt.showAtLaunch(
+      context,
+      canShow: () =>
+          _launchSheetAllowed() &&
+          _tabController.index == _dashboardTabIndex &&
+          !Navigator.of(context).canPop(),
+    );
+  }
+
+  /// Whether a launch sheet may open: not stacked on the anniversary popup,
+  /// a selection opened by a link or the Veganuary day the reminder brought
+  /// the user to (also during the launch waits).
+  bool _launchSheetAllowed() =>
+      mounted &&
+      !_notificationForcedDashboard &&
+      !_notificationForcedVeganuary &&
+      !_openedFromLink;
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
@@ -315,6 +342,11 @@ class MyHomePageState extends State<MyHomePage>
     if (mounted) {
       setState(() {});
       _trackTab();
+      if (_seasonalPromptPending &&
+          !_tabController.indexIsChanging &&
+          _tabController.index == _dashboardTabIndex) {
+        _showSeasonalPrompt();
+      }
     }
   }
 

@@ -50,9 +50,9 @@ class BottomSheetShell extends StatelessWidget {
               width: 70.w,
               height: 8.h,
               decoration: showHandle
-                  ? BoxDecoration(
+                  ? ShapeDecoration(
                       color: Colors.grey[400],
-                      borderRadius: BorderRadius.circular(3.r),
+                      shape: const StadiumBorder(),
                     )
                   : null,
             ),
