@@ -6,6 +6,7 @@ import '../../models/restaurants/restaurant.dart';
 import '../../themes/app_shapes.dart';
 import '../../themes/app_text_styles.dart';
 import '../shared/app_card.dart';
+import '../shared/tap_area.dart';
 
 /// Restaurant in a list: featured photo, name, city and [badges] (status
 /// chips...), an optional [trailing] action, then the optional [footer]
@@ -78,7 +79,8 @@ class RestaurantListCard extends StatelessWidget {
         ],
       ],
     );
-    return GestureDetector(
+    return TapArea(
+      isButton: onTap != null,
       onTap: onTap,
       child: AppCard(
         radius: 36.r,

@@ -36,6 +36,7 @@ import 'restaurant_labels.dart';
 import 'restaurant_pin.dart';
 import 'stop_editor_page.dart';
 import '../auth/terms_sheet.dart';
+import '../shared/tap_area.dart';
 
 // noHotDrinks is sent as serves_hot_drinks false, without surcharge
 enum _MilkPrice { unknown, noHotDrinks, same, plantCostsMore, cowCostsMore }
@@ -1035,7 +1036,7 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
             for (final restaurant in nearby.take(5))
               Padding(
                 padding: EdgeInsets.only(bottom: 12.h),
-                child: InkWell(
+                child: TapArea.ink(
                   onTap: () => RestaurantDetailPage.open(ctx, restaurant),
                   customBorder: squircleBorder(radius: 30.r),
                   child: Container(
@@ -1307,12 +1308,13 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
           spacing: 24.w,
           runSpacing: 24.w,
           children: [
-            for (final photo in _removablePhotos)
+            for (final (index, photo) in _removablePhotos.indexed)
               Builder(builder: (context) {
                 final marked = _photosToRemove.contains(photo.id);
                 return PhotoTile(
                   image: CachedNetworkImageProvider(photo.url),
                   size: size,
+                  semanticLabel: 'Photo ${index + 1}',
                   outline: marked ? kSemanticError : null,
                   opacity: marked ? 0.4 : 1,
                   onTap: _isSubmitting
@@ -1374,11 +1376,12 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
       spacing: 24.w,
       runSpacing: 24.w,
       children: [
-        for (final photo in _keptPhotos)
+        for (final (index, photo) in _keptPhotos.indexed)
           PhotoTile(
             image: CachedNetworkImageProvider(photo.url),
             size: size,
             featured: photo.id == _featuredId,
+            semanticLabel: 'Photo ${index + 1}',
             onTap: _isSubmitting
                 ? null
                 : () => setState(() => _proposedFeaturedId = photo.id),
@@ -1501,7 +1504,7 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
         .join(', ');
     return Padding(
       padding: EdgeInsets.only(bottom: 18.h),
-      child: InkWell(
+      child: TapArea.ink(
         onTap: _isSubmitting ? null : () => _editStop(index),
         customBorder: squircleBorder(radius: 30.r),
         child: Container(

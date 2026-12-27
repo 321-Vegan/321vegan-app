@@ -6,6 +6,7 @@ import '../../themes/app_shapes.dart';
 import '../../themes/app_text_styles.dart';
 import '../shared/app_progress_bar.dart';
 import 'vegandex_category_image.dart';
+import '../shared/tap_area.dart';
 
 /// A sub-category on its parent's Vegandex page: the size of a
 /// [VegandexProductCard], in the same three-per-row grid (before the
@@ -33,7 +34,7 @@ class VegandexSubCategoryCard extends StatelessWidget {
     return Material(
       color: Colors.white,
       shape: shape,
-      child: InkWell(
+      child: TapArea.ink(
         onTap: onTap,
         customBorder: shape,
         child: Padding(
@@ -92,6 +93,7 @@ class VegandexSubCategoryCard extends StatelessWidget {
                         SizedBox(width: 12.w),
                         Text(
                           '$collected/$total',
+                          semanticsLabel: '$collected sur $total trouvés',
                           style: AppTextStyles.bodyBold11.copyWith(
                               color:
                                   complete ? kSemanticSuccess : kTextPrimary),

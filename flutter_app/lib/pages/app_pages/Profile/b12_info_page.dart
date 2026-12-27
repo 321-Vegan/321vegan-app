@@ -84,7 +84,11 @@ class B12InfoPage extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: AppTextStyles.baloo22),
+        Semantics(
+          container: true,
+          header: true,
+          child: Text(title, style: AppTextStyles.baloo22),
+        ),
         SizedBox(height: AppSpacing.afterTitle),
         Text(
           body,
@@ -101,7 +105,11 @@ class B12InfoPage extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Dosages recommandés', style: AppTextStyles.baloo22),
+        Semantics(
+          container: true,
+          header: true,
+          child: Text('Dosages recommandés', style: AppTextStyles.baloo22),
+        ),
         SizedBox(height: AppSpacing.afterTitle),
         Text.rich(
           TextSpan(

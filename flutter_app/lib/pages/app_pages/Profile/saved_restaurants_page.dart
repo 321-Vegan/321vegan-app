@@ -346,7 +346,11 @@ class _SelectionsTabState extends State<_SelectionsTab>
 
   List<Widget> _section(String title, List<Widget> children) => [
         SizedBox(height: AppSpacing.section),
-        Text(title, style: AppTextStyles.baloo22),
+        Semantics(
+          container: true,
+          header: true,
+          child: Text(title, style: AppTextStyles.baloo22),
+        ),
         SizedBox(height: AppSpacing.afterTitle),
         for (final child in children) ...[
           child,

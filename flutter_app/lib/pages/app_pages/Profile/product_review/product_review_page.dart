@@ -10,6 +10,7 @@ import 'package:vegan_app/themes/app_text_styles.dart';
 import 'constants.dart';
 import 'shared_widgets.dart';
 import 'validating_phase.dart';
+import '../../../../widgets/shared/tap_area.dart';
 
 class ProductReviewPage extends StatefulWidget {
   const ProductReviewPage({super.key});
@@ -285,7 +286,8 @@ class _SetupPhaseState extends State<_SetupPhase> {
                     child: Material(
                       color: Colors.transparent,
                       shape: squircleBorder(radius: 14.r),
-                      child: InkWell(
+                      child: TapArea.ink(
+                        checked: checked,
                         customBorder: squircleBorder(radius: 14.r),
                         onTap: count == 0
                             ? null

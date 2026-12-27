@@ -69,6 +69,9 @@ class AppBottomNav extends StatelessWidget {
                 Expanded(
                   child: _NavItem(
                     item: items[i],
+                    // "Onglet 2 sur 4", like Flutter's own navigation bars
+                    position: MaterialLocalizations.of(context)
+                        .tabLabel(tabIndex: i + 1, tabCount: items.length),
                     isActive: i == currentIndex,
                     activeColor: activeColor,
                     inactiveColor: inactiveColor,
@@ -86,6 +89,7 @@ class AppBottomNav extends StatelessWidget {
 
 class _NavItem extends StatelessWidget {
   final AppBottomNavItem item;
+  final String position;
   final bool isActive;
   final Color activeColor;
   final Color inactiveColor;
@@ -94,6 +98,7 @@ class _NavItem extends StatelessWidget {
 
   const _NavItem({
     required this.item,
+    required this.position,
     required this.isActive,
     required this.activeColor,
     required this.inactiveColor,
@@ -124,51 +129,63 @@ class _NavItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = isActive ? activeColor : inactiveColor;
 
-    return GestureDetector(
+    return Semantics(
+      container: true,
+      button: true,
+      selected: isActive,
+      label: [
+        item.label,
+        if (badgeCount > 0) '$badgeCount à voir',
+        position,
+      ].join(', '),
       onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Stack(
-            clipBehavior: Clip.none,
-            children: [
-              _buildIcon(color),
-              if (badgeCount > 0)
-                Positioned(
-                  right: -10,
-                  top: -4,
-                  child: Container(
-                    padding: EdgeInsets.all(5.w),
-                    decoration: const BoxDecoration(
-                      color: Colors.red,
-                      shape: BoxShape.circle,
-                    ),
-                    constraints:
-                        BoxConstraints(minWidth: 44.w, minHeight: 44.w),
-                    child: Text(
-                      '$badgeCount',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 26.sp,
-                        fontWeight: FontWeight.bold,
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                _buildIcon(color),
+                if (badgeCount > 0)
+                  Positioned(
+                    right: -10,
+                    top: -4,
+                    child: Container(
+                      padding: EdgeInsets.all(5.w),
+                      decoration: const BoxDecoration(
+                        color: Colors.red,
+                        shape: BoxShape.circle,
+                      ),
+                      constraints:
+                          BoxConstraints(minWidth: 44.w, minHeight: 44.w),
+                      child: Text(
+                        '$badgeCount',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 26.sp,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                   ),
-                ),
-            ],
-          ),
-          SizedBox(height: 8.h),
-          Text(
-            item.label,
-            style: TextStyle(
-              fontSize: 34.sp,
-              fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
-              color: color,
+              ],
             ),
-          ),
-        ],
+            SizedBox(height: 8.h),
+            Text(
+              item.label,
+              style: TextStyle(
+                fontSize: 34.sp,
+                fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
+                color: color,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

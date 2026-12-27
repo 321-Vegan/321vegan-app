@@ -39,6 +39,7 @@ import 'package:vegan_app/widgets/shared/app_button.dart';
 import 'package:vegan_app/widgets/shared/square_icon_button.dart';
 import 'package:vegan_app/widgets/shared/tag_chip.dart';
 import 'package:vegan_app/widgets/shared/attention_pulse.dart';
+import 'package:vegan_app/widgets/shared/tap_area.dart';
 
 /// Places shown on the map, one kind at a time.
 enum _MapLayer { shops, restaurants }
@@ -471,7 +472,13 @@ class _MapPageState extends State<MapPage> with SingleTickerProviderStateMixin {
                   compact: compact, showRating: true),
               height:
                   RestaurantPin.heightFor(_restaurantPinSize, showRating: true),
-              child: GestureDetector(
+              child: TapArea(
+                label: RestaurantPin.spokenLabel(
+                  restaurant,
+                  rating:
+                      restaurant.reviewCount > 0 ? restaurant.ratingAvg : null,
+                  dimmed: dimmed,
+                ),
                 onTap: () => _onRestaurantTap(restaurant),
                 child: RestaurantPin(
                   restaurant: restaurant,
@@ -492,7 +499,10 @@ class _MapPageState extends State<MapPage> with SingleTickerProviderStateMixin {
           point: LatLng(shop.latitude, shop.longitude),
           width: 40,
           height: 40,
-          child: GestureDetector(
+          child: TapArea(
+            label: shop.shopType == 'vegan'
+                ? '${shop.name}, magasin végane'
+                : '${shop.name}, magasin',
             onTap: () => _onShopTap(shop),
             child: _buildMarkerIcon(shop),
           ),
@@ -825,6 +835,9 @@ class _MapPageState extends State<MapPage> with SingleTickerProviderStateMixin {
                   maxClusterRadius: 80,
                   size: const Size(40, 40),
                   showPolygon: false,
+                  // The pins handle their tap: the zone the plugin adds around
+                  // them would be a second, nameless element to screen readers
+                  markerChildBehavior: true,
                   markers: _buildMarkers(),
                   builder: (context, markers) {
                     return Container(
@@ -835,11 +848,17 @@ class _MapPageState extends State<MapPage> with SingleTickerProviderStateMixin {
                         shape: BoxShape.circle,
                       ),
                       child: Center(
-                        child: Text(
-                          markers.length.toString(),
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
+                        child: Semantics(
+                          button: true,
+                          child: Text(
+                            markers.length.toString(),
+                            semanticsLabel: _layer == _MapLayer.restaurants
+                                ? '${markers.length} lieux regroupés, zoomer'
+                                : '${markers.length} magasins regroupés, zoomer',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                       ),
@@ -962,6 +981,7 @@ class _MapPageState extends State<MapPage> with SingleTickerProviderStateMixin {
                     builder: (context) {
                       final canRecenter = _userLocation != null && !_isCentered;
                       return SquareIconButton.action(
+                        label: 'Recentrer sur ma position',
                         icon: Icons.my_location,
                         iconColor: canRecenter ? kTextPrimary : Colors.grey,
                         onTap: canRecenter ? _recenterMap : null,
@@ -972,27 +992,21 @@ class _MapPageState extends State<MapPage> with SingleTickerProviderStateMixin {
                   if (AuthService.isLoggedIn &&
                       _layer == _MapLayer.restaurants) ...[
                     SizedBox(height: 30.w),
-                    Semantics(
-                      button: true,
-                      label: 'Lieux sauvegardés',
-                      child: AttentionPulse(
-                        enabled: _highlightSavedButton,
-                        radius: 42.r,
-                        color: Theme.of(context).colorScheme.primary,
-                        child: SquareIconButton.action(
-                          icon: Icons.bookmark_border,
-                          onTap: _openSaved,
-                        ),
+                    AttentionPulse(
+                      enabled: _highlightSavedButton,
+                      radius: 42.r,
+                      color: Theme.of(context).colorScheme.primary,
+                      child: SquareIconButton.action(
+                        label: 'Lieux sauvegardés',
+                        icon: Icons.bookmark_border,
+                        onTap: _openSaved,
                       ),
                     ),
                     SizedBox(height: 30.w),
-                    Semantics(
-                      button: true,
+                    SquareIconButton.action(
                       label: 'Liste des lieux de la zone',
-                      child: SquareIconButton.action(
-                        icon: Icons.format_list_bulleted,
-                        onTap: _openList,
-                      ),
+                      icon: Icons.format_list_bulleted,
+                      onTap: _openList,
                     ),
                   ],
                 ],
@@ -1105,6 +1119,11 @@ class _MapPageState extends State<MapPage> with SingleTickerProviderStateMixin {
           clipBehavior: Clip.none,
           children: [
             SquareIconButton.action(
+              label: switch (_activeFilterCount) {
+                0 => 'Filtres',
+                1 => 'Filtres, 1 actif',
+                final count => 'Filtres, $count actifs',
+              },
               icon: Icons.tune,
               iconColor: _activeFilterCount > 0 ? kAccentYellow : kTextPrimary,
               onTap: _openFilters,
@@ -1123,6 +1142,7 @@ class _MapPageState extends State<MapPage> with SingleTickerProviderStateMixin {
                   child: Center(
                     child: Text(
                       '$_activeFilterCount',
+                      semanticsLabel: '', // Said by the button
                       style: TextStyle(
                         fontSize: 36.sp,
                         fontWeight: FontWeight.w700,
@@ -1137,6 +1157,9 @@ class _MapPageState extends State<MapPage> with SingleTickerProviderStateMixin {
         ),
         SizedBox(width: 30.w),
         SquareIconButton.action(
+          label: _layer == _MapLayer.restaurants
+              ? 'Ajouter un lieu'
+              : 'Ajouter un magasin',
           backgroundColor: Theme.of(context).colorScheme.primary,
           onTap: _onAddPlace,
           child: _layer == _MapLayer.restaurants

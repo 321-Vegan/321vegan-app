@@ -22,6 +22,7 @@ import 'constants.dart';
 import 'problems.dart';
 import 'shared_widgets.dart';
 import 'brand_widgets.dart';
+import 'package:vegan_app/widgets/shared/tap_area.dart';
 
 // The API lock expires after 10 minutes without being renewed.
 const _lockRenewInterval = Duration(minutes: 2);
@@ -435,7 +436,8 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
             Positioned(
               top: 16,
               right: 16,
-              child: GestureDetector(
+              child: TapArea(
+                label: 'Fermer',
                 onTap: () => Navigator.of(context).pop(),
                 child: Container(
                   decoration: const BoxDecoration(
@@ -580,7 +582,8 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          GestureDetector(
+          TapArea(
+            label: 'Copier le code-barres ${product.ean.split('').join(' ')}',
             onTap: () {
               Clipboard.setData(ClipboardData(text: product.ean));
               _showSnack('EAN copié : ${product.ean}');
@@ -612,7 +615,8 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
           ),
           if (product.image != null) ...[
             SizedBox(height: 14.h),
-            GestureDetector(
+            TapArea(
+              label: "Voir l'image fournie",
               onTap: () => _showZoomableImage(context, '$_imageBaseUrl${product.image}'),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -884,7 +888,7 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
                 child: const CircularProgressIndicator(strokeWidth: 2),
               )
             else if (_translatedIngredients != null)
-              GestureDetector(
+              TapArea(
                 onTap: () => setState(() => _showTranslated = !_showTranslated),
                 child: Container(
                   padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
@@ -909,7 +913,7 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
                 ),
               )
             else
-              GestureDetector(
+              TapArea(
                 onTap: () => _translateIngredients(text),
                 child: Container(
                   padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
@@ -974,7 +978,7 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
           children: additives.map((e) {
             final upper = e.toUpperCase();
             final color = _additiveColor(upper);
-            return GestureDetector(
+            return TapArea(
               onTap: () => _showAdditiveDialog(upper),
               child: Container(
                 padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
@@ -1120,7 +1124,8 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
                     !s.adminOnly || AuthService.currentUser?.isAdmin == true)
                 .map((s) {
               final selected = _selectedState == s.value;
-              return GestureDetector(
+              return TapArea(
+                selected: selected,
                 onTap: () => setState(() {
                   _selectedState = s.value;
                   if (maybeVeganOnlyStates.contains(s.value)) {
@@ -1163,7 +1168,8 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
             children: productReviewStatuses.map((s) {
               final selectable = !_statusLocked || s.value == 'MAYBE_VEGAN';
               final selected = _selectedStatus == s.value;
-              return GestureDetector(
+              return TapArea(
+                selected: selected,
                 onTap: selectable ? () => setState(() => _selectedStatus = s.value) : null,
                 child: Opacity(
                   opacity: selectable ? 1.0 : 0.35,
@@ -1201,7 +1207,8 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
             runSpacing: 10.h,
             children: productTypes.map((t) {
               final selected = _selectedType == t.value;
-              return GestureDetector(
+              return TapArea(
+                selected: selected,
                 onTap: () => setState(() => _selectedType = t.value),
                 child: Container(
                   padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 12.h),
@@ -1466,7 +1473,8 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
       runSpacing: 8.h,
       children: problemsFor(_selectedType).map((ingredient) {
         final active = hasProblem(_problemCtrl.text, ingredient);
-        return GestureDetector(
+        return TapArea(
+          selected: active,
           onTap: () => setState(() {
             _problemCtrl.text = toggleProblem(_problemCtrl.text, ingredient);
           }),
@@ -1508,7 +1516,7 @@ class _HeaderButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return TapArea(
       onTap: onTap,
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.h),

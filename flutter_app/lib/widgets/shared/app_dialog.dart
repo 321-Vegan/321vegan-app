@@ -76,8 +76,12 @@ class AppDialog extends StatelessWidget {
           children: [
             Image.asset(image, width: 300.w, height: 300.w),
             SizedBox(height: 24.h),
-            Text(title,
-                style: AppTextStyles.baloo22, textAlign: TextAlign.center),
+            Semantics(
+              container: true,
+              header: true,
+              child: Text(title,
+                  style: AppTextStyles.baloo22, textAlign: TextAlign.center),
+            ),
             if (message != null) ...[
               SizedBox(height: 16.h),
               Text(

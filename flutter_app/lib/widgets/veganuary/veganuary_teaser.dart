@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../helpers/time_counter/time_counter.dart';
 import '../../services/veganuary_launch.dart';
 import '../../services/veganuary_reminder_service.dart';
 import '../../services/veganuary_service.dart';
@@ -178,14 +179,22 @@ class _CountdownState extends State<_Countdown> {
     final hours = left.inHours % 24;
     final minutes = left.inMinutes % 60;
     final seconds = left.inSeconds % 60;
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        _CountdownTile(value: days, label: days > 1 ? 'jours' : 'jour'),
-        _CountdownTile(value: hours, label: hours > 1 ? 'heures' : 'heure'),
-        _CountdownTile(value: minutes, label: 'min'),
-        _CountdownTile(value: seconds, label: 'sec'),
-      ],
+    // One sentence for screen readers, without the seconds: it would change
+    // while being read
+    return Semantics(
+      container: true,
+      label: 'Ouverture dans '
+          '${TimeBreakdown(days: days, hours: hours, minutes: minutes).spoken}',
+      excludeSemantics: true,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          _CountdownTile(value: days, label: days > 1 ? 'jours' : 'jour'),
+          _CountdownTile(value: hours, label: hours > 1 ? 'heures' : 'heure'),
+          _CountdownTile(value: minutes, label: 'min'),
+          _CountdownTile(value: seconds, label: 'sec'),
+        ],
+      ),
     );
   }
 }

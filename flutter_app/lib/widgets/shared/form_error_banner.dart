@@ -7,7 +7,8 @@ import '../../themes/app_shapes.dart';
 ///
 /// A SnackBar renders behind an open modal sheet (it sits above the page's
 /// Scaffold in the Overlay stack), so it's invisible there — use this
-/// instead; SnackBars are fine once the sheet is popped.
+/// instead; SnackBars are fine once the sheet is popped. Read out by screen
+/// readers when it appears.
 class FormErrorBanner extends StatelessWidget {
   final String message;
 
@@ -15,22 +16,26 @@ class FormErrorBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.symmetric(horizontal: 36.w, vertical: 24.h),
-      decoration: ShapeDecoration(
-        color: kSemanticError.withValues(alpha: 0.08),
-        shape: squircleBorder(
-          radius: 24.r,
-          side: BorderSide(color: kSemanticError.withValues(alpha: 0.4)),
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      child: Container(
+        width: double.infinity,
+        padding: EdgeInsets.symmetric(horizontal: 36.w, vertical: 24.h),
+        decoration: ShapeDecoration(
+          color: kSemanticError.withValues(alpha: 0.08),
+          shape: squircleBorder(
+            radius: 24.r,
+            side: BorderSide(color: kSemanticError.withValues(alpha: 0.4)),
+          ),
         ),
-      ),
-      child: Text(
-        message,
-        style: TextStyle(
-          fontSize: 39.sp,
-          fontWeight: FontWeight.w600,
-          color: kSemanticError,
+        child: Text(
+          message,
+          style: TextStyle(
+            fontSize: 39.sp,
+            fontWeight: FontWeight.w600,
+            color: kSemanticError,
+          ),
         ),
       ),
     );

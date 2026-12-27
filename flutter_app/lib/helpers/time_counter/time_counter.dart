@@ -53,5 +53,20 @@ class TimeBreakdown {
       seconds: seconds,
     );
   }
+
+  /// For screen readers, down to the minute and without the zeros:
+  /// "2 ans, 4 mois et 1 jour".
+  String get spoken {
+    final parts = [
+      if (years > 0) '$years ${years > 1 ? 'ans' : 'an'}',
+      if (months > 0) '$months mois',
+      if (days > 0) '$days ${days > 1 ? 'jours' : 'jour'}',
+      if (hours > 0) '$hours ${hours > 1 ? 'heures' : 'heure'}',
+      if (minutes > 0) '$minutes ${minutes > 1 ? 'minutes' : 'minute'}',
+    ];
+    if (parts.isEmpty) return "moins d'une minute";
+    if (parts.length == 1) return parts.single;
+    return '${parts.sublist(0, parts.length - 1).join(', ')} et ${parts.last}';
+  }
 }
 

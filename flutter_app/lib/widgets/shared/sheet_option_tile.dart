@@ -44,44 +44,50 @@ class SheetOptionTile extends StatelessWidget {
       radius: 60.r,
       side: const BorderSide(color: kBorderDefault),
     );
-    final tile = InkWell(
-      onTap: onTap,
-      customBorder: card ? cardShape : squircleBorder(radius: 30.r),
-      child: Padding(
-        padding: card
-            ? EdgeInsets.all(36.w)
-            : EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
-        child: Row(
-          children: [
-            Container(
-              width: 110.w,
-              height: 110.w,
-              decoration: ShapeDecoration(
-                color: tint.withValues(alpha: 0.1),
-                shape: squircleBorder(radius: 30.r),
+    final tile = Semantics(
+      container: true,
+      button: true,
+      child: InkWell(
+        onTap: onTap,
+        customBorder: card ? cardShape : squircleBorder(radius: 30.r),
+        child: Padding(
+          padding: card
+              ? EdgeInsets.all(36.w)
+              : EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
+          child: Row(
+            children: [
+              Container(
+                width: 110.w,
+                height: 110.w,
+                decoration: ShapeDecoration(
+                  color: tint.withValues(alpha: 0.1),
+                  shape: squircleBorder(radius: 30.r),
+                ),
+                child: iconAsset == null
+                    ? Icon(icon, color: tint, size: 56.sp)
+                    : Padding(
+                        padding: EdgeInsets.all(27.w),
+                        child: Image.asset(iconAsset!,
+                            excludeFromSemantics: true,
+                            color: tint,
+                            colorBlendMode: BlendMode.srcIn),
+                      ),
               ),
-              child: iconAsset == null
-                  ? Icon(icon, color: tint, size: 56.sp)
-                  : Padding(
-                      padding: EdgeInsets.all(27.w),
-                      child: Image.asset(iconAsset!,
-                          color: tint, colorBlendMode: BlendMode.srcIn),
-                    ),
-            ),
-            SizedBox(width: 30.w),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: AppTextStyles.bodyBold15),
-                  Text(detail,
-                      style: AppTextStyles.bodyRegular13
-                          .copyWith(color: Colors.grey[600])),
-                ],
+              SizedBox(width: 30.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: AppTextStyles.bodyBold15),
+                    Text(detail,
+                        style: AppTextStyles.bodyRegular13
+                            .copyWith(color: Colors.grey[600])),
+                  ],
+                ),
               ),
-            ),
-            Icon(Icons.chevron_right, color: Colors.grey[400]),
-          ],
+              Icon(Icons.chevron_right, color: Colors.grey[400]),
+            ],
+          ),
         ),
       ),
     );

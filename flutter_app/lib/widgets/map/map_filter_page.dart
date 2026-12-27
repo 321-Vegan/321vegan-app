@@ -13,6 +13,7 @@ import 'package:vegan_app/themes/app_shapes.dart';
 import 'package:vegan_app/themes/app_spacing.dart';
 import 'package:vegan_app/themes/app_text_styles.dart';
 import 'package:vegan_app/widgets/shared/app_background.dart';
+import 'package:vegan_app/widgets/shared/tap_area.dart';
 
 /// Full-screen page to filter map shops by the products they carry.
 /// Pushed from the map's filter button; pops after "Appliquer".
@@ -118,7 +119,8 @@ class _MapFilterPageState extends State<MapFilterPage> {
     String? image,
   }) {
     final primaryColor = Theme.of(context).colorScheme.primary;
-    return GestureDetector(
+    return TapArea(
+      selected: isSelected,
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
@@ -220,7 +222,8 @@ class _MapFilterPageState extends State<MapFilterPage> {
             ],
           ),
           SizedBox(width: 12.w),
-          GestureDetector(
+          TapArea(
+            label: 'Retirer ${product.name}',
             onTap: () => setState(() => _selected.remove(product.ean)),
             child: Icon(Icons.close, size: 64.sp, color: kAccentYellow),
           ),
@@ -233,7 +236,8 @@ class _MapFilterPageState extends State<MapFilterPage> {
       {bool sponsored = false}) {
     final isSelected = _selected.contains(product.ean);
 
-    return GestureDetector(
+    return TapArea(
+      selected: isSelected,
       onTap: () => _toggle(product),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
@@ -295,6 +299,7 @@ class _MapFilterPageState extends State<MapFilterPage> {
                           ),
                           child: Text(
                             '★',
+                            semanticsLabel: 'Sponsorisé',
                             style: TextStyle(
                               fontSize: 40.sp,
                               color: Colors.white,
@@ -401,6 +406,7 @@ class _MapFilterPageState extends State<MapFilterPage> {
                           minWidth: 60.sp, minHeight: 60.sp),
                       suffixIcon: _search.isNotEmpty
                           ? IconButton(
+                              tooltip: 'Effacer la recherche',
                               icon: Icon(Icons.clear, size: 36.sp),
                               onPressed: () {
                                 _searchController.clear();
@@ -462,7 +468,7 @@ class _MapFilterPageState extends State<MapFilterPage> {
                         ),
                       ),
                       SizedBox(width: 24.w),
-                      GestureDetector(
+                      TapArea(
                         onTap: () => setState(() => _selected.clear()),
                         child: Container(
                           padding: EdgeInsets.symmetric(

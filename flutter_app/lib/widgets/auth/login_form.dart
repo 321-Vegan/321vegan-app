@@ -95,7 +95,11 @@ class _LoginFormState extends State<LoginForm> {
         child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Connexion', style: AppTextStyles.baloo26),
+          Semantics(
+            container: true,
+            header: true,
+            child: Text('Connexion', style: AppTextStyles.baloo26),
+          ),
           SizedBox(height: 32.h),
 
           // Email field
@@ -123,6 +127,9 @@ class _LoginFormState extends State<LoginForm> {
             obscureText: _obscurePassword,
             autofillHints: const [AutofillHints.password],
             suffixIcon: IconButton(
+              tooltip: _obscurePassword
+                  ? 'Afficher le mot de passe'
+                  : 'Masquer le mot de passe',
               icon: Icon(
                 _obscurePassword ? Icons.visibility : Icons.visibility_off,
                 color: Colors.grey[500],

@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../themes/app_colors.dart';
 import '../../themes/app_shapes.dart';
 import '../../themes/app_text_styles.dart';
+import '../shared/tap_area.dart';
 
 /// A titled row with a trailing switch, used for every on/off preference.
 /// Same card spec as [SettingsRowTile] (radius 12, Border/Default, white).
@@ -30,7 +31,7 @@ class SettingsToggleTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final tile = Container(
       // A floor, not a fixed height: single-line rows land exactly here,
       // while "Rappels" (with a subtitle) can grow past it.
       constraints: BoxConstraints(minHeight: 210.h),
@@ -45,9 +46,10 @@ class SettingsToggleTile extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: GestureDetector(
+            child: TapArea(
               behavior: HitTestBehavior.opaque,
               onTap: onTap,
+              isButton: onTap != null,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -67,22 +69,28 @@ class SettingsToggleTile extends StatelessWidget {
               ),
             ),
           ),
-          Switch(
-            value: value,
-            onChanged: onChanged,
-            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            activeThumbColor: Colors.white,
-            activeTrackColor: Theme.of(context).colorScheme.primary,
-            inactiveThumbColor: Colors.white,
-            inactiveTrackColor: Colors.grey[300],
-            trackOutlineColor: WidgetStateProperty.resolveWith(
-              (states) => states.contains(WidgetState.selected)
-                  ? null
-                  : Colors.transparent,
+          Semantics(
+            container: true,
+            label: onTap == null ? null : title,
+            child: Switch(
+              value: value,
+              onChanged: onChanged,
+              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              activeThumbColor: Colors.white,
+              activeTrackColor: Theme.of(context).colorScheme.primary,
+              inactiveThumbColor: Colors.white,
+              inactiveTrackColor: Colors.grey[300],
+              trackOutlineColor: WidgetStateProperty.resolveWith(
+                (states) => states.contains(WidgetState.selected)
+                    ? null
+                    : Colors.transparent,
+              ),
             ),
           ),
         ],
       ),
     );
+    // The title and its switch in one go; apart when the title opens a page
+    return onTap == null ? MergeSemantics(child: tile) : tile;
   }
 }

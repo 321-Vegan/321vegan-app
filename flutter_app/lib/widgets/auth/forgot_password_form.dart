@@ -74,7 +74,11 @@ class _ForgotPasswordFormState extends State<ForgotPasswordForm> {
         child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Mot de passe oublié', style: AppTextStyles.baloo26),
+          Semantics(
+            container: true,
+            header: true,
+            child: Text('Mot de passe oublié', style: AppTextStyles.baloo26),
+          ),
           SizedBox(height: 16.h),
 
           if (!_emailSent) ...[

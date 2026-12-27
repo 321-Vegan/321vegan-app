@@ -16,8 +16,20 @@ import '../shared/bottom_sheet_shell.dart';
 import '../shared/form_error_banner.dart';
 import '../shared/info_box.dart';
 import '../shared/push_permission_prompt.dart';
+import '../shared/tap_area.dart';
 
 const List<String> _dayLabels = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+
+/// [_dayLabels] in full, for screen readers.
+const List<String> _spokenDayLabels = [
+  'Lundi',
+  'Mardi',
+  'Mercredi',
+  'Jeudi',
+  'Vendredi',
+  'Samedi',
+  'Dimanche',
+];
 
 /// Bottom sheet for editing B12 reminder settings — frequency, day(s) of
 /// week or day of month, and time. Opened from Settings and the Dashboard's B12 banner.
@@ -172,7 +184,12 @@ class _B12ReminderSettingsModalState extends State<B12ReminderSettingsModal> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Rappel de votre B12', style: AppTextStyles.baloo26),
+                    Semantics(
+                      container: true,
+                      header: true,
+                      child: Text('Rappel de votre B12',
+                          style: AppTextStyles.baloo26),
+                    ),
                     SizedBox(height: 8.h),
                     Text(
                       'N\'oubliez plus jamais de prendre votre B12 !',
@@ -292,7 +309,11 @@ class _B12ReminderSettingsModalState extends State<B12ReminderSettingsModal> {
       text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);
 
   Widget _sectionLabel(String label) {
-    return Text(label, style: AppTextStyles.baloo22);
+    return Semantics(
+      container: true,
+      header: true,
+      child: Text(label, style: AppTextStyles.baloo22),
+    );
   }
 
   Widget _buildFrequencyOption(String label, ReminderFrequency frequency) {
@@ -300,7 +321,8 @@ class _B12ReminderSettingsModalState extends State<B12ReminderSettingsModal> {
 
     return Material(
       color: Colors.transparent,
-      child: InkWell(
+      child: TapArea.ink(
+        selected: isSelected,
         onTap: () {
           setState(() {
             if (frequency == ReminderFrequency.twiceWeekly) {
@@ -385,6 +407,7 @@ class _B12ReminderSettingsModalState extends State<B12ReminderSettingsModal> {
         return Expanded(
           child: _buildDayPill(
             label: _dayLabels[i],
+            spokenLabel: _spokenDayLabels[i],
             selected: isSelected(day),
             onTap: () => onTap(day),
           ),
@@ -408,6 +431,7 @@ class _B12ReminderSettingsModalState extends State<B12ReminderSettingsModal> {
               return Expanded(
                 child: _buildDayPill(
                   label: '$day',
+                  spokenLabel: 'Le $day du mois',
                   selected: _settings.dayOfMonth == day,
                   onTap: () => setState(() {
                     _settings = _settings.copyWith(dayOfMonth: day);
@@ -423,12 +447,15 @@ class _B12ReminderSettingsModalState extends State<B12ReminderSettingsModal> {
 
   Widget _buildDayPill({
     required String label,
+    required String spokenLabel,
     required bool selected,
     required VoidCallback onTap,
   }) {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 4.w),
-      child: GestureDetector(
+      child: TapArea(
+        label: spokenLabel,
+        selected: selected,
         onTap: onTap,
         child: Container(
           padding: EdgeInsets.symmetric(vertical: 18.h),

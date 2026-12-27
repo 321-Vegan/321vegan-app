@@ -39,6 +39,7 @@ import 'package:vegan_app/widgets/shared/sheet_option_tile.dart';
 import 'package:vegan_app/widgets/shared/square_icon_button.dart';
 import 'package:vegan_app/widgets/shared/tag_chip.dart';
 import 'package:vegan_app/widgets/auth/terms_sheet.dart';
+import 'package:vegan_app/widgets/shared/tap_area.dart';
 
 /// Inline confirmation/error, shown next to what it is about.
 typedef _Feedback = ({String text, Color color});
@@ -271,7 +272,12 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Ajouter une photo', style: AppTextStyles.baloo22),
+                  Semantics(
+                    container: true,
+                    header: true,
+                    child:
+                        Text('Ajouter une photo', style: AppTextStyles.baloo22),
+                  ),
                   SizedBox(height: 6.h),
                   Text('Vos propres photos, pas de captures d\'écran.',
                       style: AppTextStyles.bodyRegular13
@@ -534,7 +540,11 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: AppTextStyles.baloo22),
+          Semantics(
+            container: true,
+            header: true,
+            child: Text(title, style: AppTextStyles.baloo22),
+          ),
           SizedBox(height: 18.h),
           child,
         ],
@@ -658,7 +668,8 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
   /// [compact]: only as wide as its label, to sit beside something else.
   Widget _contactRow(IconData icon, String label, Uri url,
       {bool compact = false}) {
-    return InkWell(
+    return TapArea.ink(
+      link: true,
       onTap: () => openExternalUrl(context, url),
       child: Padding(
         padding: EdgeInsets.symmetric(vertical: 14.h),
@@ -848,7 +859,12 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Accessibilité', style: AppTextStyles.baloo22),
+                          Semantics(
+                            container: true,
+                            header: true,
+                            child: Text('Accessibilité',
+                                style: AppTextStyles.baloo22),
+                          ),
                           Text('Pour les personnes à mobilité réduite',
                               style: AppTextStyles.bodyRegular13
                                   .copyWith(color: Colors.grey[600])),
@@ -1200,7 +1216,7 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
   /// Asks for a first photo; adds it from the photos tab, where the sending
   /// feedback shows.
   Widget _buildNoPhotoNote() {
-    return InkWell(
+    return TapArea.ink(
       onTap: _isUploadingPhotos
           ? null
           : () {
@@ -1424,6 +1440,7 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         IconButton(
+          tooltip: 'Avis précédents',
           icon: Icon(Icons.chevron_left, size: 56.r),
           onPressed: _reviewsPage > 1
               ? () => _loadReviews(page: _reviewsPage - 1)
@@ -1432,6 +1449,7 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
         Text('$_reviewsPage / $_reviewsTotalPages',
             style: TextStyle(fontSize: 46.sp)),
         IconButton(
+          tooltip: 'Avis suivants',
           icon: Icon(Icons.chevron_right, size: 56.r),
           onPressed: _reviewsPage < _reviewsTotalPages
               ? () => _loadReviews(page: _reviewsPage + 1)
@@ -1542,7 +1560,8 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
         child: Stack(
           fit: StackFit.expand,
           children: [
-            GestureDetector(
+            TapArea(
+              label: 'Voir les photos',
               onTap: () => index >= 0
                   ? PhotoViewerPage.open(context, gallery, index)
                   : PhotoViewerPage.open(context, [featured], 0),
@@ -1587,33 +1606,30 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
               Positioned(
                 top: topInset + 18.h,
                 left: 48.w,
-                child: Semantics(
-                  button: true,
+                child: SquareIconButton(
                   label: MaterialLocalizations.of(context).backButtonTooltip,
-                  child: SquareIconButton(
-                    onTap: () => Navigator.of(context).maybePop(),
-                    size: 102.w,
-                    radius: 30.r,
-                    backgroundColor: Colors.white,
-                    shadows: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.15),
-                        blurRadius: 10,
-                        offset: const Offset(0, 3),
-                      ),
-                    ],
-                    // The "new" iOS chevron is centred in its glyph, unlike
-                    // Icons.adaptive.arrow_back
-                    child: Icon(
-                        switch (Theme.of(context).platform) {
-                          TargetPlatform.iOS ||
-                          TargetPlatform.macOS =>
-                            Icons.arrow_back_ios_new,
-                          _ => Icons.arrow_back,
-                        },
-                        size: 54.sp,
-                        color: kTextPrimary),
-                  ),
+                  onTap: () => Navigator.of(context).maybePop(),
+                  size: 102.w,
+                  radius: 30.r,
+                  backgroundColor: Colors.white,
+                  shadows: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.15),
+                      blurRadius: 10,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
+                  // The "new" iOS chevron is centred in its glyph, unlike
+                  // Icons.adaptive.arrow_back
+                  child: Icon(
+                      switch (Theme.of(context).platform) {
+                        TargetPlatform.iOS ||
+                        TargetPlatform.macOS =>
+                          Icons.arrow_back_ios_new,
+                        _ => Icons.arrow_back,
+                      },
+                      size: 54.sp,
+                      color: kTextPrimary),
                 ),
               ),
           ],
@@ -1670,8 +1686,12 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
           children: [
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 24.w),
-              child:
-                  Text('Une info à corriger ?', style: AppTextStyles.baloo22),
+              child: Semantics(
+                container: true,
+                header: true,
+                child:
+                    Text('Une info à corriger ?', style: AppTextStyles.baloo22),
+              ),
             ),
             SizedBox(height: 6.h),
             Padding(
@@ -1720,40 +1740,34 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
   }
 
   Widget _buildEditButton() {
-    return Semantics(
-      button: true,
+    return SquareIconButton(
       label: 'Modifier le lieu',
-      child: SquareIconButton(
-        onTap: _edit,
-        size: 102.w,
-        radius: 30.r,
-        backgroundColor: Colors.white,
-        shadows: const [],
-        child: Icon(Icons.edit_outlined, size: 54.sp, color: kTextPrimary),
-      ),
+      onTap: _edit,
+      size: 102.w,
+      radius: 30.r,
+      backgroundColor: Colors.white,
+      shadows: const [],
+      child: Icon(Icons.edit_outlined, size: 54.sp, color: kTextPrimary),
     );
   }
 
   /// "…" button opening the ways to propose a change, for a listed
   /// restaurant.
   Widget _buildSuggestButton() {
-    return Semantics(
-      button: true,
+    return SquareIconButton(
       label: 'Proposer une modification',
-      child: SquareIconButton(
-        onTap: _openSuggestSheet,
-        size: 102.w,
-        radius: 30.r,
-        backgroundColor: kVeganOptionsOrange,
-        shadows: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.15),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
-        child: Icon(Icons.more_horiz, size: 54.sp, color: Colors.white),
-      ),
+      onTap: _openSuggestSheet,
+      size: 102.w,
+      radius: 30.r,
+      backgroundColor: kVeganOptionsOrange,
+      shadows: [
+        BoxShadow(
+          color: Colors.black.withValues(alpha: 0.15),
+          blurRadius: 10,
+          offset: const Offset(0, 3),
+        ),
+      ],
+      child: Icon(Icons.more_horiz, size: 54.sp, color: Colors.white),
     );
   }
 
@@ -1761,50 +1775,43 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
   /// spacing.
   List<Widget> _buildHeaderActions(Restaurant r) => [
         if (_isLoggedIn) ...[
-          Semantics(
-            button: true,
+          SquareIconButton(
             label: _isSaved ? 'Retirer des sauvegardés' : 'Sauvegarder',
-            onLongPressHint: 'Ajouter à une sélection',
-            child: GestureDetector(
-              onLongPress: _openAddToSelection,
-              child: SquareIconButton(
-                onTap: _toggleSaved,
-                size: 102.w,
-                radius: 30.r,
-                backgroundColor: Colors.white,
-                shadows: const [],
-                child: Icon(
-                  _isSaved ? Icons.bookmark : Icons.bookmark_border,
-                  color: Theme.of(context).colorScheme.primary,
-                  size: 54.sp,
-                ),
-              ),
+            onTap: _toggleSaved,
+            onLongPress: _openAddToSelection,
+            longPressHint: 'Ajouter à une sélection',
+            size: 102.w,
+            radius: 30.r,
+            backgroundColor: Colors.white,
+            shadows: const [],
+            child: Icon(
+              _isSaved ? Icons.bookmark : Icons.bookmark_border,
+              color: Theme.of(context).colorScheme.primary,
+              size: 54.sp,
             ),
           ),
           SizedBox(width: 24.w),
         ],
-        Semantics(
-          button: true,
-          label: 'Partager',
-          child: Builder(
-            // Its own context: the share popover points at the button
-            builder: (buttonContext) => SquareIconButton(
-              onTap: () => shareRestaurant(buttonContext, r, summary: _summary),
-              size: 102.w,
-              radius: 30.r,
-              backgroundColor: Colors.white,
-              shadows: const [],
-              child: Icon(
-                Icons.send_rounded,
-                color: Theme.of(context).colorScheme.primary,
-                size: 54.sp,
-              ),
+        Builder(
+          // Its own context: the share popover points at the button
+          builder: (buttonContext) => SquareIconButton(
+            label: 'Partager',
+            onTap: () => shareRestaurant(buttonContext, r, summary: _summary),
+            size: 102.w,
+            radius: 30.r,
+            backgroundColor: Colors.white,
+            shadows: const [],
+            child: Icon(
+              Icons.send_rounded,
+              color: Theme.of(context).colorScheme.primary,
+              size: 54.sp,
             ),
           ),
         ),
         if (r.hasStorefront) ...[
           SizedBox(width: 24.w),
           SquareIconButton(
+            label: 'Itinéraire',
             onTap: _openItinerary,
             size: 102.w,
             radius: 30.r,
@@ -1832,7 +1839,10 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
   /// tapping it shows all the answers.
   Widget _buildPriceRange(RestaurantReviewSummary summary) {
     final style = TextStyle(fontSize: 40.sp, color: Colors.grey[600]);
-    return GestureDetector(
+    return TapArea(
+      label:
+          'Prix par personne : ${RestaurantPriceRanges.label(summary.priceRange!)}',
+      hint: 'Voir toutes les réponses',
       behavior: HitTestBehavior.opaque,
       onTap: () => _showPriceRanges(summary),
       child: Row(
@@ -1870,7 +1880,11 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Prix par personne', style: AppTextStyles.baloo22),
+            Semantics(
+              container: true,
+              header: true,
+              child: Text('Prix par personne', style: AppTextStyles.baloo22),
+            ),
             SizedBox(height: 12.h),
             Text(
               total == 1 ? 'D\'après 1 avis' : 'D\'après $total avis',

@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../themes/app_colors.dart';
 import '../../themes/app_shapes.dart';
 import '../../themes/app_text_styles.dart';
+import '../shared/tap_area.dart';
 
 /// A tappable row showing a label and an optional trailing value/icon, used
 /// for the "Compte", "B12" and "Produits" sections in the Paramètres screen.
@@ -36,7 +37,7 @@ class SettingsRowTile extends StatelessWidget {
     return Material(
       color: Colors.white,
       shape: squircleBorder(radius: 36.r),
-      child: InkWell(
+      child: TapArea.ink(
         onTap: onTap,
         customBorder: squircleBorder(radius: 36.r),
         child: Container(

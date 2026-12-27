@@ -7,6 +7,7 @@ import '../../themes/app_text_styles.dart';
 import '../../widgets/shared/app_background.dart';
 import '../../widgets/shared/page_dots_indicator.dart';
 import 'account_setup_page.dart';
+import '../../widgets/shared/tap_area.dart';
 
 class _IntroSlide {
   final String imagePath;
@@ -191,7 +192,8 @@ class _NextButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return TapArea(
+      label: 'Suivant',
       onTap: onTap,
       child: Container(
         width: 120.w,

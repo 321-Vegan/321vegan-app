@@ -9,6 +9,7 @@ import '../shared/app_button.dart';
 import '../shared/app_card.dart';
 import '../shared/app_dialog.dart';
 import '../shared/bottom_sheet_shell.dart';
+import '../shared/tap_area.dart';
 
 /// A restaurant creation draft in a list: its name (or "Lieu sans nom"),
 /// city and date, with a button to delete it.
@@ -28,7 +29,7 @@ class RestaurantDraftCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final primary = Theme.of(context).colorScheme.primary;
     final date = DateFormat.yMMMd('fr_FR').format(draft.updatedAt);
-    return GestureDetector(
+    return TapArea(
       onTap: onTap,
       child: AppCard(
         radius: 36.r,
@@ -136,7 +137,12 @@ class _DraftPickerState extends State<_DraftPicker> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Reprendre un brouillon ?', style: AppTextStyles.baloo22),
+              Semantics(
+                container: true,
+                header: true,
+                child: Text('Reprendre un brouillon ?',
+                    style: AppTextStyles.baloo22),
+              ),
               SizedBox(height: 6.h),
               Text(
                 'Ces lieux sont en cours d\'ajout sur ce téléphone.',

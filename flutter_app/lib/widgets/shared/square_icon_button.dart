@@ -13,6 +13,15 @@ import '../../themes/app_shapes.dart';
 /// constructor directly.
 class SquareIconButton extends StatelessWidget {
   final VoidCallback? onTap;
+
+  /// Read by screen readers, since the button only shows an icon: what it
+  /// does ("Partager"), with its count if it has a badge.
+  final String label;
+
+  /// Second action on a long press, with its [longPressHint] for screen
+  /// readers ("Ajouter à une sélection").
+  final VoidCallback? onLongPress;
+  final String? longPressHint;
   final Widget child;
   final double size;
   final double radius;
@@ -20,12 +29,15 @@ class SquareIconButton extends StatelessWidget {
   final List<BoxShadow> shadows;
 
   const SquareIconButton({
+    required this.label,
     required this.onTap,
     required this.child,
     required this.size,
     required this.radius,
     required this.backgroundColor,
     required this.shadows,
+    this.onLongPress,
+    this.longPressHint,
     super.key,
   });
 
@@ -33,6 +45,7 @@ class SquareIconButton extends StatelessWidget {
   /// Pass [shadows] (e.g. `const []`) to override the default shadow.
   factory SquareIconButton.action({
     Key? key,
+    required String label,
     VoidCallback? onTap,
     IconData? icon,
     Color iconColor = kTextPrimary,
@@ -45,6 +58,7 @@ class SquareIconButton extends StatelessWidget {
         'SquareIconButton.action needs an icon or a custom child');
     return SquareIconButton(
       key: key,
+      label: label,
       onTap: onTap,
       size: 144.w,
       radius: 42.r,
@@ -63,17 +77,25 @@ class SquareIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: size,
-        height: size,
-        decoration: ShapeDecoration(
-          color: backgroundColor,
-          shape: squircleBorder(radius: radius),
-          shadows: shadows,
+    return Semantics(
+      container: true,
+      button: true,
+      enabled: onTap != null,
+      label: label,
+      onLongPressHint: longPressHint,
+      child: GestureDetector(
+        onTap: onTap,
+        onLongPress: onLongPress,
+        child: Container(
+          width: size,
+          height: size,
+          decoration: ShapeDecoration(
+            color: backgroundColor,
+            shape: squircleBorder(radius: radius),
+            shadows: shadows,
+          ),
+          child: ExcludeSemantics(child: Center(child: child)),
         ),
-        child: Center(child: child),
       ),
     );
   }

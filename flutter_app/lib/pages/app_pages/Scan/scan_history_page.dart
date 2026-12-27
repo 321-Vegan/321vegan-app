@@ -214,6 +214,7 @@ class _ScanHistoryPageState extends State<ScanHistoryPage> {
               Padding(
                 padding: EdgeInsets.only(right: 24.w),
                 child: SquareIconButton(
+                  label: "Effacer l'historique",
                   size: 144.w,
                   radius: 42.r,
                   backgroundColor: Colors.white,
@@ -429,52 +430,69 @@ class _ScanHistoryPageState extends State<ScanHistoryPage> {
         ? scores
         : const ProductScores(nutriscoreGrade: 'a', ecoscoreGrade: 'a-plus');
 
-    return GestureDetector(
-      onTap: () => Navigator.push(
-        context,
-        MaterialPageRoute(
-            builder: (_) => const SubscriptionPage(source: 'Scores (historique)')),
-      ),
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          ImageFiltered(
-            imageFilter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
-            child: IgnorePointer(child: _scoreImages(displayScores)),
-          ),
-          Container(
-            padding: EdgeInsets.symmetric(horizontal: 28.w, vertical: 14.h),
-            decoration: ShapeDecoration(
-              color: kAccentYellow,
-              shape: squircleBorder(radius: 30.r),
+    void openSubscription() => Navigator.push(
+          context,
+          MaterialPageRoute(
+              builder: (_) =>
+                  const SubscriptionPage(source: 'Scores (historique)')),
+        );
+
+    // What is behind the blur is never read out.
+    return Semantics(
+      container: true,
+      button: true,
+      label: 'Débloquer les scores',
+      onTap: openSubscription,
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: openSubscription,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            ImageFiltered(
+              imageFilter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+              child: IgnorePointer(child: _scoreImages(displayScores)),
             ),
-            child: Text(
-              'Débloquer',
-              style: TextStyle(
-                fontSize: 36.sp,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
+            Container(
+              padding: EdgeInsets.symmetric(horizontal: 28.w, vertical: 14.h),
+              decoration: ShapeDecoration(
+                color: kAccentYellow,
+                shape: squircleBorder(radius: 30.r),
+              ),
+              child: Text(
+                'Débloquer',
+                style: TextStyle(
+                  fontSize: 36.sp,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
   Widget _scoreImages(ProductScores scores) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (scores.hasNutriscore)
-          Image.asset(_nutriAssets[scores.nutriscoreGrade]!,
-              width: 200.w, fit: BoxFit.contain),
-        if (scores.hasNutriscore && scores.hasEcoscore) SizedBox(height: 10.h),
-        if (scores.hasEcoscore)
-          Image.asset(_ecoAssets[scores.ecoscoreGrade]!,
-              width: 200.w, fit: BoxFit.contain),
-      ],
+    return Semantics(
+      label: ScoreBadges.semanticsLabel(
+          scores.nutriscoreGrade, scores.ecoscoreGrade),
+      excludeSemantics: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (scores.hasNutriscore)
+            Image.asset(_nutriAssets[scores.nutriscoreGrade]!,
+                width: 200.w, fit: BoxFit.contain),
+          if (scores.hasNutriscore && scores.hasEcoscore)
+            SizedBox(height: 10.h),
+          if (scores.hasEcoscore)
+            Image.asset(_ecoAssets[scores.ecoscoreGrade]!,
+                width: 200.w, fit: BoxFit.contain),
+        ],
+      ),
     );
   }
 
@@ -586,28 +604,32 @@ class _ScanHistoryPageState extends State<ScanHistoryPage> {
           ),
           if (isBoycotted && !(product.status == ScanStatus.notVegan)) ...[
             SizedBox(height: 16.h),
-            GestureDetector(
-              onTap: () {
-                showModalBottomSheet(
-                  context: context,
-                  isScrollControlled: true,
-                  backgroundColor: Colors.transparent,
-                  builder: (context) => InfoModal(
-                    description:
-                        "Les produits notés 'À éviter' sont des produits de marques qui ont des actions néfastes pour l'environnement, la santé, les droits des animaux ou les droits humains. Nous vous encourageons à boycotter ces marques pour soutenir des pratiques éthiques et responsables.",
-                    boycottMatch: boycottMatch,
-                  ),
-                );
-              },
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.thumb_down, color: kSemanticError, size: 40.sp),
-                  SizedBox(width: 8.w),
-                  Text('À éviter',
-                      style: AppTextStyles.bodyMedium15
-                          .copyWith(color: kSemanticError)),
-                ],
+            Semantics(
+              container: true,
+              button: true,
+              child: GestureDetector(
+                onTap: () {
+                  showModalBottomSheet(
+                    context: context,
+                    isScrollControlled: true,
+                    backgroundColor: Colors.transparent,
+                    builder: (context) => InfoModal(
+                      description:
+                          "Les produits notés 'À éviter' sont des produits de marques qui ont des actions néfastes pour l'environnement, la santé, les droits des animaux ou les droits humains. Nous vous encourageons à boycotter ces marques pour soutenir des pratiques éthiques et responsables.",
+                      boycottMatch: boycottMatch,
+                    ),
+                  );
+                },
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.thumb_down, color: kSemanticError, size: 40.sp),
+                    SizedBox(width: 8.w),
+                    Text('À éviter',
+                        style: AppTextStyles.bodyMedium15
+                            .copyWith(color: kSemanticError)),
+                  ],
+                ),
               ),
             ),
           ],

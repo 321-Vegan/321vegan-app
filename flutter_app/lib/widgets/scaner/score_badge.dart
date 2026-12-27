@@ -42,8 +42,26 @@ class ScoreBadges extends StatelessWidget {
     'f': 'lib/assets/images/nutri-eco-scores/green-score-f.webp',
   };
 
+  /// The two scores for screen readers: "Nutri-Score A, Green-Score B".
+  static String semanticsLabel(String? nutriscoreGrade, String? ecoscoreGrade) {
+    String score(String name, String? grade, Map<String, String> assets) =>
+        assets.containsKey(grade)
+            ? '$name ${grade!.toUpperCase().replaceAll('-PLUS', ' plus')}'
+            : '$name inconnu';
+    return '${score('Nutri-Score', nutriscoreGrade, _nutriAssets)}, '
+        '${score('Green-Score', ecoscoreGrade, _ecoAssets)}';
+  }
+
   @override
   Widget build(BuildContext context) {
+    return Semantics(
+      label: semanticsLabel(nutriscoreGrade, ecoscoreGrade),
+      excludeSemantics: true,
+      child: _buildBadges(),
+    );
+  }
+
+  Widget _buildBadges() {
     final first = _ScoreImage(
       assetPath: nutriscoreGrade != null ? _nutriAssets[nutriscoreGrade] : null,
       label: 'Nutriscore',
@@ -139,21 +157,25 @@ class ScoresSource extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => launchUrl(Uri.parse('https://world.openfoodfacts.org'),
-          mode: LaunchMode.externalApplication),
-      child: Padding(
-        padding: EdgeInsets.only(top: 8.h),
-        child: Text(
-          'Source :\nOpen Food Facts',
-          textAlign: switch (alignment) {
-            CrossAxisAlignment.start => TextAlign.start,
-            CrossAxisAlignment.end => TextAlign.end,
-            _ => TextAlign.center,
-          },
-          style: AppTextStyles.bodyRegular10
-              .copyWith(color: Colors.grey[500], height: 1.2),
+    return Semantics(
+      container: true,
+      link: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => launchUrl(Uri.parse('https://world.openfoodfacts.org'),
+            mode: LaunchMode.externalApplication),
+        child: Padding(
+          padding: EdgeInsets.only(top: 8.h),
+          child: Text(
+            'Source :\nOpen Food Facts',
+            textAlign: switch (alignment) {
+              CrossAxisAlignment.start => TextAlign.start,
+              CrossAxisAlignment.end => TextAlign.end,
+              _ => TextAlign.center,
+            },
+            style: AppTextStyles.bodyRegular10
+                .copyWith(color: Colors.grey[500], height: 1.2),
+          ),
         ),
       ),
     );

@@ -7,6 +7,7 @@ import 'package:vegan_app/themes/app_text_styles.dart';
 import 'package:vegan_app/widgets/shared/app_button.dart';
 import 'package:vegan_app/widgets/shared/bottom_sheet_shell.dart';
 import 'package:vegan_app/widgets/shared/info_box.dart';
+import 'package:vegan_app/widgets/shared/tap_area.dart';
 
 class InfoModal extends StatefulWidget {
   final String description;
@@ -43,7 +44,9 @@ class _InfoModalState extends State<InfoModal> {
         final url = sources[index];
         spans.add(WidgetSpan(
           alignment: PlaceholderAlignment.middle,
-          child: GestureDetector(
+          child: TapArea(
+            link: true,
+            label: 'Source ${index + 1}',
             onTap: () => launchUrl(
               Uri.parse(url),
               mode: LaunchMode.externalApplication,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:vegan_app/themes/app_colors.dart';
 import 'package:vegan_app/themes/app_shapes.dart';
+import '../shared/tap_area.dart';
 
 /// Search pill over the map. Tapping it opens the full-page search
 /// (MapSearchPage); it shows the last chosen result, with a button to clear
@@ -24,7 +25,7 @@ class MapSearchBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasText = query.isNotEmpty;
 
-    return GestureDetector(
+    return TapArea(
       onTap: onTap,
       child: Container(
         // Same height as the square action buttons next to it (map.dart),
@@ -67,7 +68,8 @@ class MapSearchBar extends StatelessWidget {
               ),
             ),
             if (hasText)
-              GestureDetector(
+              TapArea(
+                label: 'Effacer la recherche',
                 onTap: onClear,
                 child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: 12.w),

@@ -48,6 +48,10 @@ class _ProductSearchPageState extends State<ProductSearchPage> {
   List<Map<String, dynamic>> _barcodeResults = [];
   String? _barcodeError;
 
+  /// The search the results shown are for; null while it runs, or when there
+  /// is none (barcode too short). Screen readers only hear their count then.
+  String? _searchedQuery;
+
   /// The chip last sent to the usage statistics.
   ProductSearchCategory? _trackedCategory;
 
@@ -105,6 +109,7 @@ class _ProductSearchPageState extends State<ProductSearchPage> {
   void _onSearchChanged(String value) {
     setState(() {
       _query = value;
+      _searchedQuery = null;
       _barcodeError = null;
     });
     if (_category == ProductSearchCategory.cosmetique) {
@@ -118,6 +123,7 @@ class _ProductSearchPageState extends State<ProductSearchPage> {
     if (category == _category) return;
     setState(() {
       _category = category;
+      _searchedQuery = null;
       _barcodeError = null;
     });
     PreferencesHelper.setLastSearchCategoryPref(category.name);
@@ -137,8 +143,11 @@ class _ProductSearchPageState extends State<ProductSearchPage> {
     }
     final results = await DatabaseHelper.instance
         .queryProductsByCodePrefix(prefix, limit: 20);
-    if (!mounted) return;
-    setState(() => _barcodeResults = results);
+    if (!mounted || query != _query) return;
+    setState(() {
+      _barcodeResults = results;
+      _searchedQuery = query;
+    });
   }
 
   /// Lets the user proceed with a typed code even if it has no local
@@ -162,8 +171,9 @@ class _ProductSearchPageState extends State<ProductSearchPage> {
       return;
     }
     final dbResult = await DatabaseHelper.instance.queryCosmeticByName(query);
-    if (!mounted) return;
+    if (!mounted || query != _query) return;
     setState(() {
+      _searchedQuery = query;
       _cosmeticResults = dbResult
           .map((item) => CosmeticItem(
                 name: item['brand'] as String,
@@ -226,6 +236,9 @@ class _ProductSearchPageState extends State<ProductSearchPage> {
     };
     final hasQuery = _query.isNotEmpty;
     final isAliment = _category == ProductSearchCategory.aliment;
+    // Additives are searched on the spot
+    final searched =
+        _searchedQuery == _query || _category == ProductSearchCategory.additif;
 
     return AppBackground(
       child: Scaffold(
@@ -265,9 +278,14 @@ class _ProductSearchPageState extends State<ProductSearchPage> {
                   padding: EdgeInsets.only(top: 8.h, left: 60.w, right: 48.w),
                   child: Align(
                     alignment: Alignment.centerLeft,
-                    child: Text(
-                      _barcodeError!,
-                      style: TextStyle(color: kSemanticError, fontSize: 33.sp),
+                    child: Semantics(
+                      container: true,
+                      liveRegion: true,
+                      child: Text(
+                        _barcodeError!,
+                        style:
+                            TextStyle(color: kSemanticError, fontSize: 33.sp),
+                      ),
                     ),
                   ),
                 ),
@@ -316,9 +334,20 @@ class _ProductSearchPageState extends State<ProductSearchPage> {
                         children: [
                           Padding(
                             padding: EdgeInsets.symmetric(horizontal: 48.w),
-                            child: Text(
-                              'Résultats (${results.length})',
-                              style: AppTextStyles.baloo22,
+                            child: Semantics(
+                              container: true,
+                              header: true,
+                              liveRegion: searched,
+                              child: Text(
+                                'Résultats (${results.length})',
+                                semanticsLabel: switch (results.length) {
+                                  _ when !searched => 'Résultats',
+                                  0 => 'Aucun résultat',
+                                  1 => '1 résultat',
+                                  final count => '$count résultats',
+                                },
+                                style: AppTextStyles.baloo22,
+                              ),
                             ),
                           ),
                           SizedBox(height: 20.h),
@@ -375,40 +404,48 @@ class _ProductSearchPageState extends State<ProductSearchPage> {
     required VoidCallback onTap,
   }) {
     final primaryColor = Theme.of(context).colorScheme.primary;
-    return GestureDetector(
-      onTap: enabled ? onTap : null,
-      child: Opacity(
-        opacity: enabled ? 1 : 0.45,
-        child: Container(
-          // Same height as the search bar/action buttons above.
-          height: 144.w,
-          alignment: Alignment.center,
-          padding: EdgeInsets.symmetric(horizontal: 39.w),
-          decoration: ShapeDecoration(
-            color: isSelected ? kPrimaryTag : Colors.white,
-            shape: squircleBorder(
-              radius: 36.r,
-              side: BorderSide(
-                color: isSelected ? primaryColor : kBorderDefault,
-                width: isSelected ? 1.5 : 1,
-              ),
-            ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon,
-                  size: 60.sp, color: isSelected ? primaryColor : kTextPrimary),
-              SizedBox(width: 21.w),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 38.sp,
-                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-                  color: isSelected ? primaryColor : kTextPrimary,
+    return Semantics(
+      container: true,
+      button: true,
+      selected: isSelected,
+      enabled: enabled,
+      child: GestureDetector(
+        onTap: enabled ? onTap : null,
+        child: Opacity(
+          opacity: enabled ? 1 : 0.45,
+          child: Container(
+            // Same height as the search bar/action buttons above.
+            height: 144.w,
+            alignment: Alignment.center,
+            padding: EdgeInsets.symmetric(horizontal: 39.w),
+            decoration: ShapeDecoration(
+              color: isSelected ? kPrimaryTag : Colors.white,
+              shape: squircleBorder(
+                radius: 36.r,
+                side: BorderSide(
+                  color: isSelected ? primaryColor : kBorderDefault,
+                  width: isSelected ? 1.5 : 1,
                 ),
               ),
-            ],
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon,
+                    size: 60.sp,
+                    color: isSelected ? primaryColor : kTextPrimary),
+                SizedBox(width: 21.w),
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 38.sp,
+                    fontWeight:
+                        isSelected ? FontWeight.w600 : FontWeight.normal,
+                    color: isSelected ? primaryColor : kTextPrimary,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -421,50 +458,66 @@ class _ProductSearchPageState extends State<ProductSearchPage> {
         .replaceAll('&quot;', "'");
     final brand =
         ((product['brand'] as String?) ?? '').replaceAll('&quot;', "'");
-    final statusColor = switch (product['status']) {
-      'R' => kSemanticError,
-      'M' => Colors.orange,
-      'N' => Colors.grey,
-      _ => Theme.of(context).colorScheme.primary,
+    final (statusColor, statusLabel) = switch (product['status']) {
+      'R' => (kSemanticError, 'Non-végane'),
+      'M' => (Colors.orange, 'En cours de validation'),
+      'N' => (Colors.grey, 'Informations manquantes'),
+      _ => (
+          Theme.of(context).colorScheme.primary,
+          // Not considered vegan, like on the scan card
+          product['biodynamie'] == 'Y'
+              ? 'Végétalien, issu de la biodynamie'
+              : 'Végane'
+        ),
     };
-    return GestureDetector(
-      onTap: () => _selectBarcodeResult(code),
-      child: AppCard(
-        radius: 36.r,
-        padding: EdgeInsets.symmetric(horizontal: 60.w, vertical: 45.h),
-        child: Row(
-          children: [
-            Container(
-              width: 20.w,
-              height: 20.w,
-              decoration:
-                  BoxDecoration(color: statusColor, shape: BoxShape.circle),
-            ),
-            SizedBox(width: 20.w),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    brand.isNotEmpty ? '$name - $brand' : name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.baloo17,
-                  ),
-                  SizedBox(height: 6.h),
-                  Text(
-                    code,
-                    style: TextStyle(
-                      fontSize: 34.sp,
-                      color: Colors.grey[600],
-                      letterSpacing: 1,
-                    ),
-                  ),
-                ],
+    return Semantics(
+      container: true,
+      button: true,
+      child: GestureDetector(
+        onTap: () => _selectBarcodeResult(code),
+        child: AppCard(
+          radius: 36.r,
+          padding: EdgeInsets.symmetric(horizontal: 60.w, vertical: 45.h),
+          child: Row(
+            children: [
+              // The color alone gives the status
+              Semantics(
+                label: statusLabel,
+                child: Container(
+                  width: 20.w,
+                  height: 20.w,
+                  decoration:
+                      BoxDecoration(color: statusColor, shape: BoxShape.circle),
+                ),
               ),
-            ),
-            Icon(Icons.chevron_right, size: 48.sp, color: Colors.grey[400]),
-          ],
+              SizedBox(width: 20.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      brand.isNotEmpty ? '$name - $brand' : name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.baloo17,
+                    ),
+                    SizedBox(height: 6.h),
+                    Text(
+                      code,
+                      // Digit by digit, not as one huge number
+                      semanticsLabel: code.split('').join(' '),
+                      style: TextStyle(
+                        fontSize: 34.sp,
+                        color: Colors.grey[600],
+                        letterSpacing: 1,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right, size: 48.sp, color: Colors.grey[400]),
+            ],
+          ),
         ),
       ),
     );

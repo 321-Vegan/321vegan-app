@@ -16,6 +16,7 @@ import '../../../widgets/auth/login_form.dart';
 import '../../../widgets/auth/register_form.dart';
 import '../../../widgets/shared/app_button.dart';
 import '../../../widgets/subscription_goal_widget.dart';
+import '../../../widgets/shared/tap_area.dart';
 
 class SubscriptionPage extends StatefulWidget {
   final String? title;
@@ -227,6 +228,7 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
                           Align(
                             alignment: Alignment.centerLeft,
                             child: IconButton(
+                              tooltip: 'Fermer',
                               padding: EdgeInsets.zero,
                               icon: Icon(Icons.close,
                                   color: Colors.white, size: 64.sp),
@@ -504,7 +506,8 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
     Widget option(String label, bool yearly) {
       final selected = _isYearly == yearly;
       return Expanded(
-        child: GestureDetector(
+        child: TapArea(
+          selected: selected,
           onTap: () => setState(() => _isYearly = yearly),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
@@ -683,6 +686,7 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
               if (referencePrice != null)
                 Text(
                   referencePrice,
+                  semanticsLabel: 'Au lieu de $referencePrice',
                   style: TextStyle(
                     fontSize: 34.sp,
                     color: Colors.white.withValues(alpha: 0.6),
@@ -703,6 +707,7 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
               ),
               Text(
                 periodSuffix,
+                semanticsLabel: _isYearly ? 'par an' : 'par mois',
                 style: TextStyle(
                   fontSize: 34.sp,
                   color: Colors.white.withValues(alpha: 0.75),
@@ -724,7 +729,8 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
     required bool isPopular,
     String? referencePrice,
   }) {
-    return GestureDetector(
+    return TapArea(
+      selected: _selectedTier == tier,
       onTap: () => setState(() => _selectedTier = tier),
       child: Stack(
         clipBehavior: Clip.none,
@@ -829,11 +835,13 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
           spacing: 24.w,
           runSpacing: 8.h,
           children: [
-            GestureDetector(
+            TapArea(
+              link: true,
               onTap: () => openLegalPage(kTermsUrl),
               child: Text('Conditions d\'utilisation', style: linkStyle),
             ),
-            GestureDetector(
+            TapArea(
+              link: true,
               onTap: () => openLegalPage(kPrivacyPolicyUrl),
               child: Text('Politique de confidentialité', style: linkStyle),
             ),
@@ -913,6 +921,7 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
                   Align(
                     alignment: Alignment.topLeft,
                     child: IconButton(
+                      tooltip: 'Fermer',
                       padding: EdgeInsets.zero,
                       icon: Icon(Icons.close,
                           color: Colors.grey[900], size: 64.sp),

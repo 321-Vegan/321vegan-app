@@ -1205,7 +1205,11 @@ class VeganuaryMythPicker extends StatelessWidget {
         ),
         if (seen.isNotEmpty) ...[
           SizedBox(height: AppSpacing.section),
-          Text('Vues précédemment', style: AppTextStyles.baloo22),
+          Semantics(
+            container: true,
+            header: true,
+            child: Text('Vues précédemment', style: AppTextStyles.baloo22),
+          ),
           SizedBox(height: AppSpacing.afterTitle),
           for (final myth in seen) ...[
             _SeenMythCard(myth: myth, onTap: () => _readAgain(context, myth)),
@@ -1664,7 +1668,11 @@ class VeganuaryRecipeSheet extends StatelessWidget {
                   ),
               ],
               SizedBox(height: AppSpacing.section),
-              Text('Étapes', style: AppTextStyles.baloo22),
+              Semantics(
+                container: true,
+                header: true,
+                child: Text('Étapes', style: AppTextStyles.baloo22),
+              ),
               SizedBox(height: AppSpacing.afterTitle),
               for (int i = 0; i < recipe.steps.length; i++)
                 Padding(
@@ -2201,7 +2209,11 @@ class VeganuaryRecapCardView extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(card.title, style: AppTextStyles.baloo22),
+                Semantics(
+                  container: true,
+                  header: true,
+                  child: Text(card.title, style: AppTextStyles.baloo22),
+                ),
                 SizedBox(height: 30.h),
                 for (final bullet in card.bullets)
                   Row(

@@ -62,17 +62,23 @@ class BadgesGrid extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        GestureDetector(
-          onTap: () => _showAllBadges(context, sortedBadges),
-          child: Row(
-            children: [
-              Text(
-                'Badges',
-                style: AppTextStyles.baloo22,
-              ),
-              const Spacer(),
-              Icon(Icons.arrow_forward, size: 54.sp, color: Colors.grey[600]),
-            ],
+        Semantics(
+          container: true,
+          header: true,
+          button: true,
+          hint: 'Voir tous les badges',
+          child: GestureDetector(
+            onTap: () => _showAllBadges(context, sortedBadges),
+            child: Row(
+              children: [
+                Text(
+                  'Badges',
+                  style: AppTextStyles.baloo22,
+                ),
+                const Spacer(),
+                Icon(Icons.arrow_forward, size: 54.sp, color: Colors.grey[600]),
+              ],
+            ),
           ),
         ),
         SizedBox(height: AppSpacing.afterTitle),
@@ -143,7 +149,11 @@ class BadgesGrid extends StatelessWidget {
               ),
             ),
             SizedBox(height: 24.h),
-            Text('Badges', style: AppTextStyles.baloo22),
+            Semantics(
+              container: true,
+              header: true,
+              child: Text('Badges', style: AppTextStyles.baloo22),
+            ),
             SizedBox(height: 24.h),
             Expanded(
               child: LayoutBuilder(
@@ -195,6 +205,7 @@ class BadgesGrid extends StatelessWidget {
     );
     return _BadgeItem(
       image: badge.icon(courseWeeks: courseWeeks),
+      label: badge.spokenLabel(isUnlocked: isUnlocked),
       isUnlocked: isUnlocked,
       size: size,
       onTap: () => _showBadgeDetails(context, badge, isUnlocked),
@@ -258,6 +269,7 @@ class BadgesGrid extends StatelessWidget {
             SizedBox(height: 24.h),
             Text(
               badge.name,
+              semanticsLabel: badge.spokenName,
               textAlign: TextAlign.center,
               style: AppTextStyles.baloo22,
             ),
@@ -314,40 +326,49 @@ class BadgesGrid extends StatelessWidget {
                         progress < 1) &&
                 progressText != null) ...[
               SizedBox(height: 24.h),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    progressText,
-                    style: TextStyle(
-                      fontSize: 40.sp,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.grey[700],
-                    ),
-                  ),
-                  Text(
+              Semantics(
+                container: true,
+                label: 'Progression : '
+                    '${progressText.replaceAll(' / ', ' sur ')}, '
                     '${(progress * 100).round()} %',
-                    style: TextStyle(
-                      fontSize: 40.sp,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.orange[700],
+                excludeSemantics: true,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      progressText,
+                      style: TextStyle(
+                        fontSize: 40.sp,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.grey[700],
+                      ),
                     ),
-                  ),
-                ],
+                    Text(
+                      '${(progress * 100).round()} %',
+                      style: TextStyle(
+                        fontSize: 40.sp,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.orange[700],
+                      ),
+                    ),
+                  ],
+                ),
               ),
               SizedBox(height: 12.h),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(10.r),
-                child: TweenAnimationBuilder<double>(
-                  tween: Tween(begin: 0.0, end: progress),
-                  duration: const Duration(milliseconds: 700),
-                  curve: Curves.easeOutCubic,
-                  builder: (context, value, _) => LinearProgressIndicator(
-                    value: value,
-                    minHeight: 20.h,
-                    backgroundColor: Colors.grey[200],
-                    valueColor:
-                        AlwaysStoppedAnimation<Color>(Colors.orange[700]!),
+              ExcludeSemantics(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(10.r),
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween(begin: 0.0, end: progress),
+                    duration: const Duration(milliseconds: 700),
+                    curve: Curves.easeOutCubic,
+                    builder: (context, value, _) => LinearProgressIndicator(
+                      value: value,
+                      minHeight: 20.h,
+                      backgroundColor: Colors.grey[200],
+                      valueColor:
+                          AlwaysStoppedAnimation<Color>(Colors.orange[700]!),
+                    ),
                   ),
                 ),
               ),
@@ -359,12 +380,17 @@ class BadgesGrid extends StatelessWidget {
 
 class _BadgeItem extends StatelessWidget {
   final String image;
+
+  /// Read by screen readers: they would otherwise guess the text drawn in
+  /// the image.
+  final String label;
   final bool isUnlocked;
   final double size;
   final VoidCallback onTap;
 
   const _BadgeItem({
     required this.image,
+    required this.label,
     required this.isUnlocked,
     required this.size,
     required this.onTap,
@@ -372,15 +398,20 @@ class _BadgeItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: SizedBox(
-        width: size,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _BadgeIcon(image: image, isUnlocked: isUnlocked, size: size),
-          ],
+    return Semantics(
+      container: true,
+      button: true,
+      label: label,
+      child: GestureDetector(
+        onTap: onTap,
+        child: SizedBox(
+          width: size,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _BadgeIcon(image: image, isUnlocked: isUnlocked, size: size),
+            ],
+          ),
         ),
       ),
     );
@@ -412,6 +443,7 @@ class _BadgeIcon extends StatelessWidget {
       opacity: isUnlocked ? 1.0 : 0.6,
       child: Image.asset(
         image,
+        excludeFromSemantics: true,
         fit: BoxFit.contain,
         errorBuilder: (context, error, stackTrace) => Icon(
           Icons.emoji_events,

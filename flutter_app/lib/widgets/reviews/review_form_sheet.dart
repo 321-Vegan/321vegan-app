@@ -9,6 +9,7 @@ import '../shared/app_text_field.dart';
 import '../shared/bottom_sheet_shell.dart';
 import '../shared/picked_photos_row.dart';
 import 'star_rating.dart';
+import '../shared/tap_area.dart';
 
 /// What the user entered in [showReviewFormSheet]. [comment] is trimmed,
 /// null when left empty.
@@ -164,7 +165,8 @@ class _ReviewFormSheetState extends State<_ReviewFormSheet> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        GestureDetector(
+        TapArea(
+          expanded: _criteriaExpanded,
           behavior: HitTestBehavior.opaque,
           onTap: () => setState(() => _criteriaExpanded = !_criteriaExpanded),
           child: Row(
@@ -197,7 +199,9 @@ class _ReviewFormSheetState extends State<_ReviewFormSheet> {
                     ),
                     // Tapping the current value again clears it
                     for (var star = 1; star <= 5; star++)
-                      GestureDetector(
+                      TapArea(
+                        label: '$label, $star étoile${star > 1 ? 's' : ''}',
+                        selected: _criteria[field] == star,
                         behavior: HitTestBehavior.opaque,
                         onTap: locked
                             ? null
@@ -245,7 +249,8 @@ class _ReviewFormSheetState extends State<_ReviewFormSheet> {
                     side:
                         BorderSide(color: selected ? primary : kBorderDefault),
                   ),
-                  child: InkWell(
+                  child: TapArea.ink(
+                    selected: selected,
                     customBorder: squircleBorder(radius: 30.r),
                     onTap: () =>
                         setState(() => _priceRange = selected ? null : value),
@@ -278,7 +283,11 @@ class _ReviewFormSheetState extends State<_ReviewFormSheet> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(widget.title, style: AppTextStyles.baloo22),
+                Semantics(
+                  container: true,
+                  header: true,
+                  child: Text(widget.title, style: AppTextStyles.baloo22),
+                ),
                 if (widget.subtitle != null) ...[
                   SizedBox(height: 8.h),
                   Text(

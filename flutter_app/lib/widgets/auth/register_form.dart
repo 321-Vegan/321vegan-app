@@ -184,7 +184,11 @@ class _RegisterFormState extends State<RegisterForm> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (widget.showTitle) ...[
-            Text('S\'inscrire', style: AppTextStyles.baloo26),
+            Semantics(
+              container: true,
+              header: true,
+              child: Text('S\'inscrire', style: AppTextStyles.baloo26),
+            ),
             SizedBox(height: 32.h),
           ],
 
@@ -231,6 +235,7 @@ class _RegisterFormState extends State<RegisterForm> {
             onTap: _pickVeganSince,
             suffixIcon: _veganSince != null
                 ? IconButton(
+                    tooltip: 'Effacer la date',
                     icon: Icon(Icons.close,
                         size: 40.sp, color: Colors.grey[500]),
                     onPressed: () => setState(() {
@@ -250,6 +255,9 @@ class _RegisterFormState extends State<RegisterForm> {
             obscureText: _obscurePassword,
             autofillHints: const [AutofillHints.newPassword],
             suffixIcon: IconButton(
+              tooltip: _obscurePassword
+                  ? 'Afficher le mot de passe'
+                  : 'Masquer le mot de passe',
               icon: Icon(
                 _obscurePassword ? Icons.visibility : Icons.visibility_off,
                 color: Colors.grey[500],
@@ -277,6 +285,9 @@ class _RegisterFormState extends State<RegisterForm> {
             obscureText: _obscureConfirmPassword,
             autofillHints: const [AutofillHints.newPassword],
             suffixIcon: IconButton(
+              tooltip: _obscureConfirmPassword
+                  ? 'Afficher le mot de passe'
+                  : 'Masquer le mot de passe',
               icon: Icon(
                 _obscureConfirmPassword
                     ? Icons.visibility

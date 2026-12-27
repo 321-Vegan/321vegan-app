@@ -14,6 +14,7 @@ import '../../../widgets/shared/app_background.dart';
 import '../../../widgets/shared/icon_snack_bar.dart';
 import '../../../widgets/shared/info_box.dart';
 import '../../../widgets/veganuary/saturation_filter.dart';
+import '../../../widgets/shared/tap_area.dart';
 
 /// Full-page avatar picker, reached from the Paramètres avatar/pencil tap.
 /// Tapping an avatar saves it immediately and pops back — there's no
@@ -158,7 +159,11 @@ class _AvatarSelectionPageState extends State<AvatarSelectionPage> {
                         final locked =
                             avatar == VeganuaryRat.avatar && !_courseDone;
 
-                        return GestureDetector(
+                        return TapArea(
+                          selected: isSelected,
+                          label: locked
+                              ? '${avatarName(avatar)}, verrouillé'
+                              : avatarName(avatar),
                           onTap: () => locked
                               ? showInfoSnackBar(
                                   context,

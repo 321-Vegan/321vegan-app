@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../themes/app_colors.dart';
 import '../../themes/app_text_styles.dart';
+import 'tap_area.dart';
 
 /// Shows [text] in a green snack bar, or a red one with [error], in place
 /// of the one shown.
@@ -57,7 +58,7 @@ SnackBar iconSnackBar({
           Material(
             color: Colors.white,
             shape: const StadiumBorder(),
-            child: InkWell(
+            child: TapArea.ink(
               customBorder: const StadiumBorder(),
               onTap: onAction,
               child: Padding(

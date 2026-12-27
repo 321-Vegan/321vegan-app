@@ -96,7 +96,7 @@ class DatabaseHelper {
     // Range comparison instead of LIKE so the primary-key index on code
     // is used (codes are digits only, ':' sorts right after '9').
     return await db.rawQuery(
-      'SELECT p.code, p.name, p.status, '
+      'SELECT p.code, p.name, p.status, p.biodynamie, '
       'COALESCE(b.name, p.brand) AS brand '
       'FROM products p '
       'LEFT JOIN brands b ON b.id = p.brand_id '

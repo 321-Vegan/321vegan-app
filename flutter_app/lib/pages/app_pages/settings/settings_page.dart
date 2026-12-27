@@ -49,6 +49,7 @@ import '../Profile/error_reports_page.dart';
 import '../Profile/my_contributions_page.dart';
 import '../Profile/saved_restaurants_page.dart';
 import '../Profile/subscription_page.dart';
+import '../../../widgets/shared/tap_area.dart';
 
 /// Full-screen "Paramètres", reached from the Dashboard's gear icon.
 /// Logged-out users see the existing login/register flow ([AuthGatePage])
@@ -475,7 +476,8 @@ class _SettingsPageState extends State<SettingsPage> {
           Center(
             child: Stack(
               children: [
-                GestureDetector(
+                TapArea(
+                  label: "Changer d'avatar",
                   onTap: _openAvatarSelection,
                   // Raw image, no disc background: the avatar assets are
                   // irregular shapes with transparency.
@@ -497,6 +499,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   right: 4,
                   bottom: 4,
                   child: GestureDetector(
+                    excludeFromSemantics: true,
                     onTap: _openAvatarSelection,
                     // Figma "Button/Primary/Small": hug 34, radius 12,
                     // padding 8 — ×3 for ScreenUtil units.
@@ -795,7 +798,7 @@ class _SettingsPageState extends State<SettingsPage> {
     final primary = Theme.of(context).colorScheme.primary;
     final isSubscribed = SubscriptionService.isSubscribed;
 
-    return GestureDetector(
+    return TapArea(
       onTap: () => Navigator.push(
         context,
         MaterialPageRoute(

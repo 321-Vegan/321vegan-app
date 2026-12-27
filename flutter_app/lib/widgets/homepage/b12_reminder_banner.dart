@@ -45,21 +45,25 @@ class B12ReminderBanner extends StatelessWidget {
                   ),
                 ),
                 SizedBox(height: 30.h),
-                GestureDetector(
-                  onTap: onActivate,
-                  child: Container(
-                    padding:
-                        EdgeInsets.symmetric(horizontal: 36.w, vertical: 14.h),
-                    decoration: ShapeDecoration(
-                      color: kAccentYellow,
-                      shape: squircleBorder(radius: 30),
-                    ),
-                    child: Text(
-                      'Activer les rappels',
-                      style: TextStyle(
-                        fontSize: 40.sp,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
+                Semantics(
+                  container: true,
+                  button: true,
+                  child: GestureDetector(
+                    onTap: onActivate,
+                    child: Container(
+                      padding: EdgeInsets.symmetric(
+                          horizontal: 36.w, vertical: 14.h),
+                      decoration: ShapeDecoration(
+                        color: kAccentYellow,
+                        shape: squircleBorder(radius: 30),
+                      ),
+                      child: Text(
+                        'Activer les rappels',
+                        style: TextStyle(
+                          fontSize: 40.sp,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                        ),
                       ),
                     ),
                   ),
@@ -67,9 +71,14 @@ class B12ReminderBanner extends StatelessWidget {
               ],
             ),
           ),
-          GestureDetector(
-            onTap: onDismiss,
-            child: Icon(Icons.close, size: 48.sp, color: kAccentYellow),
+          Semantics(
+            container: true,
+            button: true,
+            label: 'Masquer',
+            child: GestureDetector(
+              onTap: onDismiss,
+              child: Icon(Icons.close, size: 48.sp, color: kAccentYellow),
+            ),
           ),
         ],
       ),

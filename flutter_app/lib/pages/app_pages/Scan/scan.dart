@@ -84,6 +84,14 @@ class ScanPageState extends State<ScanPage>
   Map<String, String> _alternativeEanToMainEan = {};
   bool _scannerPausedByModal = false;
   bool _isRetrying = false;
+
+  /// Whether a barcode was read since the page opened: the framing advice is
+  /// then no longer read out by itself between two scans.
+  bool get _hasScanned => _scanId > 0;
+
+  /// One more for each barcode read: a new result card each time, read out
+  /// again even if it says the same (two unknown products in a row).
+  int _scanId = 0;
   StreamSubscription<List<ConnectivityResult>>? _connectivitySubscription;
 
   // Vegandex button used to expand to a text label then collapse on entry;
@@ -889,6 +897,7 @@ class ScanPageState extends State<ScanPage>
       setState(() {
         productInfo = null;
         _productRating = null;
+        _scanId++;
       });
       _checkVeganStatusOffline(barcodeValue.toString());
     }
@@ -953,6 +962,7 @@ class ScanPageState extends State<ScanPage>
       colorBlendMode: BlendMode.srcIn,
     );
     final button = SquareIconButton.action(
+      label: 'Vegandex',
       onTap: _openVegandex,
       backgroundColor: primaryColor,
       child: pokeballImage,
@@ -1026,49 +1036,56 @@ class ScanPageState extends State<ScanPage>
   /// [AbsorbPointer] keeps the whole bar a single tap target instead of
   /// focusing the [TextField] in place.
   Widget _buildTopSearchBar() {
-    return GestureDetector(
+    return Semantics(
+      container: true,
+      button: true,
+      label: 'Rechercher un additif, un cosmétique ou un code-barres',
       onTap: _openProductSearch,
-      child: AbsorbPointer(
-        child: Container(
-          height: 144.w,
-          decoration: ShapeDecoration(
-            color: Colors.white,
-            shape: squircleBorder(radius: 12),
-            shadows: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.15),
-                blurRadius: 10,
-                offset: const Offset(0, 3),
-              ),
-            ],
-          ),
-          child: Row(
-            children: [
-              SizedBox(width: 39.w),
-              Image.asset(
-                'lib/assets/images/icons/search-line.webp',
-                width: 60.sp,
-                height: 60.sp,
-                color: Colors.grey[600],
-                colorBlendMode: BlendMode.srcIn,
-              ),
-              SizedBox(width: 12.w),
-              Expanded(
-                child: TextField(
-                  textInputAction: TextInputAction.search,
-                  style: TextStyle(fontSize: 42.sp),
-                  decoration: InputDecoration(
-                    isDense: true,
-                    border: InputBorder.none,
-                    hintText: "Additif, cosmétique, code-barres...",
-                    hintStyle:
-                        TextStyle(fontSize: 42.sp, color: Colors.grey[500]),
-                    contentPadding: EdgeInsets.zero,
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: _openProductSearch,
+        child: AbsorbPointer(
+          child: Container(
+            height: 144.w,
+            decoration: ShapeDecoration(
+              color: Colors.white,
+              shape: squircleBorder(radius: 12),
+              shadows: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.15),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ],
+            ),
+            child: Row(
+              children: [
+                SizedBox(width: 39.w),
+                Image.asset(
+                  'lib/assets/images/icons/search-line.webp',
+                  width: 60.sp,
+                  height: 60.sp,
+                  color: Colors.grey[600],
+                  colorBlendMode: BlendMode.srcIn,
+                ),
+                SizedBox(width: 12.w),
+                Expanded(
+                  child: TextField(
+                    textInputAction: TextInputAction.search,
+                    style: TextStyle(fontSize: 42.sp),
+                    decoration: InputDecoration(
+                      isDense: true,
+                      border: InputBorder.none,
+                      hintText: "Additif, cosmétique, code-barres...",
+                      hintStyle:
+                          TextStyle(fontSize: 42.sp, color: Colors.grey[500]),
+                      contentPadding: EdgeInsets.zero,
+                    ),
                   ),
                 ),
-              ),
-              SizedBox(width: 39.w),
-            ],
+                SizedBox(width: 39.w),
+              ],
+            ),
           ),
         ),
       ),
@@ -1162,13 +1179,22 @@ class ScanPageState extends State<ScanPage>
                 child: Center(
                   child: Padding(
                     padding: EdgeInsets.symmetric(horizontal: 48.w),
-                    child: Text(
-                      'Scannez un produit',
-                      textAlign: TextAlign.center,
-                      style: AppTextStyles.bodyBold15.copyWith(
-                        color: Colors.white,
-                        height: 1,
-                        letterSpacing: 0,
+                    child: Semantics(
+                      container: true,
+                      liveRegion: !_hasScanned,
+                      child: Text(
+                        'Scannez un produit',
+                        semanticsLabel:
+                            "Scannez un produit. Tenez-le à une vingtaine de "
+                            "centimètres de la caméra et tournez-le lentement : "
+                            "le résultat est lu dès que le code-barres est "
+                            "trouvé.",
+                        textAlign: TextAlign.center,
+                        style: AppTextStyles.bodyBold15.copyWith(
+                          color: Colors.white,
+                          height: 1,
+                          letterSpacing: 0,
+                        ),
                       ),
                     ),
                   ),
@@ -1206,34 +1232,37 @@ class ScanPageState extends State<ScanPage>
               bottom: 200.h,
               left: 16,
               right: 16,
-              child: switch (productInfo!.status) {
-                ScanStatus.vegan => VeganProductInfoCard(
-                    productInfo: productInfo!,
-                    showBoycott: _showBoycott,
-                    showScores: _showScores,
-                    onScoresDisable: () => _setShowScoresPref(false),
-                    onScannerStop: _pauseScannerForModal,
-                    onScannerStart: _resumeScannerAfterModal,
-                    ratingAverage: _productRating?.average,
-                    ratingCount: _productRating?.count,
-                    onRatingSheetClosed:
-                        _reloadProductRatingFor(productInfo!.code),
-                  ),
-                ScanStatus.pending =>
-                  PendingProductInfoCard(productInfo: productInfo!),
-                ScanStatus.alreadyScanned =>
-                  AlreadyScannedProductInfoCard(productInfo: productInfo!),
-                ScanStatus.notFound => UnknownProductInfoCard(
-                    productInfo: productInfo!,
-                    onSendInfo: _openUnknownProductModal,
-                  ),
-                ScanStatus.unknown => UnknownProductInfoCard(
-                    productInfo: productInfo!,
-                    onSendInfo: _openUnknownProductModal,
-                  ),
-                ScanStatus.notVegan =>
-                  RejectedProductInfoCard(productInfo: productInfo!),
-              },
+              child: KeyedSubtree(
+                key: ValueKey(_scanId),
+                child: switch (productInfo!.status) {
+                  ScanStatus.vegan => VeganProductInfoCard(
+                      productInfo: productInfo!,
+                      showBoycott: _showBoycott,
+                      showScores: _showScores,
+                      onScoresDisable: () => _setShowScoresPref(false),
+                      onScannerStop: _pauseScannerForModal,
+                      onScannerStart: _resumeScannerAfterModal,
+                      ratingAverage: _productRating?.average,
+                      ratingCount: _productRating?.count,
+                      onRatingSheetClosed:
+                          _reloadProductRatingFor(productInfo!.code),
+                    ),
+                  ScanStatus.pending =>
+                    PendingProductInfoCard(productInfo: productInfo!),
+                  ScanStatus.alreadyScanned =>
+                    AlreadyScannedProductInfoCard(productInfo: productInfo!),
+                  ScanStatus.notFound => UnknownProductInfoCard(
+                      productInfo: productInfo!,
+                      onSendInfo: _openUnknownProductModal,
+                    ),
+                  ScanStatus.unknown => UnknownProductInfoCard(
+                      productInfo: productInfo!,
+                      onSendInfo: _openUnknownProductModal,
+                    ),
+                  ScanStatus.notVegan =>
+                    RejectedProductInfoCard(productInfo: productInfo!),
+                },
+              ),
             ),
           if (productInfo != null &&
               productInfo!.status != ScanStatus.unknown &&
@@ -1283,6 +1312,7 @@ class ScanPageState extends State<ScanPage>
                 Expanded(child: _buildTopSearchBar()),
                 SizedBox(width: 30.w),
                 SquareIconButton.action(
+                  label: 'Produits scannés',
                   icon: Icons.history,
                   iconColor: kTextPrimary,
                   onTap: _openScanHistory,

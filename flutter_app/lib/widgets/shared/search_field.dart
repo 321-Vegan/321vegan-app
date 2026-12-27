@@ -133,6 +133,7 @@ class _SearchFieldState extends State<SearchField> {
           suffixIcon: widget.trailing ??
               (widget.controller.text.isNotEmpty
                   ? IconButton(
+                      tooltip: 'Effacer la recherche',
                       icon: Icon(Icons.clear, size: widget.clearIconSize.sp),
                       onPressed: _clear,
                     )

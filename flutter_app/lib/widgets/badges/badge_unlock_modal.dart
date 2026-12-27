@@ -100,6 +100,7 @@ class _BadgeUnlockModalState extends State<BadgeUnlockModal> {
                         height: 400.w,
                         child: Image.asset(
                           badge.icon(courseWeeks: widget.courseWeeks),
+                          excludeFromSemantics: true,
                           fit: BoxFit.contain,
                           errorBuilder: (context, error, stackTrace) {
                             return Icon(
@@ -115,6 +116,7 @@ class _BadgeUnlockModalState extends State<BadgeUnlockModal> {
 
                       Text(
                         badge.name,
+                        semanticsLabel: badge.spokenName,
                         style: TextStyle(
                           fontFamily: 'Baloo2',
                           fontSize: 60.sp,

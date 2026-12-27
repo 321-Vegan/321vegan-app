@@ -20,6 +20,9 @@ class PhotoTile extends StatelessWidget {
   final VoidCallback? onTap;
   final List<Widget> overlays;
 
+  /// Read by screen readers, e.g. "Photo 2 sur 5".
+  final String? semanticLabel;
+
   const PhotoTile({
     super.key,
     required this.image,
@@ -30,6 +33,7 @@ class PhotoTile extends StatelessWidget {
     this.opacity = 1,
     this.onTap,
     this.overlays = const [],
+    this.semanticLabel,
   });
 
   @override
@@ -57,6 +61,7 @@ class PhotoTile extends StatelessWidget {
                 color: Colors.grey[200]!,
                 child: Image(
                   image: image,
+                  excludeFromSemantics: true,
                   width: size,
                   height: size,
                   fit: BoxFit.cover,
@@ -84,7 +89,15 @@ class PhotoTile extends StatelessWidget {
         ...overlays,
       ],
     );
-    if (onTap == null) return content;
-    return GestureDetector(onTap: onTap, child: content);
+    return Semantics(
+      container: true,
+      image: true,
+      label: semanticLabel,
+      button: onTap != null,
+      selected: featured ? true : null,
+      child: onTap == null
+          ? content
+          : GestureDetector(onTap: onTap, child: content),
+    );
   }
 }

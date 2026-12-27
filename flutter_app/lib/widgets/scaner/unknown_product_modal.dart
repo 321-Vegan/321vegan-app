@@ -156,34 +156,40 @@ class _UnknownProductModalState extends State<UnknownProductModal> {
       VeganStatus.maybeVegan => (Colors.orange.shade50, kAccentYellow),
     };
     return Expanded(
-      child: GestureDetector(
-        onTap: () => setState(() => _status = status),
-        child: Container(
-          padding: EdgeInsets.symmetric(vertical: 16.h, horizontal: 8.w),
-          decoration: ShapeDecoration(
-            color: isSelected ? selectedBackground : Colors.white,
-            shape: squircleBorder(
-              radius: 40.r,
-              side: BorderSide(
-                color: isSelected ? selectedBorder : kBorderDefault,
-                width: isSelected ? 1.5 : 1,
-              ),
-            ),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                label,
-                textAlign: TextAlign.center,
-                style: AppTextStyles.bodyMedium15.copyWith(
-                  fontWeight: FontWeight.w500,
-                  color: selectedBorder,
+      child: Semantics(
+        container: true,
+        button: true,
+        selected: isSelected,
+        child: GestureDetector(
+          onTap: () => setState(() => _status = status),
+          child: Container(
+            padding: EdgeInsets.symmetric(vertical: 16.h, horizontal: 8.w),
+            decoration: ShapeDecoration(
+              color: isSelected ? selectedBackground : Colors.white,
+              shape: squircleBorder(
+                radius: 40.r,
+                side: BorderSide(
+                  color: isSelected ? selectedBorder : kBorderDefault,
+                  width: isSelected ? 1.5 : 1,
                 ),
               ),
-              SizedBox(height: 8.h),
-              Image.asset(imagePath, height: 300.h),
-            ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.bodyMedium15.copyWith(
+                    fontWeight: FontWeight.w500,
+                    color: selectedBorder,
+                  ),
+                ),
+                SizedBox(height: 8.h),
+                Image.asset(imagePath,
+                    height: 300.h, excludeFromSemantics: true),
+              ],
+            ),
           ),
         ),
       ),
@@ -195,7 +201,12 @@ class _UnknownProductModalState extends State<UnknownProductModal> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Oops ! Produit non-référencé', style: AppTextStyles.baloo22),
+        Semantics(
+          container: true,
+          header: true,
+          child: Text('Oops ! Produit non-référencé',
+              style: AppTextStyles.baloo22),
+        ),
         SizedBox(height: 12.h),
         Text(
           'Connectez-vous pour nous aider à ajouter ce produit à la base de données.',

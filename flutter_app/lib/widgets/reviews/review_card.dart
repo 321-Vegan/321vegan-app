@@ -6,6 +6,7 @@ import '../../themes/app_shapes.dart';
 import '../../themes/app_text_styles.dart';
 import '../shared/premium_badge.dart';
 import 'star_rating.dart';
+import '../shared/tap_area.dart';
 
 /// Nickname followed by the premium crown when the author is premium.
 class ReviewerName extends StatelessWidget {
@@ -97,7 +98,8 @@ class ReviewCard extends StatelessWidget {
     return Material(
       color: highlighted ? primary.withValues(alpha: 0.05) : Colors.white,
       shape: shape,
-      child: InkWell(
+      child: TapArea.ink(
+        isButton: onTap != null,
         onTap: onTap,
         customBorder: shape,
         child: Padding(

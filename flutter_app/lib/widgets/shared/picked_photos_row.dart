@@ -41,11 +41,12 @@ class PickedPhotosRow extends StatelessWidget {
       spacing: 24.w,
       runSpacing: 24.w,
       children: [
-        for (final photo in photos)
+        for (final (index, photo) in photos.indexed)
           PhotoTile(
             image: FileImage(photo),
             size: size,
             featured: photo == featured,
+            semanticLabel: 'Photo ${index + 1}',
             onTap: enabled && onFeaturedChanged != null
                 ? () => onFeaturedChanged!(photo)
                 : null,
@@ -54,36 +55,47 @@ class PickedPhotosRow extends StatelessWidget {
                 Positioned(
                   top: 6,
                   right: 6,
-                  child: GestureDetector(
-                    onTap: () => onChanged([...photos]..remove(photo)),
-                    child: Container(
-                      padding: const EdgeInsets.all(3),
-                      decoration: const BoxDecoration(
-                        color: kSemanticError,
-                        shape: BoxShape.circle,
+                  child: Semantics(
+                    container: true,
+                    button: true,
+                    label: 'Retirer la photo ${index + 1}',
+                    child: GestureDetector(
+                      onTap: () => onChanged([...photos]..remove(photo)),
+                      child: Container(
+                        padding: const EdgeInsets.all(3),
+                        decoration: const BoxDecoration(
+                          color: kSemanticError,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(Icons.close,
+                            color: Colors.white, size: 16),
                       ),
-                      child: const Icon(Icons.close,
-                          color: Colors.white, size: 16),
                     ),
                   ),
                 ),
             ],
           ),
         if (photos.length < max)
-          GestureDetector(
-            onTap: enabled ? () => _add(context) : null,
-            child: Container(
-              width: size,
-              height: size,
-              decoration: ShapeDecoration(
-                color: Colors.white,
-                shape: squircleBorder(
-                  radius: 30.r,
-                  side: const BorderSide(color: kBorderDefault),
+          Semantics(
+            container: true,
+            button: true,
+            enabled: enabled,
+            label: 'Ajouter une photo',
+            child: GestureDetector(
+              onTap: enabled ? () => _add(context) : null,
+              child: Container(
+                width: size,
+                height: size,
+                decoration: ShapeDecoration(
+                  color: Colors.white,
+                  shape: squircleBorder(
+                    radius: 30.r,
+                    side: const BorderSide(color: kBorderDefault),
+                  ),
                 ),
+                child: Icon(Icons.add_a_photo_outlined,
+                    size: 72.sp, color: Colors.grey[500]),
               ),
-              child: Icon(Icons.add_a_photo_outlined,
-                  size: 72.sp, color: Colors.grey[500]),
             ),
           ),
       ],

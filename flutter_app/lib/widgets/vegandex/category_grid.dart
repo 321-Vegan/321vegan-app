@@ -8,6 +8,7 @@ import '../../themes/app_spacing.dart';
 import '../../themes/app_text_styles.dart';
 import '../shared/app_progress_bar.dart';
 import 'vegandex_category_image.dart';
+import '../shared/tap_area.dart';
 
 /// Vegandex category cards, two per row: a sliver, for the Vegandex page's
 /// scroll view (the top-level categories, under the collection illustration).
@@ -92,7 +93,7 @@ class VegandexCategoryTile extends StatelessWidget {
     return Material(
       color: Colors.white,
       shape: shape,
-      child: InkWell(
+      child: TapArea.ink(
         onTap: onTap,
         customBorder: shape,
         child: Padding(
@@ -156,6 +157,7 @@ class VegandexCategoryTile extends StatelessWidget {
                   SizedBox(width: 18.w),
                   Text(
                     '$collected/$total',
+                    semanticsLabel: '$collected sur $total trouvés',
                     style: AppTextStyles.bodyBold13.copyWith(
                         color: complete ? kSemanticSuccess : kTextPrimary),
                   ),

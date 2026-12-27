@@ -57,10 +57,14 @@ class TagChip extends StatelessWidget {
       ),
     );
     if (onTap == null) return chip;
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: chip,
+    return Semantics(
+      container: true,
+      button: true,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: chip,
+      ),
     );
   }
 }

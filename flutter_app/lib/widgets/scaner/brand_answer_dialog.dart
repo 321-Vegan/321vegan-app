@@ -20,7 +20,11 @@ Future<void> showBrandAnswerDialog(BuildContext context, String brandAnswer) {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Réponse de la marque', style: AppTextStyles.baloo22),
+          Semantics(
+            container: true,
+            header: true,
+            child: Text('Réponse de la marque', style: AppTextStyles.baloo22),
+          ),
           SizedBox(height: 12.h),
           Text(
             "Quand nous avons un doute sur un ingrédient ou un processus potentiellement pas végane, nous contactons la "
@@ -30,42 +34,48 @@ Future<void> showBrandAnswerDialog(BuildContext context, String brandAnswer) {
           ),
           SizedBox(height: 32.h),
           Flexible(
-            child: GestureDetector(
-              onTap: () => _showFullScreen(context, url),
-              child: ClipSmoothRect(
-                radius: squircleRadius(24.r),
-                child: Stack(
-                  alignment: Alignment.bottomRight,
-                  children: [
-                    CachedNetworkImage(
-                      imageUrl: url,
-                      width: double.infinity,
-                      fit: BoxFit.contain,
-                      placeholder: (_, __) => Padding(
-                        padding: EdgeInsets.all(64.w),
-                        child: const Center(
-                          child: CircularProgressIndicator(strokeWidth: 2),
+            child: Semantics(
+              container: true,
+              button: true,
+              image: true,
+              label: 'Photo de la réponse de la marque, agrandir',
+              child: GestureDetector(
+                onTap: () => _showFullScreen(context, url),
+                child: ClipSmoothRect(
+                  radius: squircleRadius(24.r),
+                  child: Stack(
+                    alignment: Alignment.bottomRight,
+                    children: [
+                      CachedNetworkImage(
+                        imageUrl: url,
+                        width: double.infinity,
+                        fit: BoxFit.contain,
+                        placeholder: (_, __) => Padding(
+                          padding: EdgeInsets.all(64.w),
+                          child: const Center(
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                        ),
+                        errorWidget: (_, __, ___) => Padding(
+                          padding: EdgeInsets.all(64.w),
+                          child: Icon(Icons.image_not_supported,
+                              color: Colors.grey[400], size: 60),
                         ),
                       ),
-                      errorWidget: (_, __, ___) => Padding(
-                        padding: EdgeInsets.all(64.w),
-                        child: Icon(Icons.image_not_supported,
-                            color: Colors.grey[400], size: 60),
-                      ),
-                    ),
-                    Padding(
-                      padding: EdgeInsets.all(24.w),
-                      child: Container(
-                        padding: EdgeInsets.all(12.w),
-                        decoration: const BoxDecoration(
-                          color: Colors.black54,
-                          shape: BoxShape.circle,
+                      Padding(
+                        padding: EdgeInsets.all(24.w),
+                        child: Container(
+                          padding: EdgeInsets.all(12.w),
+                          decoration: const BoxDecoration(
+                            color: Colors.black54,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(Icons.zoom_in,
+                              color: Colors.white, size: 56.w),
                         ),
-                        child: Icon(Icons.zoom_in,
-                            color: Colors.white, size: 56.w),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -100,6 +110,7 @@ void _showFullScreen(BuildContext context, String url) {
               child: Align(
                 alignment: Alignment.topRight,
                 child: IconButton(
+                  tooltip: 'Fermer',
                   onPressed: () => Navigator.of(routeContext).pop(),
                   icon: const Icon(Icons.close, color: Colors.white),
                   style: IconButton.styleFrom(backgroundColor: Colors.black54),

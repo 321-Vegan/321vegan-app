@@ -17,6 +17,7 @@ import 'restaurant_labels.dart';
 import 'restaurant_list_card.dart';
 import 'restaurant_pin.dart';
 import 'selection_author_review.dart';
+import '../shared/tap_area.dart';
 
 const double _pinSize = 34;
 
@@ -154,7 +155,12 @@ class _SelectionMapPageState extends State<SelectionMapPage>
       point: _point(index),
       width: RestaurantPin.widthFor(r, size, showRating: true),
       height: RestaurantPin.heightFor(size, showRating: true),
-      child: GestureDetector(
+      child: TapArea(
+        selected: index == _current,
+        label: RestaurantPin.spokenLabel(
+          r,
+          rating: item.authorRating?.toDouble(),
+        ),
         onTap: () => _onPinTap(index),
         child: RestaurantPin(
           restaurant: r,

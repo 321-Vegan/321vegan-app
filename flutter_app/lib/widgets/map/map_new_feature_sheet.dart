@@ -5,6 +5,7 @@ import '../../themes/app_text_styles.dart';
 import '../shared/app_button.dart';
 import '../shared/bottom_sheet_shell.dart';
 import '../shared/info_box.dart';
+import '../shared/tap_area.dart';
 
 /// What [MapNewFeatureSheet] pops with, for the map to carry it out.
 enum MapNewFeatureAction { addPlace, openSelections }
@@ -75,7 +76,8 @@ class MapNewFeatureSheet extends StatelessWidget {
             ),
             SizedBox(height: 48.h),
             for (final (icon, text, action) in _ways) ...[
-              GestureDetector(
+              TapArea(
+                isButton: action != null,
                 behavior: HitTestBehavior.opaque,
                 onTap: action == null
                     ? null

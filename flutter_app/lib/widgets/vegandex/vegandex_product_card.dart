@@ -7,6 +7,7 @@ import '../../models/product_of_interest.dart';
 import '../../themes/app_colors.dart';
 import '../../themes/app_shapes.dart';
 import '../../themes/app_text_styles.dart';
+import '../shared/tap_area.dart';
 
 /// A product of a Vegandex category: in color with a check once collected,
 /// greyed out before.
@@ -41,7 +42,8 @@ class VegandexProductCard extends StatelessWidget {
     return Material(
       color: Colors.white,
       shape: shape,
-      child: InkWell(
+      child: TapArea.ink(
+        isButton: onTap != null,
         onTap: onTap,
         customBorder: shape,
         child: Padding(
@@ -110,6 +112,9 @@ class VegandexProductCard extends StatelessWidget {
               ),
               Text(
                 product.brandName,
+                // The check or the grey picture
+                semanticsLabel: '${product.brandName}, '
+                    '${collected ? 'trouvé' : 'pas encore trouvé'}',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,

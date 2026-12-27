@@ -29,6 +29,7 @@ import '../shared/search_field.dart';
 import '../settings/settings_toggle_tile.dart';
 import 'create_restaurant_page.dart';
 import 'selection_sheets.dart';
+import '../shared/tap_area.dart';
 
 /// Where the autosave of an existing selection stands.
 enum _SaveStatus { saved, pending, saving, failed, missingTitle }
@@ -633,11 +634,14 @@ class _SelectionEditorPageState extends State<SelectionEditorPage> {
   }) {
     return Tooltip(
       message: tooltip,
+      // Already the label of the button
+      excludeFromSemantics: true,
       child: Material(
         color: Colors.white,
         shape: const CircleBorder(),
         elevation: 2,
-        child: InkWell(
+        child: TapArea.ink(
+          label: tooltip,
           customBorder: const CircleBorder(),
           onTap: onTap,
           child: Padding(
@@ -660,7 +664,10 @@ class _SelectionEditorPageState extends State<SelectionEditorPage> {
         color: Colors.white,
         shape: squircleBorder(
             radius: 36.r, side: const BorderSide(color: kBorderDefault)),
-        child: InkWell(
+        child: TapArea.ink(
+          hint: 'Modifier la description',
+          // With the list's "move up / down" actions
+          container: false,
           customBorder: squircleBorder(radius: 36.r),
           onTap: _isSaving ? null : () => _editNote(index),
           child: Padding(

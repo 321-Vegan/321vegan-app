@@ -53,7 +53,11 @@ class _VeganSinceDateModalState extends State<VeganSinceDateModal> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Végane depuis', style: AppTextStyles.baloo22),
+          Semantics(
+            container: true,
+            header: true,
+            child: Text('Végane depuis', style: AppTextStyles.baloo22),
+          ),
           SizedBox(height: 8.h),
           Text(
             'Indiquez la date à laquelle vous avez commencé à être végane '

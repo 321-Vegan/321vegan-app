@@ -13,6 +13,7 @@ import '../shared/app_text_field.dart';
 import '../shared/bottom_sheet_shell.dart';
 import '../shared/form_error_banner.dart';
 import '../shared/premium_badge.dart';
+import '../shared/tap_area.dart';
 
 /// Same rule as the API: 4 to 16 letters, digits or underscores.
 const _maxFriendCodeLength = 16;
@@ -179,7 +180,8 @@ class _ProfileSheetState extends State<_ProfileSheet> {
     return Material(
       color: primary.withValues(alpha: 0.08),
       shape: shape,
-      child: InkWell(
+      child: TapArea.ink(
+        label: 'Copier le code ${_code.split('').join(' ')}',
         customBorder: shape,
         onTap: _isEditingCode ? null : _copy,
         child: Padding(
@@ -316,7 +318,11 @@ class _ProfileSheetState extends State<_ProfileSheet> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text('Mon profil', style: AppTextStyles.baloo22),
+                  Semantics(
+                    container: true,
+                    header: true,
+                    child: Text('Mon profil', style: AppTextStyles.baloo22),
+                  ),
                   SizedBox(height: 36.h),
                   _buildNickname(),
                   if (_code.isNotEmpty) ...[

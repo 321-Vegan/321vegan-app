@@ -40,36 +40,42 @@ class SelectableChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final primary = selectedColor ?? Theme.of(context).colorScheme.primary;
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        padding: dense
-            ? EdgeInsets.symmetric(horizontal: 30.w, vertical: 18.h)
-            : EdgeInsets.symmetric(horizontal: 39.w, vertical: 24.h),
-        decoration: ShapeDecoration(
-          color: selected ? primary.withValues(alpha: 0.08) : Colors.white,
-          shape: squircleBorder(
-            radius: 100.r,
-            side: BorderSide(
-              color: selected ? primary : kBorderDefault,
-              width: selected ? 1.5 : 1,
+    return Semantics(
+      container: true,
+      button: true,
+      selected: selected,
+      enabled: onTap != null,
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          padding: dense
+              ? EdgeInsets.symmetric(horizontal: 30.w, vertical: 18.h)
+              : EdgeInsets.symmetric(horizontal: 39.w, vertical: 24.h),
+          decoration: ShapeDecoration(
+            color: selected ? primary.withValues(alpha: 0.08) : Colors.white,
+            shape: squircleBorder(
+              radius: 100.r,
+              side: BorderSide(
+                color: selected ? primary : kBorderDefault,
+                width: selected ? 1.5 : 1,
+              ),
             ),
           ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (icon != null) ...[
-              Icon(icon, size: 42.sp, color: iconColor),
-              SizedBox(width: 12.w),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: 42.sp, color: iconColor),
+                SizedBox(width: 12.w),
+              ],
+              Text(
+                label,
+                style: AppTextStyles.bodyMedium13.copyWith(
+                    color: selected ? _readable(primary) : kTextPrimary),
+              ),
             ],
-            Text(
-              label,
-              style: AppTextStyles.bodyMedium13.copyWith(
-                  color: selected ? _readable(primary) : kTextPrimary),
-            ),
-          ],
+          ),
         ),
       ),
     );

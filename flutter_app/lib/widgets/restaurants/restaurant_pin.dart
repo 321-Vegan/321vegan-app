@@ -91,6 +91,22 @@ class RestaurantPin extends StatelessWidget {
   static double heightFor(double size, {bool showRating = false}) =>
       showRating ? size + _ratingGap + _ratingHeight(size) : size;
 
+  /// What the pin shows by its colors and icons, for screen readers:
+  /// "Chez Lou, 100 % végane, noté 4,3 sur 5".
+  static String spokenLabel(Restaurant restaurant,
+          {double? rating, bool dimmed = false}) =>
+      [
+        restaurant.name,
+        restaurant.isFullyVegan ? '100 % végane' : 'options véganes',
+        if (rating != null) 'noté ${formatRatingAverage(rating)} sur 5',
+        if (restaurant.isPermanentlyClosed)
+          'fermé définitivement'
+        else if (restaurant.isClosedNow)
+          'fermé',
+        if (!restaurant.validated) 'en attente de validation',
+        if (dimmed) "pas à cet endroit aujourd'hui",
+      ].join(', ');
+
   @override
   Widget build(BuildContext context) {
     final closed = restaurant.isClosedNow;

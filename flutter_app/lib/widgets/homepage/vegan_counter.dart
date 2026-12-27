@@ -61,11 +61,16 @@ class _VeganCounterState extends State<VeganCounter> {
       _breakdown.minutes,
     ];
 
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        for (int i = 0; i < values.length; i++) _unit(values[i], _units[i]),
-      ],
+    // One sentence for screen readers, instead of the digits one by one
+    return Semantics(
+      label: 'Végane depuis ${_breakdown.spoken}',
+      excludeSemantics: true,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          for (int i = 0; i < values.length; i++) _unit(values[i], _units[i]),
+        ],
+      ),
     );
   }
 

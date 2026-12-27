@@ -102,6 +102,14 @@ class VeganProductInfoCard extends StatelessWidget {
       ),
       statusLabel: productInfo.biodynamic ? 'Végétalien' : 'Végane',
       brandAnswer: productInfo.brandAnswer,
+      // Same condition as the tags below
+      spokenNotes: [
+        if (isBoycotted && showBoycott)
+          'Marque à éviter'
+        else if (productInfo.biodynamic)
+          'Issu de la biodynamie',
+        ...ScanResultCard.warningsOf(productInfo),
+      ],
       // Cosmetics and household products have no Nutri-Score or Green-Score.
       scores: productInfo.hasScores
           ? ProductScoresSection(

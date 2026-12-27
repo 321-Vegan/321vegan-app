@@ -15,6 +15,7 @@ import 'package:vegan_app/themes/app_text_styles.dart';
 import 'package:vegan_app/widgets/shared/app_background.dart';
 import 'package:vegan_app/widgets/shared/app_card.dart';
 import 'package:vegan_app/widgets/shared/empty_state_view.dart';
+import 'package:vegan_app/widgets/shared/tap_area.dart';
 
 /// Sentinel category id for the synthetic "Tout" tab (real ids start at 1).
 const int _kAllCategoryId = -1;
@@ -248,7 +249,8 @@ class _PartnersPageState extends State<PartnersPage> {
     // alignment (not vertical padding) is what vertically centres the label.
     // A forced strut keeps the emoji-prefixed names on the same line metrics
     // as the plain ones so they all sit dead-centre.
-    return GestureDetector(
+    return TapArea(
+      selected: isSelected,
       key: _chipKeyFor(category.id),
       onTap: () => _goToCategory(index),
       child: Container(
@@ -314,7 +316,8 @@ class _PartnersPageState extends State<PartnersPage> {
 
   Widget _buildPartnerCard(Partners partner) {
     final logoUrl = '$_baseUrl/${partner.logoPath}';
-    return GestureDetector(
+    return TapArea(
+      link: true,
       onTap: () {
         AnalyticsService.event('Partenaires', 'Site ouvert',
             name: partner.name);

@@ -3,6 +3,9 @@ import 'veganuary/veganuary_rat.dart';
 class Badge {
   final String id;
   final String name;
+
+  /// [name] for screen readers, when it can't be read as is ("Débutant·e").
+  final String? spokenName;
   final String description;
   final String iconPath;
   final BadgeType type;
@@ -11,6 +14,7 @@ class Badge {
   const Badge({
     required this.id,
     required this.name,
+    this.spokenName,
     required this.description,
     required this.iconPath,
     required this.type,
@@ -40,6 +44,12 @@ class Badge {
         return courseWeeks >= requirement;
     }
   }
+
+  /// For screen readers, as the grid only shows an image:
+  /// "Légende, verrouillé. 500 produits envoyés".
+  String spokenLabel({required bool isUnlocked}) =>
+      '${spokenName ?? name}, ${isUnlocked ? 'débloqué' : 'verrouillé'}. '
+      '$description';
 
   /// Its image: the course's one evolves with the weeks done.
   String icon({int courseWeeks = 0}) => type == BadgeType.veganuaryCourse
@@ -203,6 +213,7 @@ class Badges {
     Badge(
       id: 'products_10',
       name: 'Débutant·e',
+      spokenName: 'Débutante ou débutant',
       description: '10 produits envoyés',
       iconPath: 'lib/assets/badges/10products.webp',
       type: BadgeType.productsSent,
@@ -211,6 +222,7 @@ class Badges {
     Badge(
       id: 'products_50',
       name: 'Actif·ve',
+      spokenName: 'Active ou actif',
       description: '50 produits envoyés',
       iconPath: 'lib/assets/badges/50products.webp',
       type: BadgeType.productsSent,
@@ -219,6 +231,7 @@ class Badges {
     Badge(
       id: 'products_100',
       name: 'Expert·e',
+      spokenName: 'Experte ou expert',
       description: '100 produits envoyés',
       iconPath: 'lib/assets/badges/100products.webp',
       type: BadgeType.productsSent,

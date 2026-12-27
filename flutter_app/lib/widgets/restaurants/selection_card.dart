@@ -9,6 +9,7 @@ import '../../themes/app_text_styles.dart';
 import '../shared/app_button.dart';
 import '../shared/app_card.dart';
 import '../shared/tag_chip.dart';
+import '../shared/tap_area.dart';
 
 /// Cover of a selection: the image chosen by its owner, else the featured
 /// photos of its first restaurants, as a 2×2 mosaic when there are 4, else
@@ -149,7 +150,7 @@ class SelectionCard extends StatelessWidget {
     final s = selection;
     final showAnswer = s.isPending && onAccept != null && onRefuse != null;
 
-    return GestureDetector(
+    return TapArea(
       onTap: onTap,
       child: AppCard(
         radius: 36.r,

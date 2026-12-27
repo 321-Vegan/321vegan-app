@@ -9,6 +9,7 @@ import '../../../themes/app_text_styles.dart';
 import '../../../widgets/shared/app_background.dart';
 import '../../../widgets/shared/app_card.dart';
 import '../../../widgets/shared/info_box.dart';
+import '../../../widgets/shared/tap_area.dart';
 
 /// Full-screen "Remerciements" page, reached from Paramètres › Communauté —
 /// credits the product-validation/brand-contact contributors, the codebase
@@ -169,7 +170,8 @@ class _CreditCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final card = _buildCard();
     if (url == null) return card;
-    return GestureDetector(
+    return TapArea(
+      link: true,
       onTap: () => launchUrl(Uri.parse(url!), mode: LaunchMode.externalApplication),
       child: card,
     );

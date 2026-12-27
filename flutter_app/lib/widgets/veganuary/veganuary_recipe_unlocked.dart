@@ -132,10 +132,13 @@ class _VeganuaryRecipeUnlockedState extends State<VeganuaryRecipeUnlocked>
                       opacity: _title.value,
                       child: Transform.translate(
                         offset: Offset(0, 40.h * (1 - _title.value)),
-                        child: Text(
-                          'Recette débloquée !',
-                          textAlign: TextAlign.center,
-                          style: AppTextStyles.baloo36,
+                        child: Semantics(
+                          liveRegion: true,
+                          child: Text(
+                            'Recette débloquée !',
+                            textAlign: TextAlign.center,
+                            style: AppTextStyles.baloo36,
+                          ),
                         ),
                       ),
                     ),

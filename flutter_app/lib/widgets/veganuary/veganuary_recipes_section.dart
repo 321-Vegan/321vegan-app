@@ -13,6 +13,7 @@ import '../shared/icon_snack_bar.dart';
 import 'saturation_filter.dart';
 import 'veganuary_downloads.dart';
 import 'veganuary_step_views.dart';
+import '../shared/tap_area.dart';
 
 /// A recipe of the course and the day it comes with.
 typedef _DayRecipe = ({int day, RecipeStep recipe});
@@ -80,7 +81,11 @@ class _VeganuaryRecipesSectionState extends State<VeganuaryRecipesSection> {
         Row(
           children: [
             Expanded(
-              child: Text('Les recettes', style: AppTextStyles.baloo22),
+              child: Semantics(
+                container: true,
+                header: true,
+                child: Text('Les recettes', style: AppTextStyles.baloo22),
+              ),
             ),
             if (anyUnlocked)
               // Own context: the share popover (iPad) points at the button
@@ -147,7 +152,7 @@ class _RecipeCard extends StatelessWidget {
       color: locked ? Colors.white.withValues(alpha: 0.5) : Colors.white,
       shape: shape,
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
+      child: TapArea.ink(
         customBorder: shape,
         onTap: onTap,
         child: Padding(
@@ -186,6 +191,8 @@ class _RecipeCard extends StatelessWidget {
               SizedBox(height: 24.h),
               Text(
                 'Jour ${item.day}',
+                semanticsLabel:
+                    'Jour ${item.day}${locked ? ', verrouillée' : ''}',
                 style: AppTextStyles.bodyRegular12
                     .copyWith(color: Colors.grey[500]),
               ),

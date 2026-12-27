@@ -102,7 +102,11 @@ class _CreateShopSheetState extends State<CreateShopSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Type de magasin', style: AppTextStyles.baloo22),
+            Semantics(
+              container: true,
+              header: true,
+              child: Text('Type de magasin', style: AppTextStyles.baloo22),
+            ),
             SizedBox(height: 24.h),
             for (final type in _shopTypes)
               ListTile(
@@ -185,8 +189,13 @@ class _CreateShopSheetState extends State<CreateShopSheet> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Ajouter un magasin', style: AppTextStyles.baloo22),
+                    Semantics(
+                      container: true,
+                      header: true,
+                      child: Text('Ajouter un magasin', style: AppTextStyles.baloo22),
+                    ),
                     IconButton(
+                      tooltip: 'Fermer',
                       onPressed: _isSubmitting ? null : () => Navigator.of(context).pop(),
                       icon: const Icon(Icons.close),
                       iconSize: 64.sp,

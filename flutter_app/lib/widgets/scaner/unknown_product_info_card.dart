@@ -34,6 +34,7 @@ class UnknownProductInfoCard extends StatelessWidget {
       ),
       statusLabel:
           _alreadySubmitted ? 'Informations manquantes' : 'Produit non-référencé',
+      spokenNotes: ScanResultCard.warningsOf(productInfo),
       extraRows: [
         Text(
           _alreadySubmitted

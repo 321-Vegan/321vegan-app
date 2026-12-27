@@ -34,30 +34,34 @@ class ReportErrorButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () {
-        onScannerStop?.call();
-        final rootContext = context;
-        showModalBottomSheet(
-          context: rootContext,
-          isScrollControlled: true,
-          backgroundColor: Colors.transparent,
-          builder: (context) => _ReportErrorModalContent(
-            barcode: barcode,
-            rootContext: rootContext,
+    return Semantics(
+      container: true,
+      button: true,
+      child: GestureDetector(
+        onTap: () {
+          onScannerStop?.call();
+          final rootContext = context;
+          showModalBottomSheet(
+            context: rootContext,
+            isScrollControlled: true,
+            backgroundColor: Colors.transparent,
+            builder: (context) => _ReportErrorModalContent(
+              barcode: barcode,
+              rootContext: rootContext,
+            ),
+          ).then((_) {
+            onScannerStart?.call();
+          });
+        },
+        // White trigger text since it sits over the live camera feed; the
+        // modal itself (header icon, submit button) uses [_accentColor].
+        child: Text(
+          "Signaler une erreur",
+          style: AppTextStyles.bodyBold15.copyWith(
+            color: Colors.white,
+            decoration: TextDecoration.underline,
+            decorationColor: Colors.white,
           ),
-        ).then((_) {
-          onScannerStart?.call();
-        });
-      },
-      // White trigger text since it sits over the live camera feed; the
-      // modal itself (header icon, submit button) uses [_accentColor].
-      child: Text(
-        "Signaler une erreur",
-        style: AppTextStyles.bodyBold15.copyWith(
-          color: Colors.white,
-          decoration: TextDecoration.underline,
-          decorationColor: Colors.white,
         ),
       ),
     );

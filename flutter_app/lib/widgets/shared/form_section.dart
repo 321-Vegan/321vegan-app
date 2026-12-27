@@ -27,16 +27,21 @@ class FormSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text.rich(
-            TextSpan(children: [
-              TextSpan(text: title),
-              if (isRequired)
-                const TextSpan(
-                  text: ' *',
-                  style: TextStyle(color: kSemanticError),
-                ),
-            ]),
-            style: AppTextStyles.baloo22,
+          Semantics(
+            container: true,
+            header: true,
+            child: Text.rich(
+              TextSpan(children: [
+                TextSpan(text: title),
+                if (isRequired)
+                  const TextSpan(
+                    text: ' *',
+                    semanticsLabel: ', obligatoire',
+                    style: TextStyle(color: kSemanticError),
+                  ),
+              ]),
+              style: AppTextStyles.baloo22,
+            ),
           ),
           if (subtitle != null) ...[
             SizedBox(height: 6.h),

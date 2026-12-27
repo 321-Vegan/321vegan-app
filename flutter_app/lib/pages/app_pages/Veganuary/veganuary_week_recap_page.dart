@@ -52,7 +52,12 @@ class VeganuaryWeekRecapPage extends StatelessWidget {
             children: [
               for (final day in week.days)
                 if (_cardsOf(day).isNotEmpty) ...[
-                  Text('Jour ${day.number}', style: AppTextStyles.baloo22),
+                  Semantics(
+                    container: true,
+                    header: true,
+                    child: Text('Jour ${day.number}',
+                        style: AppTextStyles.baloo22),
+                  ),
                   SizedBox(height: AppSpacing.afterTitle),
                   for (final card in _cardsOf(day)) ...[
                     VeganuaryRecapCardView(card: card),

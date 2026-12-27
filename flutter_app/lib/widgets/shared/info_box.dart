@@ -86,6 +86,7 @@ class InfoBox extends StatelessWidget {
               child: Center(
                 child: Text(
                   symbol,
+                  semanticsLabel: '', // Decorative
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 34.sp,

@@ -22,21 +22,25 @@ class PageDotsIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: List.generate(count, (index) {
-        final isActive = index == currentIndex;
-        return AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          margin: EdgeInsets.symmetric(horizontal: 8.w),
-          width: isActive ? 66.w : 24.w,
-          height: 24.w,
-          decoration: BoxDecoration(
-            color: isActive ? activeColor : inactiveColor,
-            borderRadius: BorderRadius.circular(12.r),
-          ),
-        );
-      }),
+    return Semantics(
+      container: true,
+      label: 'Page ${currentIndex + 1} sur $count',
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: List.generate(count, (index) {
+          final isActive = index == currentIndex;
+          return AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            margin: EdgeInsets.symmetric(horizontal: 8.w),
+            width: isActive ? 66.w : 24.w,
+            height: 24.w,
+            decoration: BoxDecoration(
+              color: isActive ? activeColor : inactiveColor,
+              borderRadius: BorderRadius.circular(12.r),
+            ),
+          );
+        }),
+      ),
     );
   }
 }

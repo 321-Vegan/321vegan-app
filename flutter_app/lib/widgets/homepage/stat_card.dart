@@ -8,6 +8,7 @@ import 'package:vegan_app/themes/app_text_styles.dart';
 import 'package:vegan_app/widgets/shared/app_button.dart';
 import 'package:vegan_app/widgets/shared/bottom_sheet_shell.dart';
 import 'package:vegan_app/widgets/shared/info_box.dart';
+import 'package:vegan_app/widgets/shared/tap_area.dart';
 
 /// Definition of one impact stat, shared between the home page cards and the
 /// share card.
@@ -146,7 +147,7 @@ Widget buildStatCard(
   final seasonal = Theme.of(context).extension<SeasonalTheme>();
   final showIceDecoration =
       seasonal?.season == Season.winter && stat.savingsKey == 'co2Unit';
-  final card = InkWell(
+  final card = TapArea.ink(
     customBorder: squircleBorder(radius: 12),
     onTap: () {
       showModalBottomSheet(

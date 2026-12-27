@@ -12,6 +12,7 @@ import '../shared/app_text_field.dart';
 import '../shared/bottom_sheet_shell.dart';
 import '../shared/form_error_banner.dart';
 import '../auth/terms_sheet.dart';
+import '../shared/tap_area.dart';
 
 typedef _SendResult = ({bool ok, String? error});
 
@@ -81,7 +82,11 @@ class _ReportSheetState extends State<_ReportSheet> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(widget.title, style: AppTextStyles.baloo22),
+                Semantics(
+                  container: true,
+                  header: true,
+                  child: Text(widget.title, style: AppTextStyles.baloo22),
+                ),
                 if (widget.intro != null) ...[
                   SizedBox(height: 12.h),
                   Text(widget.intro!,
@@ -136,7 +141,8 @@ Future<bool> _showReport(BuildContext context, _ReportSheet sheet) async {
 Widget _choice(
     BuildContext context, String label, bool selected, VoidCallback onTap) {
   final primary = Theme.of(context).colorScheme.primary;
-  return GestureDetector(
+  return TapArea(
+    selected: selected,
     onTap: onTap,
     child: Container(
       padding: EdgeInsets.symmetric(horizontal: 36.w, vertical: 21.h),

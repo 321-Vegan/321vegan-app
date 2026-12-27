@@ -362,7 +362,11 @@ class _ProductRatingsSheetState extends State<_ProductRatingsSheet> {
         ),
         SizedBox(height: AppSpacing.section),
       ],
-      Text('Votre note', style: AppTextStyles.baloo22),
+      Semantics(
+        container: true,
+        header: true,
+        child: Text('Votre note', style: AppTextStyles.baloo22),
+      ),
       SizedBox(height: AppSpacing.afterTitle),
       _buildMyRating(),
       if (_feedback != null) ...[
@@ -396,8 +400,12 @@ class _ProductRatingsSheetState extends State<_ProductRatingsSheet> {
         Row(
           children: [
             Expanded(
-              child:
-                  Text('Avis de la communauté', style: AppTextStyles.baloo22),
+              child: Semantics(
+                container: true,
+                header: true,
+                child:
+                    Text('Avis de la communauté', style: AppTextStyles.baloo22),
+              ),
             ),
             if (_ratingFilter != null)
               TagChip(

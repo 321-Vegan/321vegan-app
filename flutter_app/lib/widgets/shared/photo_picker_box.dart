@@ -36,6 +36,7 @@ class PhotoPickerBox extends StatelessWidget {
                 radius: squircleRadius(40.r),
                 child: Image.file(
                   currentPhoto,
+                  semanticLabel: 'Photo ajoutée',
                   height: 200.h,
                   width: double.infinity,
                   fit: BoxFit.cover,
@@ -44,15 +45,21 @@ class PhotoPickerBox extends StatelessWidget {
               Positioned(
                 top: 8,
                 right: 8,
-                child: GestureDetector(
-                  onTap: onRemovePhoto,
-                  child: Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: const BoxDecoration(
-                      color: kSemanticError,
-                      shape: BoxShape.circle,
+                child: Semantics(
+                  container: true,
+                  button: true,
+                  label: 'Retirer la photo',
+                  child: GestureDetector(
+                    onTap: onRemovePhoto,
+                    child: Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: const BoxDecoration(
+                        color: kSemanticError,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(Icons.close,
+                          color: Colors.white, size: 20),
                     ),
-                    child: const Icon(Icons.close, color: Colors.white, size: 20),
                   ),
                 ),
               ),
@@ -68,31 +75,36 @@ class PhotoPickerBox extends StatelessWidget {
       );
     }
 
-    return GestureDetector(
-      onTap: isLoading ? null : onPickPhoto,
-      child: CustomPaint(
-        painter: _DashedSquircleBorderPainter(
-          radius: 40.r,
-          color: kBorderDefault,
-        ),
-        child: Container(
-          width: double.infinity,
-          padding: EdgeInsets.symmetric(vertical: 100.h),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.add_photo_alternate_outlined,
-                size: 120.h,
-                color: Colors.grey.shade500,
-              ),
-              SizedBox(height: 10.h),
-              Text(
-                label,
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
-              ),
-            ],
+    return Semantics(
+      container: true,
+      button: true,
+      enabled: !isLoading,
+      child: GestureDetector(
+        onTap: isLoading ? null : onPickPhoto,
+        child: CustomPaint(
+          painter: _DashedSquircleBorderPainter(
+            radius: 40.r,
+            color: kBorderDefault,
+          ),
+          child: Container(
+            width: double.infinity,
+            padding: EdgeInsets.symmetric(vertical: 100.h),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.add_photo_alternate_outlined,
+                  size: 120.h,
+                  color: Colors.grey.shade500,
+                ),
+                SizedBox(height: 10.h),
+                Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
+                ),
+              ],
+            ),
           ),
         ),
       ),

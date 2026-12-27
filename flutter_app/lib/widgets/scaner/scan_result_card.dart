@@ -1,5 +1,10 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/models/scan_result.dart';
 import 'package:vegan_app/themes/app_text_styles.dart';
 import 'package:vegan_app/widgets/scaner/brand_answer_dialog.dart';
 import 'package:vegan_app/widgets/shared/app_card.dart';
@@ -24,6 +29,11 @@ class ScanResultCard extends StatelessWidget {
   /// to the brand that opens it when set.
   final String? brandAnswer;
 
+  /// What to read out with the result besides the status: the warnings
+  /// shown elsewhere on the page ([warningsOf]), and the card's own tags
+  /// that change its meaning ("À éviter", "Biodynamie").
+  final List<String> spokenNotes;
+
   const ScanResultCard({
     super.key,
     required this.name,
@@ -35,7 +45,34 @@ class ScanResultCard extends StatelessWidget {
     this.scores,
     this.extraRows = const [],
     this.brandAnswer,
+    this.spokenNotes = const [],
   });
+
+  /// Short version of the warning boxes shown above the card.
+  static List<String> warningsOf(ScanResult product) => [
+        if (product.hasNonVeganOldRecipe)
+          'Attention, ancienne recette non végane',
+        if (product.isEan8 && product.status != ScanStatus.unknown)
+          'Attention, ce code-barres peut correspondre à plusieurs produits',
+      ];
+
+  /// "Non-végane : lait. Biscuits, Marque": the verdict first, since a
+  /// screen reader can be cut short. An unknown name or brand is left out,
+  /// as is the barcode standing in for the name of a product not in the
+  /// database: it would be read as one huge number (8 digits or more: "1664"
+  /// is a real name).
+  String get _spokenResult {
+    final product = [
+      if (name != 'Produit inconnu' && !RegExp(r'^\d{8,14}$').hasMatch(name))
+        name,
+      if (!brand.toLowerCase().endsWith('inconnue')) brand,
+    ].join(', ');
+    return [
+      statusDetail == null ? statusLabel : '$statusLabel : $statusDetail',
+      if (product.isNotEmpty) product,
+      ...spokenNotes,
+    ].join('. ');
+  }
 
   /// Colored-circle status icon for states without a dedicated asset —
   /// matches the solid-check/solid-close assets' look.
@@ -51,94 +88,190 @@ class ScanResultCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppCard(
-      radius: 60.r,
-      borderColor: accentColor,
-      borderWidth: 3,
-      padding: EdgeInsets.all(45.w),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Expanded(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  name,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.baloo22,
-                ),
-                SizedBox(height: 6.h),
-                Row(
-                  children: [
-                    Flexible(
-                      child: Text(
-                        brand,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.bodyRegular15
-                            .copyWith(color: Colors.grey[500]),
-                      ),
+    // The texts summed up by the label are excluded; the rest (brand's reply,
+    // scores, buttons) follows it.
+    return _ReadOutLoud(
+      label: _spokenResult,
+      child: AppCard(
+        radius: 60.r,
+        borderColor: accentColor,
+        borderWidth: 3,
+        padding: EdgeInsets.all(45.w),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ExcludeSemantics(
+                    child: Text(
+                      name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.baloo22,
                     ),
-                    if (brandAnswer != null) ...[
-                      SizedBox(width: 12.w),
-                      GestureDetector(
-                        onTap: () =>
-                            showBrandAnswerDialog(context, brandAnswer!),
-                        behavior: HitTestBehavior.opaque,
-                        child: Icon(Icons.chat_outlined,
-                            size: 56.w, color: accentColor),
+                  ),
+                  SizedBox(height: 6.h),
+                  Row(
+                    children: [
+                      Flexible(
+                        child: ExcludeSemantics(
+                          child: Text(
+                            brand,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.bodyRegular15
+                                .copyWith(color: Colors.grey[500]),
+                          ),
+                        ),
                       ),
+                      if (brandAnswer != null) ...[
+                        SizedBox(width: 12.w),
+                        Semantics(
+                          container: true,
+                          button: true,
+                          label: 'Voir la réponse de la marque',
+                          child: GestureDetector(
+                            onTap: () =>
+                                showBrandAnswerDialog(context, brandAnswer!),
+                            behavior: HitTestBehavior.opaque,
+                            child: Icon(Icons.chat_outlined,
+                                size: 56.w, color: accentColor),
+                          ),
+                        ),
+                      ],
                     ],
-                  ],
-                ),
-                SizedBox(height: 16.h),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    statusIcon,
-                    SizedBox(width: 16.w),
-                    Expanded(
-                      child: statusDetail == null
-                          ? Text(
-                              statusLabel,
-                              style: AppTextStyles.bodyBold22
-                                  .copyWith(color: accentColor),
-                            )
-                          : Text.rich(
-                              TextSpan(
-                                children: [
-                                  TextSpan(
-                                    text: statusLabel,
-                                    style: AppTextStyles.bodyBold22
-                                        .copyWith(color: accentColor),
-                                  ),
-                                  TextSpan(
-                                    text: ' : $statusDetail',
-                                    style: AppTextStyles.bodyRegular15
-                                        .copyWith(color: accentColor),
-                                  ),
-                                ],
-                              ),
-                            ),
-                    ),
-                  ],
-                ),
-                for (final row in extraRows) ...[
+                  ),
                   SizedBox(height: 16.h),
-                  row,
+                  ExcludeSemantics(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        statusIcon,
+                        SizedBox(width: 16.w),
+                        Expanded(
+                          child: statusDetail == null
+                              ? Text(
+                                  statusLabel,
+                                  style: AppTextStyles.bodyBold22
+                                      .copyWith(color: accentColor),
+                                )
+                              : Text.rich(
+                                  TextSpan(
+                                    children: [
+                                      TextSpan(
+                                        text: statusLabel,
+                                        style: AppTextStyles.bodyBold22
+                                            .copyWith(color: accentColor),
+                                      ),
+                                      TextSpan(
+                                        text: ' : $statusDetail',
+                                        style: AppTextStyles.bodyRegular15
+                                            .copyWith(color: accentColor),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  for (final row in extraRows) ...[
+                    SizedBox(height: 16.h),
+                    row,
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
-          if (scores != null) ...[
-            SizedBox(width: 16.w),
-            scores!,
+            if (scores != null) ...[
+              SizedBox(width: 16.w),
+              scores!,
+            ],
           ],
-        ],
+        ),
       ),
+    );
+  }
+}
+
+/// Has the screen reader read [label] by itself when the card appears, and
+/// again only if it changes (the API correcting the local result).
+///
+/// Android: a live region. iOS: VoiceOver's focus moves to the card. There, a
+/// live region is only a queued announcement, dropped by any change of layout:
+/// a vegan product's scores and rating, loaded right after, cut it before the
+/// product's name.
+class _ReadOutLoud extends StatefulWidget {
+  final String label;
+  final Widget child;
+
+  const _ReadOutLoud({required this.label, required this.child});
+
+  @override
+  State<_ReadOutLoud> createState() => _ReadOutLoudState();
+}
+
+class _ReadOutLoudState extends State<_ReadOutLoud> {
+  Timer? _focusTimer;
+
+  static bool get _movesFocus => defaultTargetPlatform == TargetPlatform.iOS;
+
+  @override
+  void initState() {
+    super.initState();
+    _focus();
+  }
+
+  @override
+  void didUpdateWidget(_ReadOutLoud oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.label != widget.label) _focus();
+  }
+
+  void _focus() {
+    if (!_movesFocus || !SemanticsBinding.instance.semanticsEnabled) return;
+    _focusTimer?.cancel();
+    // Not right away: VoiceOver first moves away from the "Scannez un
+    // produit" text the card replaces. Then as many times as needed: under a
+    // sheet (Vegandex product found) or during a page transition (barcode
+    // typed in the search page), the card isn't there for VoiceOver yet.
+    _focusTimer = Timer.periodic(const Duration(milliseconds: 200), (timer) {
+      if (!SemanticsBinding.instance.semanticsEnabled) return timer.cancel();
+      final card = _findNode(
+          context.findRenderObject()?.owner?.semanticsOwner?.rootSemanticsNode);
+      if (card == null) return;
+      timer.cancel();
+      card.sendEvent(const FocusSemanticEvent());
+    });
+  }
+
+  /// The card among what the screen reader can reach, null if it can't.
+  SemanticsNode? _findNode(SemanticsNode? node) {
+    if (node == null || node.label == widget.label) return node;
+    SemanticsNode? found;
+    node.visitChildren((child) {
+      found = _findNode(child);
+      return found == null;
+    });
+    return found;
+  }
+
+  @override
+  void dispose() {
+    _focusTimer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      liveRegion: !_movesFocus,
+      label: widget.label,
+      child: widget.child,
     );
   }
 }

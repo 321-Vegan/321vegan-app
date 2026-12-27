@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:vegan_app/models/app_notification.dart';
 import 'package:vegan_app/services/app_notification_service.dart';
@@ -7,6 +8,7 @@ import 'package:vegan_app/themes/app_shapes.dart';
 import 'package:vegan_app/themes/app_text_styles.dart';
 import 'package:vegan_app/widgets/shared/announcement_sheet.dart';
 import 'package:vegan_app/widgets/shared/bottom_sheet_shell.dart';
+import 'package:vegan_app/widgets/shared/tap_area.dart';
 
 /// Dashboard bell content, in two sections: "Pour vous" (the notifications
 /// sent by the API, logged-in only, swipe to delete) and "Nouveautés de l'app" (the announcements hard-coded in the
@@ -60,7 +62,11 @@ class NotificationsSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Notifications', style: AppTextStyles.baloo22),
+            Semantics(
+              container: true,
+              header: true,
+              child: Text('Notifications', style: AppTextStyles.baloo22),
+            ),
             SizedBox(height: 24.h),
             if (isEmpty)
               Padding(
@@ -146,7 +152,11 @@ class _SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.only(bottom: 24.h),
-      child: Text(title, style: AppTextStyles.baloo17),
+      child: Semantics(
+        container: true,
+        header: true,
+        child: Text(title, style: AppTextStyles.baloo17),
+      ),
     );
   }
 }
@@ -231,7 +241,15 @@ class _DismissibleNotification extends StatelessWidget {
           child: Icon(Icons.delete_outline, color: Colors.white, size: 60.sp),
         ),
       ),
-      child: child,
+      // The swipe, for screen readers
+      child: MergeSemantics(
+        child: Semantics(
+          customSemanticsActions: {
+            const CustomSemanticsAction(label: 'Supprimer'): onDismissed,
+          },
+          child: child,
+        ),
+      ),
     );
   }
 }
@@ -260,7 +278,7 @@ class _NotificationTile extends StatelessWidget {
       child: Material(
         color: Colors.white,
         shape: squircleBorder(radius: 36.r),
-        child: InkWell(
+        child: TapArea.ink(
           onTap: onTap,
           customBorder: squircleBorder(radius: 36.r),
           child: Container(
@@ -297,12 +315,15 @@ class _NotificationTile extends StatelessWidget {
                 ),
                 SizedBox(width: 24.w),
                 if (unread)
-                  Container(
-                    width: 30.w,
-                    height: 30.w,
-                    decoration: const BoxDecoration(
-                      color: Colors.red,
-                      shape: BoxShape.circle,
+                  Semantics(
+                    label: 'Non lue',
+                    child: Container(
+                      width: 30.w,
+                      height: 30.w,
+                      decoration: const BoxDecoration(
+                        color: Colors.red,
+                        shape: BoxShape.circle,
+                      ),
                     ),
                   )
                 else

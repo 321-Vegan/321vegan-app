@@ -19,7 +19,11 @@ class SettingsSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: AppTextStyles.baloo26),
+        Semantics(
+          container: true,
+          header: true,
+          child: Text(title, style: AppTextStyles.baloo26),
+        ),
         SizedBox(height: AppSpacing.afterTitle),
         for (int i = 0; i < children.length; i++) ...[
           children[i],

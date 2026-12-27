@@ -139,7 +139,12 @@ class _ChangeEmailModalState extends State<ChangeEmailModal> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Modifier votre email', style: AppTextStyles.baloo22),
+                  Semantics(
+                    container: true,
+                    header: true,
+                    child: Text('Modifier votre email',
+                        style: AppTextStyles.baloo22),
+                  ),
                 ],
               ),
               Text(

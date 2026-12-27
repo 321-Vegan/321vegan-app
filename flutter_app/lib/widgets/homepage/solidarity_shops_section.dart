@@ -95,17 +95,24 @@ class _SolidarityShopsSectionState extends State<SolidarityShopsSection> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (widget.showHeader) ...[
-          GestureDetector(
-            onTap: () => _seeAll(context),
-            child: Row(
-              children: [
-                Text(
-                  'Boutiques solidaires',
-                  style: AppTextStyles.baloo22,
-                ),
-                const Spacer(),
-                Icon(Icons.arrow_forward, size: 54.sp, color: Colors.grey[600]),
-              ],
+          Semantics(
+            container: true,
+            header: true,
+            button: true,
+            hint: 'Voir toutes les boutiques',
+            child: GestureDetector(
+              onTap: () => _seeAll(context),
+              child: Row(
+                children: [
+                  Text(
+                    'Boutiques solidaires',
+                    style: AppTextStyles.baloo22,
+                  ),
+                  const Spacer(),
+                  Icon(Icons.arrow_forward,
+                      size: 54.sp, color: Colors.grey[600]),
+                ],
+              ),
             ),
           ),
           SizedBox(height: AppSpacing.afterTitle),
@@ -206,35 +213,47 @@ class _ShopCard extends StatelessWidget {
       ),
     );
 
-    return GestureDetector(
+    return Semantics(
+      container: true,
+      link: true,
+      label: [
+        partner.name,
+        partner.discountText,
+        if (partner.discountCode.isNotEmpty)
+          'Code promo : ${partner.discountCode}',
+      ].join('. '),
       onTap: () => _openWebsite(context),
-      child: !showIceDecoration
-          ? card
-          : Stack(
-              clipBehavior: Clip.none,
-              children: [
-                card,
-                // Clipped only to the top-left corner so square image corners
-                // don't peek past the squircle; the rest hangs past the card.
-                Positioned(
-                  top: -20.h,
-                  left: 140.w,
-                  child: IgnorePointer(
-                    child: ClipPath(
-                      clipper: ShapeBorderClipper(
-                        shape: squircleBorderOnly(topLeft: 60.r),
-                      ),
-                      child: Image.asset(
-                        'lib/assets/themes/ice_10.webp',
-                        width: 330.w,
-                        fit: BoxFit.fitWidth,
-                        alignment: Alignment.topLeft,
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: () => _openWebsite(context),
+        child: !showIceDecoration
+            ? card
+            : Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  card,
+                  // Clipped only to the top-left corner so square image corners
+                  // don't peek past the squircle; the rest hangs past the card.
+                  Positioned(
+                    top: -20.h,
+                    left: 140.w,
+                    child: IgnorePointer(
+                      child: ClipPath(
+                        clipper: ShapeBorderClipper(
+                          shape: squircleBorderOnly(topLeft: 60.r),
+                        ),
+                        child: Image.asset(
+                          'lib/assets/themes/ice_10.webp',
+                          width: 330.w,
+                          fit: BoxFit.fitWidth,
+                          alignment: Alignment.topLeft,
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              ),
+      ),
     );
   }
 }

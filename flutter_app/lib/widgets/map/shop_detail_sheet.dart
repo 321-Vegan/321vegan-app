@@ -21,11 +21,13 @@ import 'package:vegan_app/widgets/reviews/rating_status_chip.dart';
 import 'package:vegan_app/widgets/reviews/review_card.dart';
 import 'package:vegan_app/widgets/reviews/review_form_sheet.dart';
 import 'package:vegan_app/widgets/reviews/reviews_empty_state.dart';
+import 'package:vegan_app/widgets/reviews/star_rating.dart';
 import 'package:vegan_app/widgets/map/report_seen_product_sheet.dart';
 import 'package:vegan_app/widgets/shared/animated_reveal.dart';
 import 'package:vegan_app/widgets/shared/app_button.dart';
 import 'package:vegan_app/widgets/shared/square_icon_button.dart';
 import 'package:vegan_app/widgets/auth/terms_sheet.dart';
+import 'package:vegan_app/widgets/shared/tap_area.dart';
 
 class ShopDetailSheet extends StatefulWidget {
   final Shop shop;
@@ -395,7 +397,8 @@ class _ShopDetailSheetState extends State<ShopDetailSheet>
                   Positioned(
                     top: 0,
                     right: 0,
-                    child: GestureDetector(
+                    child: TapArea(
+                      label: 'Masquer ce message',
                       onTap: () => setState(() => _probaBannerDismissed = true),
                       child:
                           Icon(Icons.close, size: 52.sp, color: kAccentYellow),
@@ -432,7 +435,8 @@ class _ShopDetailSheetState extends State<ShopDetailSheet>
         if (unscanned.isNotEmpty) ...[
           SizedBox(height: 16.h),
           Divider(height: 1.h),
-          GestureDetector(
+          TapArea(
+            expanded: _unscannedExpanded,
             onTap: () =>
                 setState(() => _unscannedExpanded = !_unscannedExpanded),
             child: Padding(
@@ -495,7 +499,9 @@ class _ShopDetailSheetState extends State<ShopDetailSheet>
       itemCount: products.length,
       itemBuilder: (context, index) {
         final product = products[index];
-        return GestureDetector(
+        return TapArea(
+          isButton: _isLoggedIn,
+          hint: 'Signaler comme vu dans ce magasin',
           onTap: _isLoggedIn ? () => _reportSeen(product) : null,
           behavior: HitTestBehavior.opaque,
           child: Column(
@@ -561,6 +567,7 @@ class _ShopDetailSheetState extends State<ShopDetailSheet>
           Center(
             child: Text(
               '$percent%',
+              semanticsLabel: 'Probabilité de présence : $percent %',
               style: AppTextStyles.bodyMedium13.copyWith(color: color),
             ),
           ),
@@ -663,7 +670,7 @@ class _ShopDetailSheetState extends State<ShopDetailSheet>
     required Color color,
     required VoidCallback onTap,
   }) {
-    return GestureDetector(
+    return TapArea(
       onTap: onTap,
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 28.w, vertical: 14.h),
@@ -728,7 +735,8 @@ class _ShopDetailSheetState extends State<ShopDetailSheet>
     final product = _productsMap[summary.ean];
     final isNotFound = _notFoundEans.contains(summary.ean);
 
-    return GestureDetector(
+    return TapArea(
+      expanded: _detailExpandedEan == summary.ean,
       onTap: () {
         setState(() {
           _detailExpandedEan =
@@ -768,6 +776,8 @@ class _ShopDetailSheetState extends State<ShopDetailSheet>
                     children: [
                       Text(
                         product?.name ?? summary.ean,
+                        semanticsLabel:
+                            product == null ? 'Produit inconnu' : null,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -817,7 +827,11 @@ class _ShopDetailSheetState extends State<ShopDetailSheet>
             ),
             AnimatedCrossFade(
               firstChild: const SizedBox.shrink(),
-              secondChild: _buildScoreDetails(summary, isNotFound),
+              // Read on its own, not with the product
+              secondChild: Semantics(
+                container: true,
+                child: _buildScoreDetails(summary, isNotFound),
+              ),
               crossFadeState: _detailExpandedEan == summary.ean
                   ? CrossFadeState.showSecond
                   : CrossFadeState.showFirst,
@@ -967,6 +981,7 @@ class _ShopDetailSheetState extends State<ShopDetailSheet>
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         IconButton(
+          tooltip: 'Avis précédents',
           icon: Icon(Icons.chevron_left, size: 56.r),
           onPressed: _reviewsPage > 1
               ? () => _loadReviews(page: _reviewsPage - 1)
@@ -977,6 +992,7 @@ class _ShopDetailSheetState extends State<ShopDetailSheet>
           style: TextStyle(fontSize: 46.sp),
         ),
         IconButton(
+          tooltip: 'Avis suivants',
           icon: Icon(Icons.chevron_right, size: 56.r),
           onPressed: _reviewsPage < _reviewsTotalPages
               ? () => _loadReviews(page: _reviewsPage + 1)
@@ -1009,6 +1025,7 @@ class _ShopDetailSheetState extends State<ShopDetailSheet>
             children: [
               // Draggable handle that resizes the sheet.
               GestureDetector(
+                excludeFromSemantics: true,
                 behavior: HitTestBehavior.opaque,
                 onVerticalDragUpdate: _onHandleDragUpdate,
                 child: Padding(
@@ -1048,6 +1065,8 @@ class _ShopDetailSheetState extends State<ShopDetailSheet>
                                 SizedBox(width: 6.w),
                                 Text(
                                   _reviewSummary!.ratingAvg.toStringAsFixed(1),
+                                  semanticsLabel:
+                                      '${formatRatingAverage(_reviewSummary!.ratingAvg)} sur 5',
                                   style: TextStyle(
                                     fontSize: 44.sp,
                                     fontWeight: FontWeight.w600,
@@ -1112,6 +1131,7 @@ class _ShopDetailSheetState extends State<ShopDetailSheet>
                     ),
                     SizedBox(width: 24.w),
                     SquareIconButton(
+                      label: 'Itinéraire',
                       onTap: _openItinerary,
                       size: 102.w,
                       radius: 30.r,

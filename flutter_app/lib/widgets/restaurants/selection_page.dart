@@ -24,6 +24,7 @@ import 'selection_card.dart';
 import 'selection_editor_page.dart';
 import 'selection_map_page.dart';
 import 'selection_sheets.dart';
+import '../shared/tap_area.dart';
 
 /// Page of a selection: its places in order, with their notes, each
 /// opening its page over the selection (even from the map, so going back
@@ -241,28 +242,29 @@ class _SelectionPageState extends State<SelectionPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
-              child: Text(s.title, style: AppTextStyles.baloo26),
+              child: Semantics(
+                container: true,
+                header: true,
+                child: Text(s.title, style: AppTextStyles.baloo26),
+              ),
             ),
             // Only a public one: its link opens it for anyone. The owner
             // copies it from the send sheet.
             if (s.isPublic && !s.isOwner) ...[
               SizedBox(width: 24.w),
-              Semantics(
-                button: true,
-                label: 'Partager',
-                child: Builder(
-                  // Its own context: the share popover points at the button
-                  builder: (buttonContext) => SquareIconButton(
-                    onTap: () => shareSelection(buttonContext, s),
-                    size: 102.w,
-                    radius: 30.r,
-                    backgroundColor: Colors.white,
-                    shadows: const [],
-                    child: Icon(
-                      Icons.send_rounded,
-                      color: Theme.of(context).colorScheme.primary,
-                      size: 54.sp,
-                    ),
+              Builder(
+                // Its own context: the share popover points at the button
+                builder: (buttonContext) => SquareIconButton(
+                  label: 'Partager',
+                  onTap: () => shareSelection(buttonContext, s),
+                  size: 102.w,
+                  radius: 30.r,
+                  backgroundColor: Colors.white,
+                  shadows: const [],
+                  child: Icon(
+                    Icons.send_rounded,
+                    color: Theme.of(context).colorScheme.primary,
+                    size: 54.sp,
                   ),
                 ),
               ),
@@ -283,7 +285,7 @@ class _SelectionPageState extends State<SelectionPage> {
                 child: Material(
                   color: Theme.of(context).colorScheme.primary,
                   shape: squircleBorder(radius: 30.r),
-                  child: InkWell(
+                  child: TapArea.ink(
                     customBorder: squircleBorder(radius: 30.r),
                     onTap: () => SelectionMapPage.open(context, s),
                     child: SizedBox(

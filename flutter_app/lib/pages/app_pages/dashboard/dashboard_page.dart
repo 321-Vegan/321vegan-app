@@ -360,10 +360,15 @@ class DashboardPageState extends State<DashboardPage> {
                     _buildVeganCounterRow(context, daysSince),
                     if (_targetDate != null) ...[
                       SizedBox(height: AppSpacing.afterTitle),
-                      GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: _pickDate,
-                        child: VeganCounter(targetDate: _targetDate!),
+                      Semantics(
+                        container: true,
+                        button: true,
+                        hint: 'Modifier la date',
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: _pickDate,
+                          child: VeganCounter(targetDate: _targetDate!),
+                        ),
                       ),
                     ],
                     SizedBox(height: AppSpacing.afterTitle),
@@ -441,56 +446,62 @@ class DashboardPageState extends State<DashboardPage> {
     return Row(
       children: [
         Expanded(
-          child: GestureDetector(
-            onTap: _openSettings,
-            child: Row(
-              children: [
-                // Raw image, no disc background or clipping: the avatar
-                // assets are irregular shapes with transparency.
-                SizedBox(
-                  width: 162.w,
-                  height: 162.w,
-                  child: Image.asset(
-                    'lib/assets/avatars/${_avatar ?? 'cochon.png'}',
-                    fit: BoxFit.contain,
-                    errorBuilder: (context, error, stackTrace) => Icon(
-                      Icons.person,
-                      color: Theme.of(context).colorScheme.primary,
+          child: Semantics(
+            container: true,
+            button: true,
+            hint: 'Ouvrir les paramètres',
+            child: GestureDetector(
+              onTap: _openSettings,
+              child: Row(
+                children: [
+                  // Raw image, no disc background or clipping: the avatar
+                  // assets are irregular shapes with transparency.
+                  SizedBox(
+                    width: 162.w,
+                    height: 162.w,
+                    child: Image.asset(
+                      'lib/assets/avatars/${_avatar ?? 'cochon.png'}',
+                      excludeFromSemantics: true,
+                      fit: BoxFit.contain,
+                      errorBuilder: (context, error, stackTrace) => Icon(
+                        Icons.person,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
                     ),
                   ),
-                ),
-                SizedBox(width: 20.w),
-                Flexible(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        name,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.baloo26,
-                      ),
-                      if (_b12TakenToday)
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              'B12 prise',
-                              style: TextStyle(
-                                fontSize: 40.sp,
-                                fontWeight: FontWeight.w600,
-                                color: kAccentYellow,
-                              ),
-                            ),
-                            SizedBox(width: 8.w),
-                            Icon(Icons.check,
-                                size: 40.sp, color: kAccentYellow),
-                          ],
+                  SizedBox(width: 20.w),
+                  Flexible(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          name,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.baloo26,
                         ),
-                    ],
+                        if (_b12TakenToday)
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                'B12 prise',
+                                style: TextStyle(
+                                  fontSize: 40.sp,
+                                  fontWeight: FontWeight.w600,
+                                  color: kAccentYellow,
+                                ),
+                              ),
+                              SizedBox(width: 8.w),
+                              Icon(Icons.check,
+                                  size: 40.sp, color: kAccentYellow),
+                            ],
+                          ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -512,12 +523,20 @@ class DashboardPageState extends State<DashboardPage> {
           },
         ),
         _buildIconButton(
+          label: switch (notifCount) {
+            0 => 'Notifications',
+            1 => 'Notifications, 1 non lue',
+            _ => 'Notifications, $notifCount non lues',
+          },
           icon: Icons.notifications_none_rounded,
           badgeCount: notifCount,
           onTap: openNotifications,
         ),
         SizedBox(width: 30.w),
-        _buildIconButton(icon: Icons.settings_outlined, onTap: _openSettings),
+        _buildIconButton(
+            label: 'Paramètres',
+            icon: Icons.settings_outlined,
+            onTap: _openSettings),
       ],
     );
   }
@@ -563,6 +582,7 @@ class DashboardPageState extends State<DashboardPage> {
   }
 
   Widget _buildIconButton({
+    required String label,
     required IconData icon,
     required VoidCallback onTap,
     int badgeCount = 0,
@@ -571,6 +591,7 @@ class DashboardPageState extends State<DashboardPage> {
       clipBehavior: Clip.none,
       children: [
         SquareIconButton.action(
+            label: label,
             icon: icon,
             onTap: onTap,
             iconColor: Colors.grey[700]!,
@@ -593,6 +614,7 @@ class DashboardPageState extends State<DashboardPage> {
               child: Center(
                 child: Text(
                   badgeCount > 99 ? '99+' : '$badgeCount',
+                  semanticsLabel: '', // Said by the button
                   textAlign: TextAlign.center,
                   style: TextStyle(
                       color: Colors.white,
@@ -614,10 +636,15 @@ class DashboardPageState extends State<DashboardPage> {
           // Tapping the title or the counter adjusts the start date (also
           // editable from the "Végane depuis" row in Paramètres).
           child: GestureDetector(
+            excludeFromSemantics: true,
             onTap: daysSince == null ? null : _pickDate,
-            child: Text(
-              'Végane depuis',
-              style: AppTextStyles.baloo22,
+            child: Semantics(
+              container: true,
+              header: true,
+              child: Text(
+                'Végane depuis',
+                style: AppTextStyles.baloo22,
+              ),
             ),
           ),
         ),
@@ -629,6 +656,7 @@ class DashboardPageState extends State<DashboardPage> {
           )
         else
           IconButton(
+            tooltip: 'Partager mon compteur',
             onPressed: () => showShareHomeDialog(
               context,
               targetDate: _targetDate!,
@@ -672,7 +700,12 @@ class DashboardPageState extends State<DashboardPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Contributions', style: AppTextStyles.baloo22),
+                    Semantics(
+                      container: true,
+                      header: true,
+                      child:
+                          Text('Contributions', style: AppTextStyles.baloo22),
+                    ),
                     Text('Merci pour votre aide précieuse !',
                         style: AppTextStyles.bodyRegular15
                             .copyWith(color: Colors.grey[600])),

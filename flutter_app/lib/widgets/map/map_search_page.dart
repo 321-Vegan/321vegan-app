@@ -13,6 +13,7 @@ import '../../themes/app_text_styles.dart';
 import '../restaurants/restaurant_pin.dart';
 import '../shared/app_background.dart';
 import '../shared/search_field.dart';
+import '../shared/tap_area.dart';
 
 /// Full-page search of the map: places/addresses (Nominatim), plus the
 /// restaurants matching by name when [includeRestaurants]. Pops with the
@@ -164,7 +165,7 @@ class _MapSearchPageState extends State<MapSearchPage> {
     Widget? trailing,
     required VoidCallback onTap,
   }) {
-    return InkWell(
+    return TapArea.ink(
       onTap: onTap,
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: 60.w, vertical: 24.h),

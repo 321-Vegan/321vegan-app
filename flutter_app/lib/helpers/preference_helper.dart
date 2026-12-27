@@ -23,6 +23,12 @@ const List<String> kAvailableAvatars = [
   'cow-2.png'
 ];
 
+String avatarName(String avatar) {
+  if (avatar == 'cow-2.png') return 'Vache mascotte';
+  final name = avatar.split('.').first;
+  return name.isEmpty ? avatar : name[0].toUpperCase() + name.substring(1);
+}
+
 class PreferencesHelper {
   // Local-only save, used by AuthService to avoid circular backend calls
   // during login sync.

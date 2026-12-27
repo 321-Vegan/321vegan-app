@@ -76,7 +76,12 @@ class VeganuaryCertificateButton extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Votre certificat', style: AppTextStyles.baloo22),
+                      Semantics(
+                        container: true,
+                        header: true,
+                        child: Text('Votre certificat',
+                            style: AppTextStyles.baloo22),
+                      ),
                       SizedBox(height: 8.h),
                       Text(
                         'À votre nom, pour fêter ces '

@@ -11,6 +11,7 @@ import '../../themes/app_text_styles.dart';
 import '../shared/app_button.dart';
 import '../shared/info_box.dart';
 import '../shared/page_dots_indicator.dart';
+import '../shared/tap_area.dart';
 
 /// Card illustration, keyed by season — the "poule" mascot dressed for
 /// each season.
@@ -303,7 +304,8 @@ class _ThemeSelectorModalState extends State<ThemeSelectorModal> {
                 style: AppTextStyles.baloo22,
               ),
               const Spacer(),
-              GestureDetector(
+              TapArea(
+                label: 'Fermer',
                 onTap: () => Navigator.pop(context),
                 child: Container(
                   padding: EdgeInsets.all(10.w),
@@ -328,7 +330,8 @@ class _ThemeSelectorModalState extends State<ThemeSelectorModal> {
   Widget _buildAutoThemeToggle(Season currentSeason) {
     final currentTheme = ThemeHelper.getThemeBySeason(currentSeason);
 
-    return GestureDetector(
+    return TapArea(
+      checked: _isAutoTheme,
       onTap: () async {
         if (!_isAutoTheme) {
           // Animate to the current-season page first, then lock auto mode on.
@@ -390,8 +393,22 @@ class _ThemeSelectorModalState extends State<ThemeSelectorModal> {
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
-      child: GestureDetector(
-        onTap: isLocked ? _openSubscriptionPage : null,
+      child: TapArea(
+        isButton: isLocked || !isSelected,
+        selected: isSelected,
+        label: isLocked ? '${theme.name}, verrouillé' : theme.name,
+        hint: isLocked ? "Voir l'abonnement" : null,
+        // An unlocked theme applies once on screen: tapping a card beside
+        // brings it there, for screen readers which can't swipe the pages
+        onTap: isLocked
+            ? _openSubscriptionPage
+            : isSelected
+                ? null
+                : () => _pageController.animateToPage(
+                      index,
+                      duration: const Duration(milliseconds: 400),
+                      curve: Curves.easeInOut,
+                    ),
         child: Container(
           decoration: ShapeDecoration(
             color: isSelected

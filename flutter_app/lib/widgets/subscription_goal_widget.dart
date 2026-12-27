@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../services/api_service.dart';
 import '../themes/app_colors.dart';
 import '../themes/app_shapes.dart';
+import 'shared/tap_area.dart';
 
 /// Community goal progress shown on the premium page (designed for its
 /// green background): yellow bar with the bee marker at the current
@@ -70,7 +71,8 @@ class _SubscriptionGoalWidgetState extends State<SubscriptionGoalWidget>
     final goal = widget.goal;
     final beeSize = 96.w;
 
-    return GestureDetector(
+    return TapArea(
+      isButton: widget.onTap != null,
       onTap: widget.onTap,
       child: Column(
         children: [

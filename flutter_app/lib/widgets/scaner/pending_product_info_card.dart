@@ -23,6 +23,7 @@ class PendingProductInfoCard extends StatelessWidget {
         kAccentYellow,
       ),
       statusLabel: 'En cours de validation',
+      spokenNotes: ScanResultCard.warningsOf(productInfo),
       brandAnswer: productInfo.brandAnswer,
       extraRows: [
         Text(
@@ -54,6 +55,7 @@ class AlreadyScannedProductInfoCard extends StatelessWidget {
         kAccentYellow,
       ),
       statusLabel: 'Déjà envoyé, en cours de validation',
+      spokenNotes: ScanResultCard.warningsOf(productInfo),
       extraRows: [
         Text(
           "Vous avez déjà soumis ce produit. Nous allons vérifier et "

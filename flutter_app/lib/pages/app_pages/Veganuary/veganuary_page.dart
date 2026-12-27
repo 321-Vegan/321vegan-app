@@ -454,27 +454,19 @@ class _VeganuaryPageState extends State<VeganuaryPage>
         Expanded(child: VeganuaryWeekTitle(week: week)),
         SizedBox(width: 30.w),
         // Questions, other vegans: the course's Discord server
-        Semantics(
-          button: true,
+        SquareIconButton.action(
           label: 'Rejoindre le Discord du parcours',
-          excludeSemantics: true,
-          child: SquareIconButton.action(
-            onTap: () => openExternalUrl(
-                context, Uri.parse(VeganuaryService.discordUrl)),
-            shadows: const [],
-            child: Image.asset(VeganuaryService.discordLogo, width: 96.w),
-          ),
+          onTap: () =>
+              openExternalUrl(context, Uri.parse(VeganuaryService.discordUrl)),
+          shadows: const [],
+          child: Image.asset(VeganuaryService.discordLogo, width: 96.w),
         ),
         SizedBox(width: 24.w),
-        Semantics(
-          button: true,
+        SquareIconButton.action(
           label: 'Voir les semaines du parcours',
-          excludeSemantics: true,
-          child: SquareIconButton.action(
-            onTap: _openWeeks,
-            icon: Icons.info_outline,
-            shadows: const [],
-          ),
+          onTap: _openWeeks,
+          icon: Icons.info_outline,
+          shadows: const [],
         ),
       ],
     );

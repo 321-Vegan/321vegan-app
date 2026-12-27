@@ -11,6 +11,7 @@ import '../../../widgets/homepage/b12_reminder_banner.dart';
 import '../../../widgets/shared/app_dialog.dart';
 import '../../../widgets/shared/bottom_sheet_shell.dart';
 import '../../../widgets/shared/info_box.dart';
+import '../../../widgets/shared/tap_area.dart';
 
 /// Streak/monthly/total counts and a per-day calendar — the B12 tracking
 /// view reached from the "Historique B12" row in Paramètres. Shown with:
@@ -163,7 +164,12 @@ class _B12HistorySheetState extends State<B12HistorySheet> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Historique de votre B12', style: AppTextStyles.baloo26),
+                  Semantics(
+                    container: true,
+                    header: true,
+                    child: Text('Historique de votre B12',
+                        style: AppTextStyles.baloo26),
+                  ),
                   SizedBox(height: 8.h),
                   Text(
                     'Suivez l\'historique de vos prises de B12. Touchez un '
@@ -204,7 +210,8 @@ class _B12HistorySheetState extends State<B12HistorySheet> {
     );
     return Row(
       children: [
-        GestureDetector(
+        TapArea(
+          label: 'Mois précédent',
           onTap: _goToPreviousMonth,
           child: Icon(Icons.arrow_back, color: Colors.grey[500], size: 56.sp),
         ),
@@ -215,7 +222,8 @@ class _B12HistorySheetState extends State<B12HistorySheet> {
             style: AppTextStyles.baloo22,
           ),
         ),
-        GestureDetector(
+        TapArea(
+          label: 'Mois suivant',
           onTap: _canGoToNextMonth ? _goToNextMonth : null,
           child: Icon(
             Icons.arrow_forward,
@@ -256,7 +264,8 @@ class _B12HistorySheetState extends State<B12HistorySheet> {
     final today = _dayOnly(DateTime.now());
     return Column(
       children: [
-        _buildWeekdayHeader(),
+        // The days below are read with their weekday
+        ExcludeSemantics(child: _buildWeekdayHeader()),
         SizedBox(height: 8.h),
         GridView.builder(
           shrinkWrap: true,
@@ -286,8 +295,16 @@ class _B12HistorySheetState extends State<B12HistorySheet> {
               child: _buildDayCell(day, date, today),
             );
             // Future days can't be edited — nothing to have taken yet.
-            if (date.isAfter(today)) return cell;
-            return GestureDetector(
+            if (date.isAfter(today)) {
+              return Semantics(
+                container: true,
+                label: _spokenDay(date, today),
+                excludeSemantics: true,
+                child: cell,
+              );
+            }
+            return TapArea(
+              label: _spokenDay(date, today),
               behavior: HitTestBehavior.opaque,
               onTap: () => _editDay(date),
               child: cell,
@@ -296,6 +313,24 @@ class _B12HistorySheetState extends State<B12HistorySheet> {
         ),
       ],
     );
+  }
+
+  /// The day and its mark, both only drawn: "lundi 3 mars, B12 prise".
+  String _spokenDay(DateTime date, DateTime today) {
+    final taken = _historyDays.contains(date);
+    final isToday = date == today;
+    return [
+      DateFormat('EEEE d MMMM', 'fr_FR').format(date),
+      if (isToday) "aujourd'hui",
+      if (taken)
+        'B12 prise'
+      else if (!date.isAfter(today))
+        if (!B12ReminderService.isDueDay(date, _settings))
+          'pas de prise'
+        else
+          isToday ? 'B12 pas encore prise' : 'B12 prévue mais pas prise',
+      if (!taken && _nextIntakeDay == date) 'prochaine prise',
+    ].join(', ');
   }
 
   Widget _buildDayCell(int day, DateTime date, DateTime today) {

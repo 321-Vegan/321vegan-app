@@ -13,6 +13,7 @@ import '../shared/paginated_list_view.dart';
 import '../shared/search_field.dart';
 import 'selection_card.dart';
 import 'selection_page.dart';
+import '../shared/tap_area.dart';
 
 const _pageSize = 20;
 
@@ -63,9 +64,10 @@ class _PublicSelectionsPageState extends State<PublicSelectionsPage> {
         radius: 30.r,
         side: BorderSide(color: selected ? primary : kBorderDefault),
       ),
-      child: InkWell(
+      child: TapArea.ink(
+        selected: selected,
         customBorder: squircleBorder(radius: 30.r),
-        onTap: selected ? null : () => setState(() => _sort = sort),
+        onTap: () => setState(() => _sort = sort),
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: 36.w, vertical: 15.h),
           child: Text(

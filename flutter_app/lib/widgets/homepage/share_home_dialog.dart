@@ -7,6 +7,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:vegan_app/helpers/time_counter/time_counter.dart';
 import 'package:vegan_app/models/seasonal_theme.dart';
 import 'package:vegan_app/themes/app_colors.dart';
 import 'package:vegan_app/themes/app_shapes.dart';
@@ -141,21 +142,29 @@ class _ShareHomeDialogState extends State<ShareHomeDialog> {
                       itemCount: _pageCount,
                       onPageChanged: (index) =>
                           setState(() => _currentPage = index),
-                      itemBuilder: (context, index) => Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 6.w),
-                        child: ClipSmoothRect(
-                          radius: squircleRadius(16),
-                          child: FittedBox(
-                            fit: BoxFit.contain,
-                            child: MediaQuery.withNoTextScaling(
-                              // Transparent: on the dialog's background here
-                              child: RepaintBoundary(
-                                key: _cardKeys[index],
-                                child: ShareHomeCard(
-                                  targetDate: widget.targetDate,
-                                  savings: widget.savings,
-                                  theme: defaultTheme,
-                                  style: _styles[index],
+                      itemBuilder: (context, index) => Semantics(
+                        container: true,
+                        image: true,
+                        label: 'Image ${index + 1} sur $_pageCount : végane '
+                            'depuis ${TimeBreakdown.between(widget.targetDate, DateTime.now()).spoken}, '
+                            'avec votre impact',
+                        excludeSemantics: true,
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 6.w),
+                          child: ClipSmoothRect(
+                            radius: squircleRadius(16),
+                            child: FittedBox(
+                              fit: BoxFit.contain,
+                              child: MediaQuery.withNoTextScaling(
+                                // Transparent: on the dialog's background here
+                                child: RepaintBoundary(
+                                  key: _cardKeys[index],
+                                  child: ShareHomeCard(
+                                    targetDate: widget.targetDate,
+                                    savings: widget.savings,
+                                    theme: defaultTheme,
+                                    style: _styles[index],
+                                  ),
                                 ),
                               ),
                             ),

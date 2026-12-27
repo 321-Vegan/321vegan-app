@@ -106,7 +106,11 @@ class _RestaurantFilterSheetState extends State<_RestaurantFilterSheet> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Filtrer les lieux', style: AppTextStyles.baloo22),
+              Semantics(
+                container: true,
+                header: true,
+                child: Text('Filtrer les lieux', style: AppTextStyles.baloo22),
+              ),
               SizedBox(height: 36.h),
               _switch('100 % végane uniquement', _fullyVeganOnly,
                   (v) => setState(() => _fullyVeganOnly = v)),

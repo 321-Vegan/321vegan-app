@@ -76,6 +76,8 @@ class AppButton extends StatelessWidget {
               height: 20,
               width: 20,
               child: CircularProgressIndicator(
+                // The label is gone: a screen reader still names the button
+                semanticsLabel: '$label, en cours',
                 strokeWidth: 2,
                 valueColor: AlwaysStoppedAnimation<Color>(foregroundColor),
               ),
@@ -92,6 +94,7 @@ class AppButton extends StatelessWidget {
                 if (iconAsset != null) ...[
                   Image.asset(
                     iconAsset!,
+                    excludeFromSemantics: true,
                     width: iconSize,
                     height: iconSize,
                     color: foregroundColor,

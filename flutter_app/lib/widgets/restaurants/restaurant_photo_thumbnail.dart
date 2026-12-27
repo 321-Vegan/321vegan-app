@@ -35,6 +35,7 @@ class RestaurantPhotoThumbnail extends StatelessWidget {
     return PhotoTile(
       image: CachedNetworkImageProvider(photo.url),
       size: size,
+      semanticLabel: 'Photo ${index + 1} sur ${photos.length}',
       radius: 24.r,
       onTap: onTap ?? () => PhotoViewerPage.open(context, photos, index),
       overlays: [

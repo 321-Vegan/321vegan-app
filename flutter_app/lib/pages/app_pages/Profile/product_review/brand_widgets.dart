@@ -5,6 +5,7 @@ import 'package:vegan_app/services/validator_service.dart';
 import 'package:vegan_app/themes/app_colors.dart';
 import 'package:vegan_app/themes/app_shapes.dart';
 import 'package:vegan_app/widgets/shared/search_field.dart';
+import 'package:vegan_app/widgets/shared/tap_area.dart';
 
 class BrandSelect extends StatefulWidget {
   final ValidatorBrand? initialBrand;
@@ -73,7 +74,7 @@ class _BrandSelectState extends State<BrandSelect> {
       child: Row(
         children: [
           Expanded(
-            child: InkWell(
+            child: TapArea.ink(
               customBorder: squircleBorderOnly(
                 topLeft: 12.r,
                 bottomLeft: 12.r,
@@ -104,6 +105,7 @@ class _BrandSelectState extends State<BrandSelect> {
           if (_selected != null) ...[
             Container(width: 1, height: 44.h, color: Colors.grey[200]),
             IconButton(
+              tooltip: 'Retirer la marque',
               icon: Icon(Icons.close, size: 40.sp),
               onPressed: _clear,
               color: Colors.grey[500],
@@ -111,6 +113,7 @@ class _BrandSelectState extends State<BrandSelect> {
           ],
           Container(width: 1, height: 44.h, color: Colors.grey[200]),
           IconButton(
+            tooltip: 'Créer une marque',
             icon: Icon(Icons.add_circle_outline, size: 44.sp),
             onPressed: _openCreate,
             color: primary,
@@ -431,7 +434,10 @@ class _ParentBrandSearchState extends State<_ParentBrandSearch> {
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r)),
             contentPadding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
             suffixIcon: _selected != null
-                ? IconButton(icon: const Icon(Icons.close), onPressed: _clear)
+                ? IconButton(
+                    tooltip: 'Effacer',
+                    icon: const Icon(Icons.close),
+                    onPressed: _clear)
                 : _searching
                     ? Padding(
                         padding: EdgeInsets.all(12.w),
@@ -459,7 +465,7 @@ class _ParentBrandSearchState extends State<_ParentBrandSearch> {
             ),
             child: Column(
               children: _suggestions.map((b) {
-                return InkWell(
+                return TapArea.ink(
                   onTap: () => _select(b),
                   child: Padding(
                     padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),

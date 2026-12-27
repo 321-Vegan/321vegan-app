@@ -152,7 +152,10 @@ class _ProductScoresSectionState extends State<ProductScoresSection> {
       return SizedBox(
         width: 48.w,
         height: 48.w,
-        child: const CircularProgressIndicator(strokeWidth: 2),
+        child: const CircularProgressIndicator(
+          strokeWidth: 2,
+          semanticsLabel: 'Chargement des scores',
+        ),
       );
     }
     final hasScores = _scores != null &&
@@ -160,13 +163,18 @@ class _ProductScoresSectionState extends State<ProductScoresSection> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        GestureDetector(
-          onTap: _showInfoDialog,
-          child: ScoreBadges(
-            nutriscoreGrade: _scores?.nutriscoreGrade,
-            ecoscoreGrade: _scores?.ecoscoreGrade,
-            scale: 0.75,
-            direction: Axis.vertical,
+        Semantics(
+          container: true,
+          button: true,
+          hint: 'En savoir plus sur les scores',
+          child: GestureDetector(
+            onTap: _showInfoDialog,
+            child: ScoreBadges(
+              nutriscoreGrade: _scores?.nutriscoreGrade,
+              ecoscoreGrade: _scores?.ecoscoreGrade,
+              scale: 0.75,
+              direction: Axis.vertical,
+            ),
           ),
         ),
         if (hasScores) const ScoresSource(),
@@ -177,38 +185,46 @@ class _ProductScoresSectionState extends State<ProductScoresSection> {
   /// Blurred fake badges with a "Débloquer" pill overlaid on top — same
   /// pattern as the scan-history page's score paywall.
   Widget _buildLockedOverlay() {
-    return GestureDetector(
+    // The badges behind the blur are fake: never read out.
+    return Semantics(
+      container: true,
+      button: true,
+      label: 'Débloquer les scores',
       onTap: _openSubscriptionPage,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          ImageFiltered(
-            imageFilter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
-            child: const IgnorePointer(
-              child: ScoreBadges(
-                nutriscoreGrade: 'a',
-                ecoscoreGrade: 'a-plus',
-                scale: 0.75,
-                direction: Axis.vertical,
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: _openSubscriptionPage,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            ImageFiltered(
+              imageFilter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
+              child: const IgnorePointer(
+                child: ScoreBadges(
+                  nutriscoreGrade: 'a',
+                  ecoscoreGrade: 'a-plus',
+                  scale: 0.75,
+                  direction: Axis.vertical,
+                ),
               ),
             ),
-          ),
-          Container(
-            padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
-            decoration: ShapeDecoration(
-              color: kAccentYellow,
-              shape: squircleBorder(radius: 30.r),
-            ),
-            child: Text(
-              'Débloquer',
-              style: TextStyle(
-                fontSize: 28.sp,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
+            Container(
+              padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
+              decoration: ShapeDecoration(
+                color: kAccentYellow,
+                shape: squircleBorder(radius: 30.r),
+              ),
+              child: Text(
+                'Débloquer',
+                style: TextStyle(
+                  fontSize: 28.sp,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

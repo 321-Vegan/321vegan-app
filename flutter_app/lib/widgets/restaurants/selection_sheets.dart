@@ -16,6 +16,7 @@ import '../shared/form_error_banner.dart';
 import '../shared/sheet_option_tile.dart';
 import 'selection_card.dart';
 import 'selection_editor_page.dart';
+import '../shared/tap_area.dart';
 
 /// Same limits as the API (app/schemas/restaurant_selection.py), but the
 /// note: shorter here, a few lines on the selection page.
@@ -140,7 +141,8 @@ class _SendSelectionSheetState extends State<_SendSelectionSheet> {
           radius: 30.r,
           side: BorderSide(color: selected ? primary : kBorderDefault),
         ),
-        child: InkWell(
+        child: TapArea.ink(
+          selected: selected,
           customBorder: squircleBorder(radius: 30.r),
           onTap: _isSending ? null : () => _setMode(byCode),
           child: Padding(
@@ -411,7 +413,8 @@ class _AddToSelectionSheetState extends State<_AddToSelectionSheet> {
         color: Colors.white,
         shape: squircleBorder(
             radius: 36.r, side: const BorderSide(color: kBorderDefault)),
-        child: InkWell(
+        child: TapArea.ink(
+          checked: checked,
           customBorder: squircleBorder(radius: 36.r),
           onTap: _busy.contains(selection.id) ? null : () => _toggle(selection),
           child: Padding(
@@ -462,7 +465,12 @@ class _AddToSelectionSheetState extends State<_AddToSelectionSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Ajouter à une sélection', style: AppTextStyles.baloo22),
+              Semantics(
+                container: true,
+                header: true,
+                child: Text('Ajouter à une sélection',
+                    style: AppTextStyles.baloo22),
+              ),
               SizedBox(height: 36.h),
               if (_hasError)
                 Padding(
