@@ -119,10 +119,11 @@ class _MapPageState extends State<MapPage> with SingleTickerProviderStateMixin {
     if (!found && mounted) setState(() => _highlightSavedButton = true);
   }
 
-  /// Counts a meaningful map action for non-subscribers and, once enough
-  /// have piled up, invites them to subscribe (same flow as the scan page).
+  /// Counts a meaningful map action for logged-in non-subscribers and, once
+  /// enough have piled up, invites them to subscribe (same flow as the scan
+  /// page). Logged out, the offer could only ask them to sign in first.
   Future<void> _trackMapAction() async {
-    if (SubscriptionService.isSubscribed) return;
+    if (!AuthService.isLoggedIn || SubscriptionService.isSubscribed) return;
     final shouldPrompt =
         await PreferencesHelper.incrementMapMembershipActionCount();
     if (shouldPrompt) _showMembershipPromptAfterDelay();

@@ -119,7 +119,11 @@ class AnalyticsService {
     if (Platform.isAndroid) {
       final android = await DeviceInfoPlugin().androidInfo;
       final version = major(android.version.release);
-      return 'Mozilla/5.0 (Linux; Android $version${tablet ? '' : '; Mobile'})';
+      // Chrome's reduced user agent (« K » in place of the model): Matomo
+      // needs its form to tell a phone from a tablet. A fake Chrome version.
+      return 'Mozilla/5.0 (Linux; Android $version; K) AppleWebKit/537.36 '
+          '(KHTML, like Gecko) Chrome/0.0.0.0 '
+          '${tablet ? '' : 'Mobile '}Safari/537.36';
     }
     return 'Mozilla/5.0';
   }
@@ -293,6 +297,43 @@ class AnalyticsService {
 /// (`SettingsPage`...) or their [RouteSettings.name] when given: the app's
 /// routes have none. Sheets and dialogs count as time on the page below.
 class AnalyticsRouteObserver extends RouteObserver<ModalRoute<dynamic>> {
+  /// The title of each page in Matomo; its address keeps the widget's name
+  /// (`/page/SettingsPage`). A page missing here shows its widget's name.
+  static const _titles = {
+    'OnboardingPage': 'Bienvenue',
+    'SettingsPage': 'Paramètres',
+    'SubscriptionPage': 'Abonnement',
+    'AvatarSelectionPage': "Choix de l'avatar",
+    'RemerciementsPage': 'Remerciements',
+    'ScanHistoryPage': 'Historique des scans',
+    'SentProductsPage': 'Produits envoyés',
+    'ErrorReportsPage': 'Signalements',
+    'MyContributionsPage': 'Mes contributions',
+    'ProductReviewPage': 'Vérification des produits',
+    'B12InfoPage': 'B12 : informations',
+    'VegandexPage': 'Vegandex',
+    'VegandexCategoryPage': 'Vegandex : catégorie',
+    'PartnersPage': 'Partenaires',
+    'PhotoViewerPage': 'Photo en grand',
+    'RestaurantDetailPage': 'Fiche restaurant',
+    'MapSearchPage': 'Carte : recherche',
+    'MapFilterPage': 'Carte : filtres',
+    'MapRestaurantListPage': 'Carte : liste des restaurants',
+    'CreateRestaurantPage': 'Lieu : formulaire',
+    'PinPickerPage': "Lieu : choix de l'emplacement",
+    'StopEditorPage': 'Lieu : arrêt du food truck',
+    'SavedRestaurantsPage': 'Lieux enregistrés',
+    'SelectionPage': 'Sélection',
+    'SelectionMapPage': 'Sélection : carte',
+    'SelectionEditorPage': 'Sélection : édition',
+    '_RestaurantPickerPage': "Sélection : choix d'un lieu",
+    'PublicSelectionsPage': 'Sélections publiques',
+    'VeganuaryDayPage': 'Parcours : jour',
+    'VeganuaryRecipePage': 'Parcours : recette',
+    'VeganuaryWeeksPage': 'Parcours : semaines',
+    'VeganuaryWeekRecapPage': 'Parcours : récap de la semaine',
+  };
+
   @override
   void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
     super.didPush(route, previousRoute);
@@ -327,7 +368,7 @@ class AnalyticsRouteObserver extends RouteObserver<ModalRoute<dynamic>> {
       if (!pushed) AnalyticsService.backTo(name);
       return;
     }
-    AnalyticsService.screen(name);
+    AnalyticsService.screen(_titles[name] ?? name, path: '/page/$name');
   }
 
   static String? _nameOf(PageRoute<dynamic> route) {
