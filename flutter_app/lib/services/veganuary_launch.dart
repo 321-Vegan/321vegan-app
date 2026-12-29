@@ -5,6 +5,8 @@ import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api_service.dart';
+import 'language_service.dart';
+import 'notification_service.dart';
 import 'veganuary_reminder_service.dart';
 
 /// When the Veganuary opens: before, its tab shows a teaser instead. The
@@ -26,6 +28,21 @@ class VeganuaryLaunch {
   /// open at midnight, or back to it after).
   static final ValueNotifier<bool> isOpen = ValueNotifier(false);
 
+  static const String _inFrenchKey = 'veganuary_in_french';
+
+  /// The app is in English and the user chose to follow the course anyway,
+  /// in French.
+  static final ValueNotifier<bool> inFrench = ValueNotifier(false);
+
+  /// The course's content is only in French: in English, its tab says so, and
+  /// nothing leads to it (news, reminders), until [continueInFrench].
+  static bool get awaitsTranslation =>
+      LanguageService.isEnglish && !inFrench.value;
+
+  /// What decides what the course's tab shows.
+  static final Listenable changes =
+      Listenable.merge([isOpen, inFrench, LanguageService.locale]);
+
   static Timer? _timer;
   static AppLifecycleListener? _lifecycle;
 
@@ -35,6 +52,10 @@ class VeganuaryLaunch {
     final prefs = await SharedPreferences.getInstance();
     _opensAt =
         DateTime.tryParse(prefs.getString(_opensAtKey) ?? '') ?? defaultOpensAt;
+    inFrench.value = prefs.getBool(_inFrenchKey) ?? false;
+    LanguageService.locale
+      ..removeListener(_rescheduleReminders)
+      ..addListener(_rescheduleReminders);
     // Timers don't run while the app is in the background; the date may
     // have changed on the API meanwhile
     _lifecycle ??= AppLifecycleListener(onResume: () {
@@ -65,6 +86,21 @@ class VeganuaryLaunch {
     }
   }
 
+  static Future<void> continueInFrench() async {
+    inFrench.value = true;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_inFrenchKey, true);
+    _rescheduleReminders();
+  }
+
+  /// None while the course [awaitsTranslation]. At startup, main.dart does
+  /// it once the notifications are ready.
+  static void _rescheduleReminders() {
+    if (!NotificationService.timezoneReady) return;
+    unawaited(VeganuaryReminderService.reschedule());
+    unawaited(VeganuaryReminderService.rescheduleOpeningReminder());
+  }
+
   static void _update() {
     _timer?.cancel();
     final now = DateTime.now();
@@ -76,4 +112,10 @@ class VeganuaryLaunch {
   static String get opensAtLabel => DateFormat('d MMMM', 'fr_FR')
       .format(_opensAt)
       .replaceFirst(RegExp(r'^1 '), '1er ');
+
+  /// [opensAtLabel] in the app's language, for the pages in English that
+  /// announce the course.
+  static String get opensAtText => LanguageService.isEnglish
+      ? DateFormat('d MMMM', LanguageService.formatLocale).format(_opensAt)
+      : opensAtLabel;
 }

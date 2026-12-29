@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
+import 'package:vegan_app/services/language_service.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../../models/b12_reminder_settings.dart';
 import '../../../services/analytics_service.dart';
 import '../../../services/b12_reminder_service.dart';
@@ -110,10 +112,10 @@ class _B12HistorySheetState extends State<B12HistorySheet> {
     await _load(showSpinner: false);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Bien reçu !'),
+      SnackBar(
+        content: Text(context.l10n.b12Recorded),
         backgroundColor: kSemanticSuccess,
-        duration: Duration(seconds: 2),
+        duration: const Duration(seconds: 2),
       ),
     );
   }
@@ -123,15 +125,15 @@ class _B12HistorySheetState extends State<B12HistorySheet> {
   Future<void> _editDay(DateTime date) async {
     final taken = _historyDays.contains(date);
     final label = date == _dayOnly(DateTime.now())
-        ? 'aujourd\'hui'
-        : 'le ${DateFormat('EEEE d MMMM', 'fr_FR').format(date)}';
+        ? context.l10n.dayToday
+        : context.l10n.b12OnDate(DateFormat('EEEE d MMMM', LanguageService.formatLocale).format(date));
     final confirmed = await AppDialog.confirm(
       context,
-      title: taken ? 'Retirer cette prise ?' : 'Ajouter une prise ?',
+      title: taken ? context.l10n.b12RemoveTitle : context.l10n.b12AddTitle,
       message: taken
-          ? 'La prise de B12 $label sera retirée de votre historique.'
-          : 'Indiquer que vous avez pris votre B12 $label.',
-      confirmLabel: taken ? 'Retirer' : 'J\'ai pris ma B12',
+          ? context.l10n.b12RemoveMessage(label)
+          : context.l10n.b12AddMessage(label),
+      confirmLabel: taken ? context.l10n.commonRemove : context.l10n.b12Taken,
       destructive: taken,
     );
     if (!confirmed) return;
@@ -145,7 +147,7 @@ class _B12HistorySheetState extends State<B12HistorySheet> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(taken ? 'Prise retirée' : 'Bien reçu !'),
+        content: Text(taken ? context.l10n.b12Removed : context.l10n.b12Recorded),
         backgroundColor: kSemanticSuccess,
         duration: const Duration(seconds: 2),
       ),
@@ -167,13 +169,12 @@ class _B12HistorySheetState extends State<B12HistorySheet> {
                   Semantics(
                     container: true,
                     header: true,
-                    child: Text('Historique de votre B12',
+                    child: Text(context.l10n.b12HistoryTitle,
                         style: AppTextStyles.baloo26),
                   ),
                   SizedBox(height: 8.h),
                   Text(
-                    'Suivez l\'historique de vos prises de B12. Touchez un '
-                    'jour pour ajouter ou retirer une prise.',
+                    context.l10n.b12HistoryMessage,
                     style: TextStyle(fontSize: 40.sp, color: Colors.grey[600]),
                   ),
                   SizedBox(height: AppSpacing.section),
@@ -184,8 +185,7 @@ class _B12HistorySheetState extends State<B12HistorySheet> {
                   if (_settings.enabled && _nextIntake != null) ...[
                     InfoBox(
                       iconAsset: 'lib/assets/images/icons/info-circle.webp',
-                      text: 'Prochaine prise : '
-                          '${_capitalizeFr(B12ReminderService.relativeDayLabel(_nextIntake!))}.',
+                      text: context.l10n.b12NextDose(_capitalizeFr(B12ReminderService.relativeDayLabel(_nextIntake!))),
                     ),
                     SizedBox(height: AppSpacing.section),
                   ],
@@ -206,12 +206,12 @@ class _B12HistorySheetState extends State<B12HistorySheet> {
 
   Widget _buildMonthNav() {
     final label = _capitalizeFr(
-      DateFormat('MMMM yyyy', 'fr_FR').format(_visibleMonth),
+      DateFormat('MMMM yyyy', LanguageService.formatLocale).format(_visibleMonth),
     );
     return Row(
       children: [
         TapArea(
-          label: 'Mois précédent',
+          label: context.l10n.monthPrevious,
           onTap: _goToPreviousMonth,
           child: Icon(Icons.arrow_back, color: Colors.grey[500], size: 56.sp),
         ),
@@ -223,7 +223,7 @@ class _B12HistorySheetState extends State<B12HistorySheet> {
           ),
         ),
         TapArea(
-          label: 'Mois suivant',
+          label: context.l10n.monthNext,
           onTap: _canGoToNextMonth ? _goToNextMonth : null,
           child: Icon(
             Icons.arrow_forward,
@@ -320,16 +320,16 @@ class _B12HistorySheetState extends State<B12HistorySheet> {
     final taken = _historyDays.contains(date);
     final isToday = date == today;
     return [
-      DateFormat('EEEE d MMMM', 'fr_FR').format(date),
-      if (isToday) "aujourd'hui",
+      DateFormat('EEEE d MMMM', LanguageService.formatLocale).format(date),
+      if (isToday) context.l10n.dayToday,
       if (taken)
-        'B12 prise'
+        context.l10n.b12DayTaken
       else if (!date.isAfter(today))
         if (!B12ReminderService.isDueDay(date, _settings))
-          'pas de prise'
+          context.l10n.b12DayNone
         else
-          isToday ? 'B12 pas encore prise' : 'B12 prévue mais pas prise',
-      if (!taken && _nextIntakeDay == date) 'prochaine prise',
+          isToday ? context.l10n.b12DayNotYet : context.l10n.b12DayMissed,
+      if (!taken && _nextIntakeDay == date) context.l10n.b12DayNext,
     ].join(', ');
   }
 
@@ -430,15 +430,15 @@ class _B12HistorySheetState extends State<B12HistorySheet> {
       children: [
         Expanded(
           child: _statColumn('lib/assets/images/icons/award-line.webp',
-              '$_streak', 'd\'affilée'),
+              '$_streak', context.l10n.b12Streak),
         ),
         Expanded(
           child: _statColumn('lib/assets/images/icons/calendar.webp',
-              '$_monthCount', 'ce mois-ci'),
+              '$_monthCount', context.l10n.b12ThisMonth),
         ),
         Expanded(
           child: _statColumn('lib/assets/images/icons/clipboard-check.webp',
-              '$_historyCount', 'au total'),
+              '$_historyCount', context.l10n.b12Total),
         ),
       ],
     );

@@ -1,3 +1,5 @@
+import 'package:vegan_app/l10n/l10n.dart';
+
 class ValidatorBrand {
   final int id;
   final String name;
@@ -99,7 +101,7 @@ class ProductLock {
 
   factory ProductLock.fromJson(Map<String, dynamic> json) {
     return ProductLock(
-      lockedBy: json['locked_by'] as String? ?? 'un·e autre contributeur·ice',
+      lockedBy: json['locked_by'] as String? ?? l10n.checkSomeone,
       lockedAt: json['locked_at'] != null
           ? DateTime.tryParse(json['locked_at'] as String)
           : null,

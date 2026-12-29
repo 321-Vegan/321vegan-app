@@ -1,5 +1,6 @@
 import 'dart:io' show File;
 import 'package:dio/dio.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../models/restaurants/restaurant.dart';
 import '../models/restaurants/restaurant_review.dart';
 import '../models/restaurants/restaurant_selection.dart';
@@ -226,31 +227,31 @@ class RestaurantApiService {
 
   /// Why a photo upload failed, in words for the user.
   static String _photoErrorMessage(Object error) {
-    if (error is! DioException) return 'Erreur inattendue.';
+    if (error is! DioException) return l10n.errorUnexpected;
     switch (error.type) {
       case DioExceptionType.connectionError:
-        return 'Pas de connexion internet.';
+        return l10n.errorOffline;
       case DioExceptionType.connectionTimeout:
       case DioExceptionType.sendTimeout:
       case DioExceptionType.receiveTimeout:
-        return 'Connexion trop lente, l\'envoi n\'a pas abouti.';
+        return l10n.errorSlow;
       default:
         break;
     }
     final status = error.response?.statusCode;
     // Refused by the web server in front of the API (its limit is lower
     // than the API's 5 MB)
-    if (status == 413) return 'Photo trop lourde pour le serveur.';
+    if (status == 413) return l10n.errorPhotoServer;
     final detail = _errorMessage(error) ?? '';
     if (detail.contains('format')) {
-      return 'Format non pris en charge (JPG, PNG ou WebP).';
+      return l10n.errorPhotoFormat;
     }
     if (detail.contains('too large')) {
-      return 'Photo trop lourde (5 Mo maximum).';
+      return l10n.errorPhotoSize;
     }
     return status != null
-        ? 'Erreur du serveur ($status).'
-        : 'Erreur inattendue.';
+        ? l10n.errorServer(status.toString())
+        : l10n.errorUnexpected;
   }
 
   /// Adds a place or menu photo ([RestaurantPhoto.kindPlace] /
@@ -280,7 +281,7 @@ class RestaurantApiService {
       }
       return (
         ok: false,
-        error: 'Erreur du serveur (${response.statusCode}).',
+        error: l10n.errorServer(response.statusCode.toString()),
         photoId: null,
       );
     } catch (e) {

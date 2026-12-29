@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../themes/app_colors.dart';
 import '../../themes/app_shapes.dart';
 
@@ -133,7 +134,7 @@ class _SearchFieldState extends State<SearchField> {
           suffixIcon: widget.trailing ??
               (widget.controller.text.isNotEmpty
                   ? IconButton(
-                      tooltip: 'Effacer la recherche',
+                      tooltip: context.l10n.searchClear,
                       icon: Icon(Icons.clear, size: widget.clearIconSize.sp),
                       onPressed: _clear,
                     )

@@ -1,6 +1,7 @@
 import 'dart:io' show File;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../themes/app_colors.dart';
 import '../../themes/app_shapes.dart';
 import 'photo_source_sheet.dart';
@@ -46,7 +47,7 @@ class PickedPhotosRow extends StatelessWidget {
             image: FileImage(photo),
             size: size,
             featured: photo == featured,
-            semanticLabel: 'Photo ${index + 1}',
+            semanticLabel: context.l10n.photoNumber(index + 1),
             onTap: enabled && onFeaturedChanged != null
                 ? () => onFeaturedChanged!(photo)
                 : null,
@@ -58,7 +59,7 @@ class PickedPhotosRow extends StatelessWidget {
                   child: Semantics(
                     container: true,
                     button: true,
-                    label: 'Retirer la photo ${index + 1}',
+                    label: context.l10n.photoRemoveNumber(index + 1),
                     child: GestureDetector(
                       onTap: () => onChanged([...photos]..remove(photo)),
                       child: Container(
@@ -80,7 +81,7 @@ class PickedPhotosRow extends StatelessWidget {
             container: true,
             button: true,
             enabled: enabled,
-            label: 'Ajouter une photo',
+            label: context.l10n.photoAdd,
             child: GestureDetector(
               onTap: enabled ? () => _add(context) : null,
               child: Container(

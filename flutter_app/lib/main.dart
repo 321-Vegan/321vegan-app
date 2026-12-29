@@ -8,13 +8,14 @@ import 'package:vegan_app/widgets/shared/update_dialog.dart';
 import 'package:flutter/material.dart';
 import 'helpers/first_time_launch.dart';
 import 'helpers/preference_helper.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'l10n/l10n.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'services/analytics_service.dart';
 import 'services/auth_service.dart';
 import 'services/b12_reminder_service.dart';
 import 'services/deep_link_service.dart';
+import 'services/language_service.dart';
 import 'services/notification_service.dart';
 import 'services/anniversary_service.dart';
 import 'services/veganuary_launch.dart';
@@ -43,6 +44,9 @@ void main() async {
   // Beta tests only: the Veganuary tab open before its opening date
   VeganuaryLaunch.openRightAway =
       dotenv.env['VEGANUARY_OPEN_RIGHT_AWAY'] == 'true';
+  // While the translation is under way: English on phones not in French
+  LanguageService.englishEnabled = dotenv.env['ENGLISH_ENABLED'] == 'true';
+  await LanguageService.init();
   await VeganuaryLaunch.init();
   await DatabaseHelper.instance.database;
   await DatabaseHelper.instance.cosmeticsDatabase;
@@ -193,13 +197,37 @@ class MyAppState extends State<MyApp> {
     // a premium theme provisionally shown as the default now applies — and
     // vice-versa on a confirmed downgrade.
     SubscriptionService.revision.addListener(_loadTheme);
+    LanguageService.locale.addListener(_onLanguageChanged);
   }
 
   @override
   void dispose() {
     SubscriptionService.revision.removeListener(_loadTheme);
+    LanguageService.locale.removeListener(_onLanguageChanged);
     _lifecycleListener.dispose();
     super.dispose();
+  }
+
+  /// Rebuilds every page, also what reads the texts without a context
+  /// (global `l10n`): it doesn't know the language changed.
+  void _onLanguageChanged() {
+    void rebuild(Element element) {
+      element.markNeedsBuild();
+      element.visitChildren(rebuild);
+    }
+
+    setState(() {});
+    (context as Element).visitChildren(rebuild);
+    unawaited(_translateNotifications());
+  }
+
+  /// The reminders are planned with their text: planned again in the new
+  /// language. At startup, [_initDeferred] does it.
+  static Future<void> _translateNotifications() async {
+    if (!NotificationService.timezoneReady) return;
+    await NotificationService().onLanguageChanged();
+    await B12ReminderService.reschedule();
+    await AnniversaryService.rescheduleIfNeeded();
   }
 
   Future<void> _loadTheme() async {
@@ -254,13 +282,11 @@ class MyAppState extends State<MyApp> {
             value: _overlayStyle,
             child: child!,
           ),
-          localizationsDelegates: const [
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
+          locale: LanguageService.current,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: const [
-            Locale('fr', 'FR'),
+            LanguageService.french,
+            LanguageService.english,
           ],
         ),
       ),

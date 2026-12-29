@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../models/user.dart';
 import '../../pages/app_pages/Profile/subscription_page.dart';
 import '../../services/auth_service.dart';
@@ -95,16 +96,16 @@ class _ProfileSheetState extends State<_ProfileSheet> {
         _nickname = result.data!.nickname;
         _newNickname.text = _nickname;
       } else {
-        _nicknameError = result.error ?? 'Erreur lors de la mise à jour';
+        _nicknameError = result.error ?? context.l10n.avatarFailed;
       }
     });
-    if (result.isSuccess) _showSuccess('Pseudo mis à jour');
+    if (result.isSuccess) _showSuccess(context.l10n.nicknameUpdated);
   }
 
   Future<void> _copy() async {
     await Clipboard.setData(ClipboardData(text: _code));
     if (!mounted) return;
-    _showSuccess('Code ami copié');
+    _showSuccess(context.l10n.friendCodeCopied);
   }
 
   void _customize() {
@@ -147,11 +148,11 @@ class _ProfileSheetState extends State<_ProfileSheet> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Pseudo', style: AppTextStyles.bodyBold15),
+        Text(context.l10n.settingsNickname, style: AppTextStyles.bodyBold15),
         SizedBox(height: 6.h),
         AppTextField(
           controller: _newNickname,
-          hintText: 'Nouveau pseudo',
+          hintText: context.l10n.nicknameNew,
           enabled: !_isSavingNickname,
           textCapitalization: TextCapitalization.words,
         ),
@@ -162,7 +163,7 @@ class _ProfileSheetState extends State<_ProfileSheet> {
         if (nickname.isNotEmpty && nickname != _nickname) ...[
           SizedBox(height: 24.h),
           AppButton(
-            label: 'Enregistrer',
+            label: context.l10n.commonSave,
             backgroundColor: Theme.of(context).colorScheme.primary,
             isLoading: _isSavingNickname,
             onPressed: _saveNickname,
@@ -181,7 +182,7 @@ class _ProfileSheetState extends State<_ProfileSheet> {
       color: primary.withValues(alpha: 0.08),
       shape: shape,
       child: TapArea.ink(
-        label: 'Copier le code ${_code.split('').join(' ')}',
+        label: context.l10n.friendCodeCopySpoken(_code.split('').join(' ')),
         customBorder: shape,
         onTap: _isEditingCode ? null : _copy,
         child: Padding(
@@ -204,7 +205,7 @@ class _ProfileSheetState extends State<_ProfileSheet> {
                 Icons.copy_rounded,
                 size: iconSize,
                 color: _isEditingCode ? Colors.transparent : primary,
-                semanticLabel: 'Copier',
+                semanticLabel: context.l10n.commonCopy,
               ),
             ],
           ),
@@ -218,7 +219,7 @@ class _ProfileSheetState extends State<_ProfileSheet> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Nouveau code ami', style: AppTextStyles.bodyBold15),
+        Text(context.l10n.friendCodeNew, style: AppTextStyles.bodyBold15),
         SizedBox(height: 6.h),
         AppTextField(
           controller: _newCode,
@@ -232,7 +233,7 @@ class _ProfileSheetState extends State<_ProfileSheet> {
           ],
         ),
         SizedBox(height: 6.h),
-        Text('De 4 à 16 lettres, chiffres ou « _ ».',
+        Text(context.l10n.friendCodeRule,
             style:
                 AppTextStyles.bodyRegular13.copyWith(color: Colors.grey[600])),
         if (_codeError != null) ...[
@@ -244,7 +245,7 @@ class _ProfileSheetState extends State<_ProfileSheet> {
           children: [
             Expanded(
               child: AppButton(
-                label: 'Annuler',
+                label: context.l10n.commonCancel,
                 backgroundColor: Colors.white,
                 foregroundColor: kTextPrimary,
                 borderColor: kBorderDefault,
@@ -259,7 +260,7 @@ class _ProfileSheetState extends State<_ProfileSheet> {
             SizedBox(width: 24.w),
             Expanded(
               child: AppButton(
-                label: 'Enregistrer',
+                label: context.l10n.commonSave,
                 backgroundColor: Theme.of(context).colorScheme.primary,
                 isLoading: _isSavingCode,
                 onPressed: _friendCodePattern.hasMatch(code) && code != _code
@@ -277,11 +278,10 @@ class _ProfileSheetState extends State<_ProfileSheet> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Code ami', style: AppTextStyles.bodyBold15),
+        Text(context.l10n.friendCode, style: AppTextStyles.bodyBold15),
         SizedBox(height: 6.h),
         Text(
-          'Donnez-le à vos proches pour qu\'iels vous envoient '
-          'leurs sélections de lieux.',
+          context.l10n.friendCodeMessage,
           style: AppTextStyles.bodyRegular13.copyWith(color: Colors.grey[600]),
         ),
         SizedBox(height: 24.h),
@@ -291,7 +291,7 @@ class _ProfileSheetState extends State<_ProfileSheet> {
           _buildCodeEditor()
         else
           AppButton(
-            label: 'Personnaliser mon code',
+            label: context.l10n.friendCodeCustom,
             icon: Icons.edit_rounded,
             backgroundColor: Theme.of(context).colorScheme.primary,
             trailing: const PremiumBadge(size: 20),
@@ -321,7 +321,7 @@ class _ProfileSheetState extends State<_ProfileSheet> {
                   Semantics(
                     container: true,
                     header: true,
-                    child: Text('Mon profil', style: AppTextStyles.baloo22),
+                    child: Text(context.l10n.profileTitle, style: AppTextStyles.baloo22),
                   ),
                   SizedBox(height: 36.h),
                   _buildNickname(),

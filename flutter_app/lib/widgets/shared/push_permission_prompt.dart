@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
+import '../../l10n/l10n.dart';
 import '../../services/push_notification_service.dart';
 import 'app_dialog.dart';
 import 'icon_snack_bar.dart';
@@ -21,12 +22,11 @@ Future<void> offerPushNotifications(BuildContext context) async {
     context: context,
     builder: (ctx) => AppDialog(
       image: 'lib/assets/images/characters/cow-ok.webp',
-      title: 'Être notifié quand l\'équipe répond ?',
-      message:
-          'Vous recevrez une notification dès que votre signalement est traité.',
-      primaryLabel: 'Oui',
+      title: ctx.l10n.pushOfferTitle,
+      message: ctx.l10n.pushOfferMessage,
+      primaryLabel: ctx.l10n.commonYes,
       onPrimary: () => Navigator.of(ctx).pop(true),
-      secondaryLabel: 'Plus tard',
+      secondaryLabel: ctx.l10n.commonLater,
       onSecondary: () => Navigator.of(ctx).pop(false),
     ),
   );
@@ -48,9 +48,9 @@ void showPushBlockedSnackBar(BuildContext context) {
     ..hideCurrentSnackBar()
     ..showSnackBar(iconSnackBar(
       icon: Icons.notifications_off_outlined,
-      message: 'Notifications bloquées dans les réglages du téléphone',
+      message: context.l10n.pushBlocked,
       color: Colors.grey.shade800,
-      actionLabel: 'Réglages',
+      actionLabel: context.l10n.pushBlockedButton,
       onAction: () {
         messenger.hideCurrentSnackBar();
         openAppSettings();

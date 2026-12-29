@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../../helpers/preference_helper.dart';
 import '../../../models/veganuary/veganuary_rat.dart';
 import '../../../services/auth_service.dart';
@@ -103,7 +104,7 @@ class _AvatarSelectionPageState extends State<AvatarSelectionPage> {
       setState(() => _isSaving = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(result.error ?? 'Erreur lors de la mise à jour'),
+          content: Text(result.error ?? context.l10n.avatarFailed),
           backgroundColor: kSemanticError,
         ),
       );
@@ -116,7 +117,7 @@ class _AvatarSelectionPageState extends State<AvatarSelectionPage> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          title: Text('Avatar', style: AppTextStyles.baloo22),
+          title: Text(context.l10n.avatarTitle, style: AppTextStyles.baloo22),
           centerTitle: true,
           backgroundColor: Colors.transparent,
           elevation: 0,
@@ -130,15 +131,13 @@ class _AvatarSelectionPageState extends State<AvatarSelectionPage> {
                   padding: EdgeInsets.fromLTRB(
                       AppSpacing.pageHorizontal, 8.h, AppSpacing.pageHorizontal, 32.h),
                   children: [
-                    const InfoBox(
-                      text: 'Illustrations par '
-                          '@vilainevegane.illustration, '
-                          '@kodasmarket.art et @ancielouille.',
+                    InfoBox(
+                      text: context.l10n.avatarCredit,
                       icon: Icons.favorite,
                     ),
                     SizedBox(height: AppSpacing.item),
                     SettingsToggleTile(
-                      title: 'Avatar aléatoire à chaque visite',
+                      title: context.l10n.avatarRandom,
                       value: _randomEnabled,
                       onChanged: _isSaving ? (_) {} : _toggleRandom,
                     ),
@@ -162,13 +161,12 @@ class _AvatarSelectionPageState extends State<AvatarSelectionPage> {
                         return TapArea(
                           selected: isSelected,
                           label: locked
-                              ? '${avatarName(avatar)}, verrouillé'
+                              ? context.l10n.lockedSpoken(avatarName(avatar))
                               : avatarName(avatar),
                           onTap: () => locked
                               ? showInfoSnackBar(
                                   context,
-                                  'Terminez le Parcours 321 Vegan pour le '
-                                  'débloquer.',
+                                  context.l10n.avatarRatLocked,
                                 )
                               : _selectAvatar(avatar),
                           child: Container(

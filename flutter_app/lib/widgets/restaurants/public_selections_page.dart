@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../models/restaurants/restaurant_selection.dart';
 import '../../services/restaurant_api_service.dart';
 import '../../themes/app_colors.dart';
@@ -86,7 +87,7 @@ class _PublicSelectionsPageState extends State<PublicSelectionsPage> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          title: Text('Coups de 🖤 de la communauté', style: AppTextStyles.baloo22),
+          title: Text(context.l10n.publicListsTitle, style: AppTextStyles.baloo22),
           centerTitle: true,
           backgroundColor: Colors.transparent,
           elevation: 0,
@@ -105,16 +106,16 @@ class _PublicSelectionsPageState extends State<PublicSelectionsPage> {
                   children: [
                     SearchField(
                       controller: _query,
-                      hintText: 'Rechercher par titre',
+                      hintText: context.l10n.publicListsSearch,
                       onChanged: _onQueryChanged,
                       textInputAction: TextInputAction.search,
                     ),
                     SizedBox(height: 24.h),
                     Row(
                       children: [
-                        _sortChip(SelectionSort.popular, 'Populaires'),
+                        _sortChip(SelectionSort.popular, context.l10n.publicListsPopular),
                         SizedBox(width: 18.w),
-                        _sortChip(SelectionSort.recent, 'Récentes'),
+                        _sortChip(SelectionSort.recent, context.l10n.publicListsRecent),
                       ],
                     ),
                   ],
@@ -130,14 +131,12 @@ class _PublicSelectionsPageState extends State<PublicSelectionsPage> {
                       page: page,
                       pageSize: _pageSize),
                   emptyTitle: _search.isEmpty
-                      ? 'Aucune sélection publique'
-                      : 'Aucune sélection trouvée',
+                      ? context.l10n.publicListsNone
+                      : context.l10n.publicListsNotFound,
                   emptySubtitle: _search.isEmpty
-                      ? 'Rendez une de vos sélections publique pour la '
-                          'partager avec tout le monde.'
-                      : 'Aucune sélection publique ne s\'appelle '
-                          '« $_search ».',
-                  errorTitle: 'Impossible de charger les sélections',
+                      ? context.l10n.publicListsNoneDetail
+                      : context.l10n.publicListsNotFoundDetail(_search),
+                  errorTitle: context.l10n.publicListsFailed,
                   itemBuilder: (context, selection, reload) => SelectionCard(
                     selection: selection,
                     showAdded: true,

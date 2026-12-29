@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:vegan_app/helpers/preference_helper.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import 'package:vegan_app/models/restaurants/restaurant.dart';
 import 'package:vegan_app/models/restaurants/restaurant_selection.dart';
 import 'package:vegan_app/services/restaurant_api_service.dart';
@@ -122,17 +123,17 @@ class _SavedRestaurantsPageState extends State<SavedRestaurantsPage>
     if (!mounted) return;
     if (!ok) {
       setState(() => _removedIds.remove(restaurant.id));
-      _snack(const SnackBar(
-        content: Text('Impossible de retirer ce lieu, réessayez.'),
+      _snack(SnackBar(
+        content: Text(context.l10n.savedRemoveFailed),
         backgroundColor: kSemanticError,
       ));
       return;
     }
     _snack(iconSnackBar(
       icon: Icons.bookmark_border,
-      message: '« ${restaurant.name} » retiré de vos lieux',
+      message: context.l10n.savedRemoved(restaurant.name),
       color: kSemanticSuccess,
-      actionLabel: 'Annuler',
+      actionLabel: context.l10n.commonCancel,
       onAction: () => _undoUnsave(restaurant),
     ));
   }
@@ -145,8 +146,8 @@ class _SavedRestaurantsPageState extends State<SavedRestaurantsPage>
     if (ok) {
       setState(() => _removedIds.remove(restaurant.id));
     } else {
-      _snack(const SnackBar(
-        content: Text('Impossible de remettre ce lieu, réessayez.'),
+      _snack(SnackBar(
+        content: Text(context.l10n.savedUndoFailed),
         backgroundColor: kSemanticError,
       ));
     }
@@ -163,7 +164,7 @@ class _SavedRestaurantsPageState extends State<SavedRestaurantsPage>
   @override
   Widget build(BuildContext context) {
     final tabs = _tabs;
-    final title = Text('Lieux sauvegardés', style: AppTextStyles.baloo22);
+    final title = Text(context.l10n.settingsSavedPlaces, style: AppTextStyles.baloo22);
     if (tabs == null) {
       // The time to read the tab last seen
       return AppBackground(
@@ -190,9 +191,9 @@ class _SavedRestaurantsPageState extends State<SavedRestaurantsPage>
           foregroundColor: kTextPrimary,
           bottom: TabBar(
             controller: tabs,
-            tabs: const [
-              Tab(text: 'Lieux'),
-              Tab(text: 'Sélections'),
+            tabs: [
+              Tab(text: context.l10n.settingsPlaces),
+              Tab(text: context.l10n.listsTitle),
             ],
           ),
         ),
@@ -204,25 +205,24 @@ class _SavedRestaurantsPageState extends State<SavedRestaurantsPage>
               PaginatedListView<Restaurant>(
                 loadPage: (page) =>
                     RestaurantApiService.getSavedRestaurants(page: page),
-                emptyTitle: 'Aucun lieu sauvegardé',
-                emptySubtitle: 'Sauvegardez un lieu depuis sa fiche sur la '
-                    'carte pour le retrouver ici.',
-                errorTitle: 'Impossible de charger vos lieux sauvegardés',
+                emptyTitle: context.l10n.savedEmpty,
+                emptySubtitle: context.l10n.savedEmptyDetail,
+                errorTitle: context.l10n.savedFailed,
                 isVisible: (restaurant) => !_removedIds.contains(restaurant.id),
                 itemBuilder: (context, restaurant, reload) =>
                     RestaurantListCard(
                   restaurant: restaurant,
                   onTap: () => _open(context, restaurant, reload),
                   trailing: IconButton(
-                    tooltip: 'Retirer de vos lieux',
+                    tooltip: context.l10n.savedRemove,
                     icon: Icon(Icons.bookmark,
                         color: Theme.of(context).colorScheme.primary),
                     onPressed: () => _unsave(restaurant),
                   ),
                   badges: [
                     if (restaurant.isPermanentlyClosed)
-                      const TagChip(
-                        label: 'Fermé définitivement',
+                      TagChip(
+                        label: context.l10n.placeClosedForGood,
                         color: kSemanticError,
                       ),
                     VeganStatusChip(isFullyVegan: restaurant.isFullyVegan),
@@ -315,21 +315,20 @@ class _SelectionsTabState extends State<_SelectionsTab>
     if (!mounted) return;
     setState(() => _answering.remove(selection.id));
     if (!ok) {
-      _snack('Impossible d\'accepter la sélection, réessayez.', error: true);
+      _snack(context.l10n.listAcceptFailed, error: true);
       return;
     }
-    _snack('Sélection ajoutée à vos lieux sauvegardés');
+    _snack(context.l10n.listAccepted);
     _load();
   }
 
   Future<void> _refuse(RestaurantSelection selection) async {
     final confirmed = await AppDialog.confirm(
       context,
-      title: 'Refuser la sélection ?',
+      title: context.l10n.listDeclineTitle,
       message:
-          'Elle n\'apparaîtra plus, il faudra que ${selection.ownerNickname} '
-          'vous l\'envoie à nouveau.',
-      confirmLabel: 'Refuser',
+          context.l10n.listDeclineMessage(selection.ownerNickname),
+      confirmLabel: context.l10n.listDecline,
       destructive: true,
     );
     if (!confirmed || !mounted) return;
@@ -338,7 +337,7 @@ class _SelectionsTabState extends State<_SelectionsTab>
     if (!mounted) return;
     setState(() => _answering.remove(selection.id));
     if (!ok) {
-      _snack('La modification a échoué, réessayez.', error: true);
+      _snack(context.l10n.listEditFailed, error: true);
       return;
     }
     _load();
@@ -377,9 +376,9 @@ class _SelectionsTabState extends State<_SelectionsTab>
     if (mine == null || received == null) {
       if (_hasError) {
         return EmptyStateView(
-          title: 'Impossible de charger vos sélections',
-          subtitle: 'Vérifiez votre connexion et réessayez.',
-          buttonLabel: 'Réessayer',
+          title: context.l10n.listsFailed,
+          subtitle: context.l10n.commonCheckConnection,
+          buttonLabel: context.l10n.commonRetry,
           onButtonTap: () => _load(showLoader: true),
         );
       }
@@ -396,32 +395,31 @@ class _SelectionsTabState extends State<_SelectionsTab>
             AppSpacing.pageHorizontal, 0, AppSpacing.pageHorizontal, 32.h),
         children: [
           if (pending.isNotEmpty)
-            ..._section(pending.length == 1 ? 'Reçue' : 'Reçues',
+            ..._section(context.l10n.listsReceived(pending.length),
                 [for (final s in pending) _card(s)]),
-          ..._section('Mes sélections', [
+          ..._section(context.l10n.listsMine, [
             if (mine.isEmpty)
               Text(
-                'Rassemblez vos adresses préférées dans une sélection pour '
-                'les recommander à vos proches.',
+                context.l10n.listsIntro,
                 style: AppTextStyles.bodyRegular15
                     .copyWith(color: Colors.grey[600]),
               ),
             for (final s in mine) _card(s),
             AppButton(
-              label: 'Nouvelle sélection',
+              label: context.l10n.listNew,
               icon: Icons.add,
               backgroundColor: Theme.of(context).colorScheme.primary,
               onPressed: _create,
             ),
             AppButton(
-              label: 'Coups de 🤍 de la communauté',
+              label: context.l10n.listsCommunity,
               icon: Icons.search,
               backgroundColor: kAccentYellow,
               onPressed: _discover,
             ),
           ]),
           if (accepted.isNotEmpty)
-            ..._section('Sélections sauvegardées',
+            ..._section(context.l10n.listsSaved,
                 [for (final s in accepted) _card(s)]),
         ],
       ),

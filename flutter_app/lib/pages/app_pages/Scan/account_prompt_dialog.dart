@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import 'package:vegan_app/themes/app_colors.dart';
 import 'package:vegan_app/themes/app_text_styles.dart';
 import 'package:vegan_app/widgets/shared/app_button.dart';
@@ -25,14 +26,13 @@ class AccountPromptDialog extends StatelessWidget {
           ),
           SizedBox(height: 24.h),
           Text(
-            'Créez votre compte !',
+            context.l10n.scanAccountTitle,
             style: AppTextStyles.baloo26,
             textAlign: TextAlign.center,
           ),
           SizedBox(height: 16.h),
           Text(
-            "Accédez à toutes les fonctionnalités de l'application en "
-            "créant gratuitement votre compte !",
+            context.l10n.scanAccountMessage,
             style: AppTextStyles.bodyRegular15.copyWith(
               color: Colors.grey[600],
               height: 1.4,
@@ -44,7 +44,7 @@ class AccountPromptDialog extends StatelessWidget {
             children: [
               Expanded(
                 child: AppButton(
-                  label: 'Plus tard',
+                  label: context.l10n.commonLater,
                   backgroundColor: Colors.white,
                   foregroundColor: Colors.grey[700]!,
                   borderColor: kBorderDefault,
@@ -54,7 +54,7 @@ class AccountPromptDialog extends StatelessWidget {
               SizedBox(width: 16.w),
               Expanded(
                 child: AppButton(
-                  label: 'Créer un compte',
+                  label: context.l10n.scanAccountButton,
                   backgroundColor: Theme.of(context).colorScheme.primary,
                   onPressed: () {
                     Navigator.of(context).pop();

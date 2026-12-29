@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../themes/app_colors.dart';
 import '../../themes/app_text_styles.dart';
 import 'bottom_sheet_shell.dart';
@@ -28,14 +29,14 @@ Future<List<File>> pickPhotos(BuildContext context, {int max = 1}) async {
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.photo_camera_outlined),
             title:
-                Text('Prendre une photo', style: AppTextStyles.bodyRegular15),
+                Text(context.l10n.photoTakeAny, style: AppTextStyles.bodyRegular15),
             onTap: () => Navigator.of(ctx).pop(ImageSource.camera),
           ),
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.photo_library_outlined),
             title: Text(
-              max > 1 ? 'Choisir dans la galerie' : 'Choisir une photo',
+              max > 1 ? context.l10n.photoFromGallery : context.l10n.photoChooseOne,
               style: AppTextStyles.bodyRegular15,
             ),
             onTap: () => Navigator.of(ctx).pop(ImageSource.gallery),
@@ -77,8 +78,9 @@ Future<File?> cropPhoto(
   File photo, {
   required double ratioX,
   required double ratioY,
-  String title = 'Recadrer',
+  String? title,
 }) async {
+  final screenTitle = title ?? context.l10n.photoCrop;
   final primary = Theme.of(context).colorScheme.primary;
   // As in pickPhotos
   FocusManager.instance.primaryFocus?.unfocus();
@@ -89,7 +91,7 @@ Future<File?> cropPhoto(
       compressQuality: 85,
       uiSettings: [
         AndroidUiSettings(
-          toolbarTitle: title,
+          toolbarTitle: screenTitle,
           toolbarColor: Colors.white,
           toolbarWidgetColor: kTextPrimary,
           statusBarLight: true,
@@ -98,9 +100,9 @@ Future<File?> cropPhoto(
           hideBottomControls: true,
         ),
         IOSUiSettings(
-          title: title,
-          doneButtonTitle: 'Valider',
-          cancelButtonTitle: 'Annuler',
+          title: screenTitle,
+          doneButtonTitle: context.l10n.photoCropDone,
+          cancelButtonTitle: context.l10n.commonCancel,
           aspectRatioLockEnabled: true,
           resetAspectRatioEnabled: false,
           aspectRatioPickerButtonHidden: true,

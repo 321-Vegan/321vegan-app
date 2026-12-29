@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/l10n/l10n.dart';
+import '../../services/language_service.dart';
 import '../../themes/app_colors.dart';
 import '../../themes/app_text_styles.dart';
 
-/// "4,3" — French decimal comma, one decimal.
-String formatRatingAverage(double value) =>
-    value.toStringAsFixed(1).replaceAll('.', ',');
+/// "4,3" ("4.3" in English): one decimal.
+String formatRatingAverage(double value) => LanguageService.isEnglish
+    ? value.toStringAsFixed(1)
+    : value.toStringAsFixed(1).replaceAll('.', ',');
 
 /// "1 avis" / "12 avis".
-String formatRatingCount(int count) => '$count avis';
+String formatRatingCount(int count) => l10n.ratingCount(count);
 
 /// Read-only row of 5 stars. Accepts a fractional [value] (averages) and
 /// rounds it to the nearest half star.
@@ -29,7 +32,7 @@ class StarRating extends StatelessWidget {
     final halves = (value * 2).round();
     final s = size ?? 48.sp;
     return Semantics(
-      label: '${formatRatingAverage(value)} sur 5',
+      label: context.l10n.ratingSpoken(formatRatingAverage(value)),
       child: ExcludeSemantics(
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -62,19 +65,19 @@ class StarRatingInput extends StatelessWidget {
     required this.onChanged,
   });
 
-  static const _captions = {
-    1: 'Décevant',
-    2: 'Bof',
-    3: 'C\'est ok',
-    4: 'Très bien',
-    5: 'Parfait !',
-  };
+  static Map<int, String> get _captions => {
+        1: l10n.star1,
+        2: l10n.star2,
+        3: l10n.star3,
+        4: l10n.star4,
+        5: l10n.star5,
+      };
 
   @override
   Widget build(BuildContext context) {
     final current = value;
     final caption = current == null
-        ? 'Touchez une étoile'
+        ? context.l10n.starTap
         : '$current/5 · ${_captions[current]}';
 
     return Column(
@@ -87,7 +90,7 @@ class StarRatingInput extends StatelessWidget {
             return Semantics(
               button: true,
               selected: lit,
-              label: '$star étoile${star > 1 ? 's' : ''}',
+              label: context.l10n.starsCount(star),
               child: GestureDetector(
                 onTap: () => onChanged(star),
                 behavior: HitTestBehavior.opaque,

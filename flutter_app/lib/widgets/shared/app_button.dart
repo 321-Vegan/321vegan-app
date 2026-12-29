@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 
 /// Pill button from the Figma design system: fully rounded (stadium).
 /// Width/height are left to fall out of padding + content (same reasoning
@@ -77,7 +78,7 @@ class AppButton extends StatelessWidget {
               width: 20,
               child: CircularProgressIndicator(
                 // The label is gone: a screen reader still names the button
-                semanticsLabel: '$label, en cours',
+                semanticsLabel: context.l10n.buttonLoadingSpoken(label),
                 strokeWidth: 2,
                 valueColor: AlwaysStoppedAnimation<Color>(foregroundColor),
               ),

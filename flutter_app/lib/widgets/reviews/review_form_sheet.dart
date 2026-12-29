@@ -1,6 +1,7 @@
 import 'dart:io' show File;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../themes/app_colors.dart';
 import '../../themes/app_shapes.dart';
 import '../../themes/app_text_styles.dart';
@@ -71,7 +72,7 @@ Future<ReviewFormResult?> showReviewFormSheet(
   String? initialPriceRange,
   int maxPhotos = 0,
   List<File> initialPhotos = const [],
-  String commentHint = 'Goût, texture, rapport qualité/prix...',
+  String? commentHint,
 }) {
   return showModalBottomSheet<ReviewFormResult>(
     context: context,
@@ -90,7 +91,7 @@ Future<ReviewFormResult?> showReviewFormSheet(
       initialPriceRange: initialPriceRange,
       maxPhotos: maxPhotos,
       initialPhotos: initialPhotos,
-      commentHint: commentHint,
+      commentHint: commentHint ?? context.l10n.reviewProductHint,
     ),
   );
 }
@@ -172,7 +173,7 @@ class _ReviewFormSheetState extends State<_ReviewFormSheet> {
           child: Row(
             children: [
               Expanded(
-                child: Text('Détailler ma note (facultatif)',
+                child: Text(context.l10n.reviewDetails,
                     style: AppTextStyles.bodyBold15),
               ),
               Icon(
@@ -200,7 +201,7 @@ class _ReviewFormSheetState extends State<_ReviewFormSheet> {
                     // Tapping the current value again clears it
                     for (var star = 1; star <= 5; star++)
                       TapArea(
-                        label: '$label, $star étoile${star > 1 ? 's' : ''}',
+                        label: context.l10n.starsLabelSpoken(label, star),
                         selected: _criteria[field] == star,
                         behavior: HitTestBehavior.opaque,
                         onTap: locked
@@ -233,7 +234,7 @@ class _ReviewFormSheetState extends State<_ReviewFormSheet> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Prix par personne (facultatif)', style: AppTextStyles.bodyBold15),
+        Text(context.l10n.reviewPriceTitle, style: AppTextStyles.bodyBold15),
         SizedBox(height: 18.h),
         Wrap(
           spacing: 18.w,
@@ -312,7 +313,7 @@ class _ReviewFormSheetState extends State<_ReviewFormSheet> {
                   _buildPriceRanges(),
                 ],
                 SizedBox(height: 48.h),
-                Text('Un commentaire ? (facultatif)',
+                Text(context.l10n.reportCommentTitle,
                     style: AppTextStyles.bodyBold15),
                 SizedBox(height: 6.h),
                 AppTextField(
@@ -325,7 +326,7 @@ class _ReviewFormSheetState extends State<_ReviewFormSheet> {
                 ),
                 if (widget.maxPhotos > 0) ...[
                   SizedBox(height: 24.h),
-                  Text('Des photos ? (facultatif)',
+                  Text(context.l10n.reviewPhotos,
                       style: AppTextStyles.bodyBold15),
                   SizedBox(height: 18.h),
                   PickedPhotosRow(
@@ -347,7 +348,7 @@ class _ReviewFormSheetState extends State<_ReviewFormSheet> {
                   children: [
                     Expanded(
                       child: AppButton(
-                        label: 'Annuler',
+                        label: context.l10n.commonCancel,
                         backgroundColor: kAccentYellow,
                         onPressed: () => Navigator.of(context).pop(),
                       ),
@@ -355,7 +356,7 @@ class _ReviewFormSheetState extends State<_ReviewFormSheet> {
                     SizedBox(width: 12.w),
                     Expanded(
                       child: AppButton(
-                        label: 'Envoyer',
+                        label: context.l10n.commonSend,
                         backgroundColor: kSemanticSuccess,
                         onPressed: _rating == null ? null : _submit,
                       ),

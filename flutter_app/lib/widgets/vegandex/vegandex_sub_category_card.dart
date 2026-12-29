@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../models/product_category.dart';
 import '../../themes/app_colors.dart';
 import '../../themes/app_shapes.dart';
@@ -93,7 +94,7 @@ class VegandexSubCategoryCard extends StatelessWidget {
                         SizedBox(width: 12.w),
                         Text(
                           '$collected/$total',
-                          semanticsLabel: '$collected sur $total trouvés',
+                          semanticsLabel: context.l10n.dexFoundSpoken(collected, total),
                           style: AppTextStyles.bodyBold11.copyWith(
                               color:
                                   complete ? kSemanticSuccess : kTextPrimary),

@@ -118,6 +118,7 @@
     {
       "alternative_names": [],
       "description": "",
+      "description_en": "Plain caramel, made by controlled heating of food sugars (such as glucose or sucrose)",
       "description_fr": "Caramel ordinaire, obtenu par chauffage contrôlé de sucres alimentaires (comme le glucose, le saccharose)",
       "e_number": "E150a",
       "name": "Plain caramel",
@@ -134,6 +135,7 @@
     {
       "alternative_names": [],
       "description": "",
+      "description_en": "Made by heating sugars in the presence of sulfites",
       "description_fr": "Produit par chauffage de sucres en présence de sulfites",
       "e_number": "E150b",
       "name": "Caustic sulfite caramel",
@@ -150,6 +152,7 @@
     {
       "alternative_names": [],
       "description": "",
+      "description_en": "Made by heating sugars with ammonium compounds",
       "description_fr": "Produit par chauffage de sucres avec des composés ammoniacaux",
       "e_number": "E150c",
       "name": "Ammonia caramel",
@@ -166,6 +169,7 @@
     {
       "alternative_names": [],
       "description": "",
+      "description_en": "Made by heating sugars with sulfites and ammonium compounds",
       "description_fr": "Produit par chauffage de sucres avec des sulfites et des composés ammoniacaux",
       "e_number": "E150d",
       "name": "Sulfite ammonia caramel",
@@ -260,6 +264,7 @@
     {
       "alternative_names": [],
       "description": "",
+      "description_en": "Natural orange pigment from carrots or pumpkins, or synthetic.",
       "description_fr": "Pigment orange naturel provenant de carottes, potirons ou synthétisé.",
       "e_number": "E160a",
       "name": "Alpha-carotene, Beta-carotene, Gamma-carotene",
@@ -637,6 +642,7 @@
     {
       "alternative_names": [],
       "description": "",
+      "description_en": "Of plant origin (from the rowan, a tree with red berries that grows in temperate regions) or synthetic",
       "description_fr": "D'origine végétale (venant du Sorbier des oiseaux - arbre à baies rouge des régions tempérées) ou synthétique",
       "e_number": "E200",
       "name": "Sorbic acid",
@@ -1569,6 +1575,7 @@
     {
       "alternative_names": ["Vitamin C"],
       "description": "",
+      "description_en": "Antioxidant made by fermenting glucose with bacteria",
       "description_fr": "Antioxydant produit par fermentation de glucose à l'aide de bactéries",
       "e_number": "E300",
       "name": "Ascorbic acid",
@@ -1651,6 +1658,7 @@
     {
       "alternative_names": [],
       "description": "",
+      "description_en": "Vitamin E of natural origin. Made from starch syrups",
       "description_fr": "Correspond à la vitamine E d'origine naturelle. Produit à partir de sirops d'amidon",
       "e_number": "E306",
       "name": "Tocopherols",
@@ -1910,6 +1918,7 @@
     {
       "alternative_names": [],
       "description": "",
+      "description_en": "Acidifier made by fermenting sugar-rich by-products of the food industry.",
       "description_fr": "Acidifiant produit par fermentation de sous-produit de l'industrie agroalimentaire riche en sucres.",
       "e_number": "E330",
       "name": "Citric acid",
@@ -2092,6 +2101,7 @@
     {
       "alternative_names": [],
       "description": "",
+      "description_en": "Calcium phosphate is vegan in the vast majority of cases. But the manufacturing process may involve products of animal origin.",
       "description_fr": "Le phosphate de calcium est généralement vegan, dans la grande majorité des cas. Mais le procédé de fabrication peut faire intervenir des produits d'origine animale.",
       "e_number": "E341",
       "name": "Calcium phosphates",
@@ -2423,6 +2433,7 @@
     {
       "alternative_names": [],
       "description": "",
+      "description_en": "Stabiliser made from lactose (milk)",
       "description_fr": "Stabilisant obtenu à partir de lactose (lait)",
       "e_number": "E399",
       "name": "Calcium lactobionate",
@@ -2544,6 +2555,7 @@
     {
       "alternative_names": [],
       "description": "",
+      "description_en": "Gelling agents extracted by boiling red seaweed",
       "description_fr": "Gélifiants extraits par ébullition d'algues rouges",
       "e_number": "E407",
       "name": "Carrageenan",
@@ -2590,6 +2602,7 @@
     {
       "alternative_names": [],
       "description": "",
+      "description_en": "Thickener made by grinding guar beans",
       "description_fr": "Épaississant obtenu par broyage des graines du haricot guar",
       "e_number": "E412",
       "name": "Guar gum",
@@ -2700,6 +2713,7 @@
     {
       "alternative_names": ["D-Sorbitol", "Sorbogem", "Sorbo"],
       "description": "",
+      "description_en": "Sweetener made by hydrogenating glucose (usually from maize or wheat)",
       "description_fr": "Édulcorant produit par hydrogénation du glucose (généralement issu de maïs ou blé)",
       "e_number": "E420",
       "name": "Sorbitol",
@@ -2746,6 +2760,7 @@
     {
       "alternative_names": [],
       "description": "",
+      "description_en": "Natural gelling agents extracted from the peel and pips of apples or citrus fruit.",
       "description_fr": "Gélifiants naturels extraits des pelures et pépins de pommes ou agrumes.",
       "e_number": "E440",
       "name": "Pectins",
@@ -2999,6 +3014,7 @@
     {
       "alternative_names": [],
       "description": "",
+      "description_en": "Acidity regulator also used as an anti-caking agent, raising agent, stabiliser or thickener. Mainly made from natural and synthetic sodium carbonate",
       "description_fr": "Régulateur d'acidité également employé comme antiagglomérant, agent levant, stabilisant ou épaississant. Produit principalement à partir de carbonate de sodium naturel et synthétique",
       "e_number": "E500",
       "name": "Sodium carbonates",
@@ -3207,6 +3223,7 @@
     {
       "alternative_names": [],
       "description": "",
+      "description_en": "Calcium sulfate is a mineral chemical compound",
       "description_fr": "Le sulfate de calcium est un composé chimique minéral",
       "e_number": "E516",
       "name": "Calcium sulfate",
@@ -3893,6 +3910,7 @@
     {
       "alternative_names": [],
       "description": "",
+      "description_en": "Flavour enhancer made by fermenting molasses, starch or beet with bacteria",
       "description_fr": "Exhausteur de goût produit par fermentation de mélasse, amidon ou betterave avec des bactéries",
       "e_number": "E621",
       "name": "Monosodium glutamate",
@@ -4061,6 +4079,7 @@
     {
       "alternative_names": ["Calcium inosine-5′-monophosphate"],
       "description": "",
+      "description_en": "Flavour enhancers. Can be extracted from meat/fish or made by fermenting sugars.",
       "description_fr": "Exhausteurs de goût. Peut être extrait de viandes/poissons ou produit par fermentation de sucres.",
       "e_number": "E633",
       "name": "Calcium inosinate",
@@ -4668,6 +4687,7 @@
     {
       "alternative_names": ["N-(L-α-Aspartyl)-L-phenylalanine,1-methyl ester"],
       "description": "",
+      "description_en": "Artificial sweetener used in diet drinks and sugar-free desserts. Synthetic origin",
       "description_fr": "Édulcorant artificiel utilisé dans les boissons light, desserts sans sucre. Origine synthétique",
       "e_number": "E951",
       "name": "Aspartame",
@@ -4859,6 +4879,7 @@
     {
       "alternative_names": [],
       "description": "",
+      "description_en": "Extracted from hen's eggs",
       "description_fr": "Extrait d'œuf de poule",
       "e_number": "E1105",
       "name": "Lysozyme",
@@ -5304,6 +5325,7 @@
     {
       "alternative_names": [],
       "description": "",
+      "description_en": "Gelling agent made by hydrolysing the collagen found in the skin, bones or cartilage of animals (pigs, cattle)",
       "description_fr": "Gélifiant obtenu par hydrolyse du collagène contenu dans la peau, les os ou les cartilages d'animaux (porc, bœuf)",
       "e_number": "E441",
       "name": "Gelatine",
@@ -5335,6 +5357,7 @@
     {
       "alternative_names": [],
       "description": "",
+      "description_en": "Coating or glazing agent, made by melting and filtering honeycomb",
       "description_fr": "Agent d'enrobage ou de glaçage, obtenu par la fonte et filtration des alvéoles d'abeilles",
       "e_number": "E901",
       "name": "Beeswax, white and yellow",
@@ -5351,6 +5374,7 @@
     {
       "alternative_names": [],
       "description": "",
+      "description_en": "Secreted by an insect (Laccifer lacca) and collected from tropical trees.",
       "description_fr": "Sécrété par un insecte (le Laccifer lacca), récolté sur les arbres tropicaux.",
       "e_number": "E904",
       "name": "Shellac",
@@ -5382,6 +5406,7 @@
     {
       "alternative_names": [],
       "description": "",
+      "description_en": "Additive made from sheep's wool",
       "description_fr": "Additif produit à partir de laine de mouton",
       "e_number": "E913",
       "name": "Lanolin, sheep wool grease",
@@ -5398,6 +5423,7 @@
     {
       "alternative_names": ["2-Amino-3-sulfhydrylpropanoic acid"],
       "description": "",
+      "description_en": "Derived from cysteine (an amino acid), sometimes used in bread to improve its texture. Can be extracted from animal hair or feathers, although today it is often made by fermentation.\nIn France, L-cysteine appears to be overwhelmingly of plant origin",
       "description_fr": "Dérivés de la cystéine (acides aminés), parfois utilisés dans le pain pour améliorer la texture. Peut être extrait de poils ou plumes animales, bien que souvent produits aujourd'hui par fermentation.\nIl semble qu'en France, la l-cystéine soit très majoritairement d'origine végétale",
       "e_number": "E920",
       "name": "L-cysteine",
@@ -5414,6 +5440,7 @@
     {
       "alternative_names": [],
       "description": "",
+      "description_en": "Derived from cysteine (an amino acid), sometimes used in bread to improve its texture. Can be extracted from animal hair or feathers, although today it is often made by fermentation.\nIn France, L-cystine appears to be overwhelmingly of plant origin",
       "description_fr": "Dérivés de la cystéine (acides aminés), parfois utilisés dans le pain pour améliorer la texture. Peut être extrait de poils ou plumes animales, bien que souvent produits aujourd'hui par fermentation.\nIl semble qu'en France, la l-cystine soit très majoritairement d'origine végétale",
       "e_number": "E921",
       "name": "L-cystine",
@@ -5561,6 +5588,7 @@
     {
       "alternative_names": ["Lactic acid", "Milk acid"],
       "description": "",
+      "description_en": "Lactic acid, also known as E270, is an organic acid naturally found in milk and fermented dairy products, wine, fermented meats and some fruit and vegetables.\nIt can therefore be of plant origin, made by fermenting sugars, or made from animal sources such as lactose.\nAlthough it is usually of plant origin, it may be of animal origin without the packaging saying so.",
       "description_fr": "L'acide lactique, également connu sous le code E270, est un acide organique présent naturellement dans le lait et les produits laitiers fermentés, le vin, les viandes fermentées et certains fruits et légumes.\nIl peut donc être d'origine végétale ou produit par fermentation de sucres ou fabriqué à partir de sources animales comme le lactose.\nBien qu'il soit la plupart du temps d'origine végétale, il est possible qu'il soit d'origine animale sans que ça soit précisé sur l'emballage.",
       "e_number": "E270",
       "name": "Lactic acid",
@@ -5577,6 +5605,7 @@
     {
       "alternative_names": [],
       "description": "",
+      "description_en": "Emulsifiers mainly extracted from soya or sunflower by cold pressing, but sometimes also from egg yolk. Used in chocolate, margarine, cakes...\nIf it comes from eggs, the packaging should normally say so.",
       "description_fr": "Émulsifiants extraits principalement du soja ou du tournesol par pression à froid, mais aussi parfois du jaune d'œuf. Utilisés dans chocolat, margarines, gâteaux, ...\nA priori s'il est extrait d'oeuf, ça devrait être précisé sur l'emballage.",
       "e_number": "E322",
       "name": "Lecithin",
@@ -5649,6 +5678,7 @@
         "1,2,3-Propanetriol"
       ],
       "description": "",
+      "description_en": "Humectant made by hydrolysing oils (plant oils such as palm or coconut, or animal fats). \nIt may be of animal origin without the packaging saying so",
       "description_fr": "Agent humidifiant obtenu par hydrolyse des huiles (végétales comme palme, coco, ou animales). \nIl est possible qu'il soit d'origine animale sans que ça soit précisé sur l'emballage",
       "e_number": "E422",
       "name": "Glycerol",
@@ -5829,6 +5859,7 @@
     },
     {
       "alternative_names": [],
+      "description_en": "Used as an emulsifier, coating agent, gelling agent, antioxidant and carrier for colourings. It is made from edible fat of animal, plant or synthetic origin. \nAlthough E471 usually comes from plant fat, it cannot be ruled out that some comes from pigs or cattle. Stating the origin is not mandatory.",
       "description_fr": "Il sert comme émulsifiant, agent d'enrobage, gélifiant, antioxydant et support pour colorant. Il est obtenu à partir de graisse alimentaire d'origine animale, végétale ou synthétique. \nMême si le e471 provient en général de graisse végétale, il n'est pas totalement exclu d'en trouver provenant de cochons ou de boeuf. La mention de l'origine n'est pas obligatoire.",
       "description": "",
       "e_number": "E471",
@@ -6233,6 +6264,7 @@
     {
       "alternative_names": ["Sodium 5'-guanylate"],
       "description": "",
+      "description_en": "Flavour enhancer, often combined with glutamate. Extracted from dried meat/fish or made by fermenting sugars with microorganisms",
       "description_fr": "exhausteur de goût, souvent combiné au glutamate. Il est extrait de viandes/poissons séchés ou produit par fermentation de sucres avec des micro-organismes",
       "e_number": "E627",
       "name": "Disodium guanylate, sodium guanylate",
@@ -6254,6 +6286,7 @@
         "Sodium inosinate"
       ],
       "description": "",
+      "description_en": "Flavour enhancer derived from animal sources (fish, meat) or made by bacterial fermentation of plant substrates (such as beet or sugar cane)",
       "description_fr": "exhausteur de goût dérivé de sources animales (poissons, viandes) ou par fermentation bactérienne sur substrats végétaux (comme la betterave ou la canne à sucre)",
       "e_number": "E631",
       "name": "Disodium inosinate",
@@ -6310,6 +6343,7 @@
         "Natural Yellow 3"
       ],
       "description": "An orange yellow colour derived from the root of the curcuma (turmeric) plant.\nApart from its culinary uses, turmeric is used as a preservative, colorant and flavouring agent in many food products including baked foods and pickles.\n",
+      "description_en": "Yellow colouring extracted from turmeric. Used in ready meals, sauces and rice products. \nIt is entirely of plant origin.",
       "description_fr": "Colorant jaune extrait du curcuma. Utilisé dans les plats préparés, les sauces, les produits à base de riz. \nIl est entièrement d'origine végétale.",
       "e_number": "E100",
       "name": "Curcumin",
@@ -6530,6 +6564,7 @@
         "C.I. 75470"
       ],
       "description": "An expensive red colouring extracted from the crushed carcasses of the female Dactylopius coccus, a cactus-feeding scale insect,\nwhich are killed by either immersion in hot water or by exposure to sunlight, steam, or the heat of an oven.\nThe variety in the appearance of commercial cochineal is caused by these differing extraction methods.\n",
+      "description_en": "Red colouring made from cochineal (crushed insects). Found in some sweets, soft drinks, yoghurts, ice creams...",
       "description_fr": "Colorant rouge issu des cochenilles (insectes écrasés). Présent dans certains bonbons, sodas, yaourts, glaces, ...",
       "e_number": "E120",
       "name": "Carmine",

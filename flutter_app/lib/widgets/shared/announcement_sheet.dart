@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:vegan_app/helpers/preference_helper.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import 'package:vegan_app/themes/app_colors.dart';
 import 'package:vegan_app/themes/app_shapes.dart';
 import 'package:vegan_app/themes/app_text_styles.dart';
@@ -34,7 +35,7 @@ class Announcement {
 
   final Future<bool> Function()? shouldShow;
 
-  const Announcement({
+  Announcement({
     required this.id,
     required this.title,
     required this.message,
@@ -43,11 +44,12 @@ class Announcement {
     this.badge,
     this.features = const [],
     this.note,
-    this.primaryLabel = 'Compris !',
+    String? primaryLabel,
     this.onPrimary,
-    this.secondaryLabel = 'Plus tard',
+    String? secondaryLabel,
     this.shouldShow,
-  });
+  })  : primaryLabel = primaryLabel ?? l10n.commonGotIt,
+        secondaryLabel = secondaryLabel ?? l10n.commonLater;
 }
 
 /// Shows the first [announcements] entry with [Announcement.shouldShow]

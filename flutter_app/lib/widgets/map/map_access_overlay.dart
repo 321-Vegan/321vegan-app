@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import 'package:vegan_app/themes/app_colors.dart';
 import 'package:vegan_app/widgets/auth/auth_bottom_sheet.dart';
 import 'package:vegan_app/widgets/shared/app_button.dart';
@@ -47,7 +48,7 @@ class MapAccessOverlay extends StatelessWidget {
                       ),
                       SizedBox(height: 24.h),
                       Text(
-                        'Trouvez les produits et lieux véganes près de vous',
+                        context.l10n.mapLoginTitle,
                         style: TextStyle(
                           fontSize: 52.sp,
                           fontWeight: FontWeight.bold,
@@ -57,7 +58,7 @@ class MapAccessOverlay extends StatelessWidget {
                       ),
                       SizedBox(height: 12.h),
                       Text(
-                        'Créez un compte gratuit pour accéder à la carte. C\'est gratuit !',
+                        context.l10n.mapLoginMessage,
                         style: TextStyle(
                           fontSize: 40.sp,
                           color: Colors.grey[500],
@@ -69,7 +70,7 @@ class MapAccessOverlay extends StatelessWidget {
                       SizedBox(
                         width: double.infinity,
                         child: AppButton(
-                          label: 'Créer un compte',
+                          label: context.l10n.scanAccountButton,
                           backgroundColor: primaryColor,
                           onPressed: () =>
                               _showAuthSheet(context, showRegister: true),
@@ -79,7 +80,7 @@ class MapAccessOverlay extends StatelessWidget {
                       SizedBox(
                         width: double.infinity,
                         child: AppButton(
-                          label: 'Se connecter',
+                          label: context.l10n.sendLoginButton,
                           backgroundColor: kAccentYellow,
                           onPressed: () =>
                               _showAuthSheet(context, showRegister: false),

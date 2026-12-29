@@ -7,11 +7,13 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import 'package:vegan_app/themes/app_colors.dart';
 import 'package:vegan_app/themes/app_shapes.dart';
 import 'package:vegan_app/themes/app_text_styles.dart';
 import 'package:vegan_app/widgets/homepage/stat_card.dart';
 import 'package:vegan_app/widgets/shared/app_button.dart';
+import 'package:vegan_app/services/language_service.dart';
 
 /// Shows a congratulation popup celebrating the user's vegan anniversary.
 /// [productsSent] and [issuesReported] are null when unknown (logged out or
@@ -61,14 +63,8 @@ class _AnniversaryDialogState extends State<_AnniversaryDialog> {
   final GlobalKey _cardKey = GlobalKey();
   bool _sharing = false;
 
-  bool get _hasYears => widget.years > 1;
-  String get _yearLabel => widget.years > 1 ? 'ans' : 'an';
 
-  String get _shareText => _hasYears
-      ? 'Ça fait ${widget.years} $_yearLabel que je suis végane ! 🌱 '
-          'Je suis mon impact avec l\'application 321 Vegan : https://321vegan.fr'
-      : 'Déjà 1 an que je suis végane ! 🌱 '
-          'Je suis mon impact avec l\'application 321 Vegan : https://321vegan.fr';
+  String get _shareText => context.l10n.anniversaryShare(widget.years);
 
   /// Render the card [RepaintBoundary] to a PNG file in the temp dir.
   Future<File?> _capturedCardFile() async {
@@ -134,7 +130,7 @@ class _AnniversaryDialogState extends State<_AnniversaryDialog> {
                 children: [
                   Expanded(
                     child: AppButton(
-                      label: 'Partager',
+                      label: context.l10n.commonShare,
                       icon: Icons.ios_share,
                       backgroundColor: Colors.white,
                       foregroundColor: Colors.grey[700]!,
@@ -146,7 +142,7 @@ class _AnniversaryDialogState extends State<_AnniversaryDialog> {
                   SizedBox(width: 16.w),
                   Expanded(
                     child: AppButton(
-                      label: 'Merci !',
+                      label: context.l10n.shopThanks,
                       backgroundColor: primary,
                       onPressed:
                           _sharing ? null : () => Navigator.of(context).pop(),
@@ -181,7 +177,6 @@ class AnniversaryCard extends StatelessWidget {
   });
 
   bool get _hasYears => years > 1;
-  String get _yearLabel => years > 1 ? 'ans' : 'an';
 
   bool get _hasContributions =>
       scanCount > 0 || (productsSent ?? 0) > 0 || (issuesReported ?? 0) > 0;
@@ -191,21 +186,17 @@ class AnniversaryCard extends StatelessWidget {
     final bold = AppTextStyles.bodyBold15.copyWith(height: 1.4);
     return _hasYears
         ? [
-            const TextSpan(text: 'Ça fait maintenant '),
-            TextSpan(text: '$years $_yearLabel', style: bold),
-            const TextSpan(
-              text: ' que vous êtes végane. '
-                  'Une année de plus à refuser d\'exploiter les animaux, '
-                  'ça se fête ! 🥳',
+            TextSpan(text: l10n.anniversaryYears),
+            TextSpan(text: l10n.badgeYears(years), style: bold),
+            TextSpan(
+              text: l10n.anniversaryYearsEnd,
             ),
           ]
         : [
-            const TextSpan(text: 'Déjà '),
-            TextSpan(text: '1 an', style: bold),
-            const TextSpan(
-              text: ' que vous êtes végane ! '
-                  'Une année à refuser d\'exploiter les animaux, '
-                  'ça se fête ! 🥳',
+            TextSpan(text: l10n.anniversaryYear),
+            TextSpan(text: l10n.badgeYears(1), style: bold),
+            TextSpan(
+              text: l10n.anniversaryYearEnd,
             ),
           ];
   }
@@ -238,7 +229,7 @@ class AnniversaryCard extends StatelessWidget {
           ),
           SizedBox(height: 24.h),
           Text(
-            'Joyeux véganniversaire !',
+            context.l10n.anniversaryTitle,
             style: AppTextStyles.baloo22,
             textAlign: TextAlign.center,
           ),
@@ -253,7 +244,7 @@ class AnniversaryCard extends StatelessWidget {
           ),
           SizedBox(height: 24.h),
           _RecapSection(
-            label: 'Votre impact',
+            label: context.l10n.anniversaryImpact,
             rows: [
               for (final stat in homeStats)
                 _AnniversaryStatRow(
@@ -268,26 +259,26 @@ class AnniversaryCard extends StatelessWidget {
           if (_hasContributions) ...[
             SizedBox(height: 16.h),
             _RecapSection(
-              label: 'Activité sur l\'appli',
+              label: context.l10n.anniversaryActivity,
               rows: [
                 _AnniversaryStatRow(
                   icon: Icons.qr_code_scanner,
                   color: Colors.deepPurple,
-                  title: 'Produits scannés',
+                  title: context.l10n.historyTitle,
                   value: scanCount,
                 ),
                 if (productsSent != null)
                   _AnniversaryStatRow(
                     icon: Icons.send_rounded,
                     color: Colors.teal,
-                    title: 'Produits envoyés',
+                    title: context.l10n.sentTitle,
                     value: productsSent!,
                   ),
                 if (issuesReported != null)
                   _AnniversaryStatRow(
                     icon: Icons.flag_rounded,
                     color: Colors.orange,
-                    title: 'Erreurs signalées',
+                    title: context.l10n.anniversaryReports,
                     value: issuesReported!,
                   ),
               ],
@@ -356,7 +347,7 @@ class _AnniversaryStatRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final formattedValue = NumberFormat.decimalPattern('fr_FR').format(value);
+    final formattedValue = NumberFormat.decimalPattern(LanguageService.formatLocale).format(value);
     final unit = unitName.isEmpty ? '' : ' $unitName';
 
     return Padding(

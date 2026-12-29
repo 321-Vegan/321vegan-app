@@ -9,6 +9,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:http/http.dart' as http;
 import 'package:latlong2/latlong.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../models/restaurants/restaurant.dart';
 import '../../models/restaurants/restaurant_selection.dart';
 import '../../services/restaurant_api_service.dart';
@@ -234,13 +235,13 @@ class _SelectionEditorPageState extends State<SelectionEditorPage> {
         context: context,
         builder: (ctx) => AppDialog(
           image: 'lib/assets/images/characters/cow-mby.webp',
-          title: 'Modifications non enregistrées',
+          title: context.l10n.listUnsaved,
           message: _title.text.trim().isEmpty
-              ? 'Une sélection a besoin d\'un titre.'
-              : 'L\'enregistrement a échoué. Vérifiez votre connexion.',
-          primaryLabel: 'Rester',
+              ? context.l10n.listNeedTitle
+              : context.l10n.listSaveFailed,
+          primaryLabel: context.l10n.commonStay,
           onPrimary: () => Navigator.of(ctx).pop(false),
-          secondaryLabel: 'Quitter sans enregistrer',
+          secondaryLabel: context.l10n.placeLeaveNoSave,
           onSecondary: () => Navigator.of(ctx).pop(true),
         ),
       );
@@ -307,7 +308,7 @@ class _SelectionEditorPageState extends State<SelectionEditorPage> {
       if (!mounted) return;
       setState(() => _isCoverBusy = false);
       if (source == null) {
-        _snack('Impossible de charger l\'image, réessayez.', error: true);
+        _snack(context.l10n.imageLoadFailed, error: true);
         return;
       }
     }
@@ -331,7 +332,7 @@ class _SelectionEditorPageState extends State<SelectionEditorPage> {
   /// it as the cover.
   Future<void> _cropCover(File source) async {
     final cover = await cropPhoto(context, source,
-        ratioX: 16, ratioY: 9, title: 'Recadrer la couverture');
+        ratioX: 16, ratioY: 9, title: context.l10n.coverCrop);
     if (cover == null || !mounted) return;
     if (_isNew) {
       setState(() {
@@ -353,7 +354,7 @@ class _SelectionEditorPageState extends State<SelectionEditorPage> {
       }
     });
     if (result.selection == null) {
-      _snack(result.error ?? 'L\'envoi de l\'image a échoué.', error: true);
+      _snack(result.error ?? context.l10n.imageSendFailed, error: true);
     } else {
       _flashSaved();
     }
@@ -381,7 +382,7 @@ class _SelectionEditorPageState extends State<SelectionEditorPage> {
     if (ok) {
       _flashSaved();
     } else {
-      _snack('Impossible de retirer l\'image, réessayez.', error: true);
+      _snack(context.l10n.imageRemoveFailed, error: true);
     }
   }
 
@@ -394,20 +395,19 @@ class _SelectionEditorPageState extends State<SelectionEditorPage> {
       if (_isNew) {
         setState(() => _isPublic = false);
       } else {
-        _snack('Une sélection publique le reste.', error: true);
+        _snack(context.l10n.listStaysPublic, error: true);
       }
       return;
     }
     if (_items.isEmpty) {
-      _snack('Ajoutez au moins un lieu pour la rendre publique.', error: true);
+      _snack(context.l10n.listPublicNeedsPlace, error: true);
       return;
     }
     final confirmed = await AppDialog.confirm(
       context,
-      title: 'Rendre la sélection publique ?',
-      message: 'Tout le monde pourra la voir, avec votre pseudo, et '
-          'l\'ajouter à ses lieux. Ce choix est définitif.',
-      confirmLabel: 'Rendre publique',
+      title: context.l10n.listPublicTitle,
+      message: context.l10n.listPublicMessage,
+      confirmLabel: context.l10n.listPublicButton,
     );
     if (!confirmed || !mounted) return;
     // Published to everyone (texts, cover): a contribution
@@ -417,7 +417,7 @@ class _SelectionEditorPageState extends State<SelectionEditorPage> {
       return;
     }
     if (_title.text.trim().isEmpty) {
-      _snack('Une sélection a besoin d\'un titre.', error: true);
+      _snack(context.l10n.listNeedTitle, error: true);
       return;
     }
     // Saved with the form as it is, so the places are there
@@ -446,11 +446,11 @@ class _SelectionEditorPageState extends State<SelectionEditorPage> {
       }
     });
     if (result.selection == null) {
-      _snack('La publication a échoué, réessayez.', error: true);
+      _snack(context.l10n.listPublicFailed, error: true);
       return;
     }
     _scheduleSave(Duration.zero);
-    _snack('Sélection publique');
+    _snack(context.l10n.listPublicDone);
   }
 
   /// Creates the new selection, then sends its cover.
@@ -477,8 +477,7 @@ class _SelectionEditorPageState extends State<SelectionEditorPage> {
           created = upload.selection;
         } else {
           _snack(
-              'Sélection créée, mais l\'image n\'a pas pu être envoyée : '
-              'ajoutez-la en la modifiant.',
+              context.l10n.listCreatedNoImage,
               error: true);
         }
       }
@@ -488,9 +487,8 @@ class _SelectionEditorPageState extends State<SelectionEditorPage> {
     setState(() {
       _isSaving = false;
       _error = result.error != null && result.error!.contains('more than')
-          ? 'Vous avez atteint le nombre maximum de sélections.'
-          : 'L\'enregistrement a échoué. Vérifiez votre connexion et '
-              'réessayez !';
+          ? context.l10n.listMaxLists
+          : context.l10n.commonSaveFailed;
     });
   }
 
@@ -498,22 +496,22 @@ class _SelectionEditorPageState extends State<SelectionEditorPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Titre', style: AppTextStyles.bodyBold15),
+        Text(context.l10n.listTitle, style: AppTextStyles.bodyBold15),
         SizedBox(height: 6.h),
         AppTextField(
           controller: _title,
-          hintText: 'Mes brunchs préférés à Lyon',
+          hintText: context.l10n.listTitleHint,
           textCapitalization: TextCapitalization.sentences,
           maxLength: kMaxSelectionTitleLength,
           showCounter: true,
           enabled: !_isSaving,
         ),
         SizedBox(height: 36.h),
-        Text('Description (facultatif)', style: AppTextStyles.bodyBold15),
+        Text(context.l10n.listDescription, style: AppTextStyles.bodyBold15),
         SizedBox(height: 6.h),
         AppTextField(
           controller: _description,
-          hintText: 'Pour qui, pour quelle occasion…',
+          hintText: context.l10n.listDescriptionHint,
           textCapitalization: TextCapitalization.sentences,
           minLines: 2,
           maxLines: 5,
@@ -522,17 +520,16 @@ class _SelectionEditorPageState extends State<SelectionEditorPage> {
           enabled: !_isSaving,
         ),
         SizedBox(height: 36.h),
-        Text('Image de couverture (facultatif)',
+        Text(context.l10n.listCover,
             style: AppTextStyles.bodyBold15),
         SizedBox(height: 12.h),
         _buildCover(),
         SizedBox(height: 36.h),
         SettingsToggleTile(
-          title: _isPublishing ? 'Publication…' : 'Publique',
+          title: _isPublishing ? context.l10n.listPublishing : context.l10n.listPublic,
           subtitle: _isPublic && !_isNew
-              ? 'Visible de tous, qui peuvent l\'ajouter à leurs lieux. '
-                  'C\'est définitif.'
-              : 'Tout le monde pourra la voir et l\'ajouter à ses lieux.',
+              ? context.l10n.listPublicOn
+              : context.l10n.listPublicOff,
           value: _isPublic,
           onChanged: _isSaving || _isPublishing ? (_) {} : _setPublic,
         ),
@@ -540,11 +537,11 @@ class _SelectionEditorPageState extends State<SelectionEditorPage> {
         Row(
           children: [
             Expanded(
-              child: Text('Lieux (${_items.length})',
+              child: Text(context.l10n.listPlaces(_items.length),
                   style: AppTextStyles.baloo22),
             ),
             if (_items.length > 1)
-              Text('Glissez pour réordonner',
+              Text(context.l10n.listReorder,
                   style: AppTextStyles.bodyRegular13
                       .copyWith(color: Colors.grey[600])),
           ],
@@ -574,7 +571,7 @@ class _SelectionEditorPageState extends State<SelectionEditorPage> {
         onPickPhoto: _pickCover,
         onRemovePhoto: _removeCover,
         isLoading: busy,
-        label: 'Ajouter une image de couverture',
+        label: context.l10n.coverAdd,
       );
     }
     return ClipSmoothRect(
@@ -598,21 +595,21 @@ class _SelectionEditorPageState extends State<SelectionEditorPage> {
                   children: [
                     _coverAction(
                       icon: Icons.crop,
-                      tooltip: 'Recadrer l\'image',
+                      tooltip: context.l10n.imageCrop,
                       color: kTextPrimary,
                       onTap: busy ? null : _recropCover,
                     ),
                     SizedBox(width: 18.w),
                     _coverAction(
                       icon: Icons.edit_outlined,
-                      tooltip: 'Changer l\'image',
+                      tooltip: context.l10n.imageChange,
                       color: kTextPrimary,
                       onTap: busy ? null : _pickCover,
                     ),
                     SizedBox(width: 18.w),
                     _coverAction(
                       icon: Icons.close,
-                      tooltip: 'Retirer l\'image',
+                      tooltip: context.l10n.imageRemove,
                       color: kSemanticError,
                       onTap: busy ? null : _removeCover,
                     ),
@@ -665,7 +662,7 @@ class _SelectionEditorPageState extends State<SelectionEditorPage> {
         shape: squircleBorder(
             radius: 36.r, side: const BorderSide(color: kBorderDefault)),
         child: TapArea.ink(
-          hint: 'Modifier la description',
+          hint: context.l10n.listEditNote,
           // With the list's "move up / down" actions
           container: false,
           customBorder: squircleBorder(radius: 36.r),
@@ -705,7 +702,7 @@ class _SelectionEditorPageState extends State<SelectionEditorPage> {
                           style: AppTextStyles.bodyBold15),
                       SizedBox(height: 4.h),
                       Text(
-                        note ?? 'Ajouter une description',
+                        note ?? context.l10n.listAddNote,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: AppTextStyles.bodyRegular13.copyWith(
@@ -721,7 +718,7 @@ class _SelectionEditorPageState extends State<SelectionEditorPage> {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Retirer',
+                  tooltip: context.l10n.commonRemove,
                   icon: Icon(Icons.close, color: Colors.grey[500]),
                   onPressed: _isSaving ? null : () => _remove(index),
                 ),
@@ -747,7 +744,7 @@ class _SelectionEditorPageState extends State<SelectionEditorPage> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          title: Text(_isNew ? 'Nouvelle sélection' : 'Modifier la sélection',
+          title: Text(_isNew ? context.l10n.listNew : context.l10n.listEdit,
               style: AppTextStyles.baloo22),
           centerTitle: true,
           backgroundColor: Colors.transparent,
@@ -771,7 +768,7 @@ class _SelectionEditorPageState extends State<SelectionEditorPage> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       AppButton(
-                        label: 'Ajouter des lieux',
+                        label: context.l10n.listAddPlaces,
                         icon: Icons.add,
                         backgroundColor: kAccentYellow,
                         onPressed: canAdd && !_isSaving ? _addPlaces : null,
@@ -779,8 +776,7 @@ class _SelectionEditorPageState extends State<SelectionEditorPage> {
                       if (!canAdd) ...[
                         SizedBox(height: 12.h),
                         Text(
-                          'Une sélection compte au plus '
-                          '$kMaxSelectionRestaurants lieux.',
+                          context.l10n.listMaxPlaces(kMaxSelectionRestaurants),
                           textAlign: TextAlign.center,
                           style: AppTextStyles.bodyRegular13
                               .copyWith(color: Colors.grey[600]),
@@ -802,7 +798,7 @@ class _SelectionEditorPageState extends State<SelectionEditorPage> {
                             SizedBox(height: 24.h),
                           ],
                           AppButton(
-                            label: 'Créer la sélection',
+                            label: context.l10n.listCreate,
                             backgroundColor:
                                 Theme.of(context).colorScheme.primary,
                             isLoading: _isSaving,
@@ -836,22 +832,22 @@ class _SelectionEditorPageState extends State<SelectionEditorPage> {
     final (IconData? icon, String text, Color color) = switch (_status) {
       _SaveStatus.saved => (
           Icons.check_circle_outline,
-          'Enregistré',
+          context.l10n.commonSaved,
           kSemanticSuccess
         ),
       _SaveStatus.pending || _SaveStatus.saving => (
           null,
-          'Enregistrement…',
+          context.l10n.commonSaving,
           grey
         ),
       _SaveStatus.failed => (
           Icons.error_outline,
-          'Modifications non enregistrées',
+          context.l10n.listUnsaved,
           kSemanticError
         ),
       _SaveStatus.missingTitle => (
           Icons.error_outline,
-          'Le titre est obligatoire',
+          context.l10n.listTitleNeeded,
           kSemanticError
         ),
     };
@@ -876,7 +872,7 @@ class _SelectionEditorPageState extends State<SelectionEditorPage> {
             Text(text,
                 style: AppTextStyles.bodyMedium13.copyWith(color: color)),
             if (_status == _SaveStatus.failed)
-              TextButton(onPressed: _autosave, child: const Text('Réessayer')),
+              TextButton(onPressed: _autosave, child: Text(context.l10n.commonRetry)),
           ],
         ),
       ),
@@ -981,8 +977,7 @@ class _RestaurantPickerPageState extends State<_RestaurantPickerPage> {
     } else if (result == true) {
       showResultSnackBar(
           context,
-          'Merci ! Vous pourrez ajouter le lieu à votre sélection une fois '
-          'validé.');
+          context.l10n.listPlaceSent);
     }
   }
 
@@ -996,8 +991,7 @@ class _RestaurantPickerPageState extends State<_RestaurantPickerPage> {
     if (validated.isEmpty) {
       showResultSnackBar(
           context,
-          'Ce lieu attend encore sa validation : vous pourrez l\'ajouter '
-          'ensuite.');
+          context.l10n.listPlacePending);
       return;
     }
     _debounce?.cancel();
@@ -1030,7 +1024,7 @@ class _RestaurantPickerPageState extends State<_RestaurantPickerPage> {
           overflow: TextOverflow.ellipsis,
           style: AppTextStyles.bodyBold15),
       subtitle: Text(
-        inSelection ? 'Déjà dans la sélection' : (r.city ?? ''),
+        inSelection ? context.l10n.listAlreadyIn : (r.city ?? ''),
         style: AppTextStyles.bodyRegular13.copyWith(color: Colors.grey[600]),
       ),
       trailing: Icon(
@@ -1059,11 +1053,11 @@ class _RestaurantPickerPageState extends State<_RestaurantPickerPage> {
                     .copyWith(color: Colors.grey[600])),
             if (_isSearch && !_hasError) ...[
               SizedBox(height: 48.h),
-              Text('Votre lieu préféré n\'est pas encore là ?',
+              Text(context.l10n.listPlaceMissing,
                   textAlign: TextAlign.center, style: AppTextStyles.bodyBold15),
               SizedBox(height: 24.h),
               AppButton(
-                label: 'Ajouter un lieu',
+                label: context.l10n.placeAdd,
                 icon: Icons.add_location_alt_outlined,
                 backgroundColor: Theme.of(context).colorScheme.primary,
                 onPressed: _createPlace,
@@ -1082,19 +1076,19 @@ class _RestaurantPickerPageState extends State<_RestaurantPickerPage> {
         _isSearch ? (_isSearching && _results == null) : _saved == null;
     final String emptyText;
     if (_hasError) {
-      emptyText = 'Impossible de charger les lieux, vérifiez votre connexion.';
+      emptyText = context.l10n.listPlacesFailed;
     } else if (_isSearch) {
-      emptyText = 'Aucun lieu trouvé pour « ${_query.text.trim()} »';
+      emptyText = context.l10n.listPlaceNotFound(_query.text.trim());
     } else {
       emptyText =
-          'Aucun lieu sauvegardé : cherchez un lieu par son nom ou sa ville.';
+          context.l10n.listNoSaved;
     }
 
     return AppBackground(
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          title: Text('Ajouter à ma sélection', style: AppTextStyles.baloo22),
+          title: Text(context.l10n.listAddTitle, style: AppTextStyles.baloo22),
           centerTitle: true,
           backgroundColor: Colors.transparent,
           elevation: 0,
@@ -1111,13 +1105,13 @@ class _RestaurantPickerPageState extends State<_RestaurantPickerPage> {
                 SizedBox(height: 12.h),
                 SearchField(
                   controller: _query,
-                  hintText: 'Nom du lieu ou ville',
+                  hintText: context.l10n.listSearchHint,
                   onChanged: _onQueryChanged,
                   textInputAction: TextInputAction.search,
                 ),
                 SizedBox(height: 24.h),
                 if (!_isSearch)
-                  Text('Vos lieux sauvegardés',
+                  Text(context.l10n.savedIntro1,
                       style: AppTextStyles.bodyBold15),
                 Expanded(
                   child: loading
@@ -1132,8 +1126,7 @@ class _RestaurantPickerPageState extends State<_RestaurantPickerPage> {
                   Padding(
                     padding: EdgeInsets.only(bottom: 12.h),
                     child: Text(
-                      'Une sélection compte au plus '
-                      '$kMaxSelectionRestaurants lieux.',
+                      context.l10n.listMaxPlaces(kMaxSelectionRestaurants),
                       textAlign: TextAlign.center,
                       style: AppTextStyles.bodyRegular13
                           .copyWith(color: Colors.grey[600]),
@@ -1143,8 +1136,8 @@ class _RestaurantPickerPageState extends State<_RestaurantPickerPage> {
                   padding: EdgeInsets.only(top: 12.h, bottom: 24.h),
                   child: AppButton(
                     label: _picked.isEmpty
-                        ? 'Ajouter'
-                        : 'Ajouter (${_picked.length})',
+                        ? context.l10n.commonAdd
+                        : context.l10n.commonAddCount(_picked.length),
                     backgroundColor: Theme.of(context).colorScheme.primary,
                     onPressed: _picked.isEmpty
                         ? null

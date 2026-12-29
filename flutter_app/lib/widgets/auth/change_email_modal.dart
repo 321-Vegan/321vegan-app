@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../services/auth_service.dart';
 import '../../helpers/email.dart';
 import '../../helpers/preference_helper.dart';
@@ -75,11 +76,11 @@ class _ChangeEmailModalState extends State<ChangeEmailModal> {
 
     if (newEmail.isEmpty ||
         !isValidEmail(newEmail)) {
-      setState(() => _errorMessage = 'Veuillez entrer un email valide');
+      setState(() => _errorMessage = context.l10n.formEmailInvalid);
       return;
     }
     if (password.isEmpty) {
-      setState(() => _errorMessage = 'Veuillez entrer votre mot de passe');
+      setState(() => _errorMessage = context.l10n.formPasswordMissing);
       return;
     }
 
@@ -109,7 +110,7 @@ class _ChangeEmailModalState extends State<ChangeEmailModal> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(result.data ??
-              'Un email de confirmation a été envoyé à votre nouvelle adresse.'),
+              context.l10n.emailLinkSentShort),
           backgroundColor: kSemanticSuccess,
           duration: const Duration(seconds: 6),
         ),
@@ -119,7 +120,7 @@ class _ChangeEmailModalState extends State<ChangeEmailModal> {
       // can retry, and a page-level SnackBar would render behind it.
       setState(() {
         _isLoading = false;
-        _errorMessage = result.error ?? 'Une erreur est survenue.';
+        _errorMessage = result.error ?? context.l10n.commonError;
       });
     }
   }
@@ -142,19 +143,19 @@ class _ChangeEmailModalState extends State<ChangeEmailModal> {
                   Semantics(
                     container: true,
                     header: true,
-                    child: Text('Modifier votre email',
+                    child: Text(context.l10n.emailTitle,
                         style: AppTextStyles.baloo22),
                   ),
                 ],
               ),
               Text(
-                'Email actuel : ${widget.currentEmail}',
+                context.l10n.emailCurrent(widget.currentEmail),
                 style: TextStyle(fontSize: 42.sp, color: Colors.grey[600]),
               ),
               if (_pendingEmail != null) ...[
                 SizedBox(height: 4.h),
                 Text(
-                  'Email en attente : $_pendingEmail',
+                  context.l10n.emailPending(_pendingEmail!),
                   style: TextStyle(
                     fontSize: 42.sp,
                     fontWeight: FontWeight.w600,
@@ -165,7 +166,7 @@ class _ChangeEmailModalState extends State<ChangeEmailModal> {
               SizedBox(height: 48.h),
               AppTextField(
                 controller: _emailController,
-                hintText: 'Nouvel email',
+                hintText: context.l10n.emailNew,
                 enabled: !_isLoading,
                 keyboardType: TextInputType.emailAddress,
                 autofillHints: const [AutofillHints.email],
@@ -173,7 +174,7 @@ class _ChangeEmailModalState extends State<ChangeEmailModal> {
               SizedBox(height: 24.h),
               AppTextField(
                 controller: _passwordController,
-                hintText: 'Mot de passe',
+                hintText: context.l10n.settingsPassword,
                 enabled: !_isLoading,
                 obscureText: true,
                 autofillHints: const [AutofillHints.password],
@@ -184,7 +185,7 @@ class _ChangeEmailModalState extends State<ChangeEmailModal> {
               ],
               SizedBox(height: 32.h),
               AppButton(
-                label: 'Envoyer le lien de confirmation',
+                label: context.l10n.emailSend,
                 backgroundColor: Theme.of(context).colorScheme.primary,
                 isLoading: _isLoading,
                 onPressed: _canSubmit ? _submit : null,

@@ -4,6 +4,7 @@ import 'package:figma_squircle/figma_squircle.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import 'package:vegan_app/themes/app_text_styles.dart';
 import '../../../helpers/legal_links.dart';
 import '../../../services/analytics_service.dart';
@@ -105,7 +106,7 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Merci pour votre soutien !',
+              context.l10n.subThanks,
               style: TextStyle(fontSize: 44.sp, fontFamily: 'Baloo'),
             ),
             backgroundColor: Theme.of(context).colorScheme.primary,
@@ -119,7 +120,7 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
   Future<void> _purchase() async {
     if (!AuthService.isLoggedIn) {
       setState(() {
-        _errorMessage = 'Vous devez être connecté pour vous abonner.';
+        _errorMessage = context.l10n.subNeedLogin;
       });
       return;
     }
@@ -132,7 +133,7 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
 
     if (product == null) {
       setState(() {
-        _errorMessage = 'Produit non disponible. Réessayez plus tard.';
+        _errorMessage = context.l10n.subNoProduct;
       });
       return;
     }
@@ -147,7 +148,7 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
       await SubscriptionService.buyProduct(product);
     } catch (e) {
       setState(() {
-        _errorMessage = 'Erreur lors de l\'achat. Réessayez plus tard. $e';
+        _errorMessage = context.l10n.subFailed(e.toString());
       });
     } finally {
       if (mounted) {
@@ -173,7 +174,7 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                'Abonnement restauré avec succès !',
+                context.l10n.subRestored,
                 style: TextStyle(fontSize: 44.sp, fontFamily: 'Baloo'),
               ),
               backgroundColor: Theme.of(context).colorScheme.primary,
@@ -182,14 +183,14 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
         } else {
           setState(() {
             _errorMessage =
-                'Aucun abonnement trouvé. N\'hésitez pas à nous contacter si vous pensez que c\'est une erreur.';
+                context.l10n.subNotFound;
           });
         }
       }
     } catch (e) {
       if (mounted) {
         setState(() {
-          _errorMessage = 'Erreur lors de la restauration.';
+          _errorMessage = context.l10n.subRestoreFailed;
         });
       }
     } finally {
@@ -228,7 +229,7 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
                           Align(
                             alignment: Alignment.centerLeft,
                             child: IconButton(
-                              tooltip: 'Fermer',
+                              tooltip: context.l10n.commonClose,
                               padding: EdgeInsets.zero,
                               icon: Icon(Icons.close,
                                   color: Colors.white, size: 64.sp),
@@ -265,7 +266,7 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
                               Padding(
                                 padding: EdgeInsets.symmetric(horizontal: 8.w),
                                 child: Text(
-                                  'Tous les paliers débloquent les mêmes avantages. Choisissez simplement selon vos moyens !',
+                                  context.l10n.subSame,
                                   style: TextStyle(
                                     fontSize: 32.sp,
                                     color: Colors.white.withValues(alpha: 0.7),
@@ -335,21 +336,21 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
   ({String title, String subtitle, String image}) _tierInfo(String productId) {
     if (productId.contains('tier2')) {
       return (
-        title: 'Arbre',
-        subtitle: 'Pionnier du changement !',
+        title: context.l10n.subTree,
+        subtitle: context.l10n.subTreeDetail,
         image: 'lib/assets/images/buy-premium/tree.webp',
       );
     }
     if (productId.contains('tier1')) {
       return (
-        title: 'Fleur',
-        subtitle: 'Un soutien énorme !',
+        title: context.l10n.subFlower,
+        subtitle: context.l10n.subFlowerDetail,
         image: 'lib/assets/images/buy-premium/flower.webp',
       );
     }
     return (
-      title: 'Graine',
-      subtitle: 'Un bon coup de pouce !',
+      title: context.l10n.subSeed,
+      subtitle: context.l10n.subSeedDetail,
       image: 'lib/assets/images/buy-premium/seed.webp',
     );
   }
@@ -364,7 +365,7 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
       subtitle: info.subtitle,
       image: info.image,
       price: SubscriptionService.getProduct(productId)?.price,
-      periodSuffix: productId.contains('yearly') ? '/an' : '/mois',
+      periodSuffix: productId.contains('yearly') ? context.l10n.subPerYear : context.l10n.subPerMonth,
       highlighted: true,
     );
   }
@@ -378,7 +379,7 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
           children: [
             Flexible(
               child: Text(
-                'Vous êtes Premium !',
+                context.l10n.subActive,
                 style: AppTextStyles.baloo36.copyWith(color: Colors.white),
                 textAlign: TextAlign.center,
               ),
@@ -395,7 +396,7 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
         ),
         SizedBox(height: 16.h),
         Text(
-          'Grâce à vous, ce projet peut continuer !',
+          context.l10n.subActiveDetail,
           style: TextStyle(
             fontSize: 42.sp,
             color: Colors.white.withValues(alpha: 0.85),
@@ -416,7 +417,7 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
           children: [
             Flexible(
               child: Text(
-                widget.title ?? 'Passez Premium !',
+                widget.title ?? context.l10n.settingsPremium,
                 style: TextStyle(
                   fontSize: 84.sp,
                   fontWeight: FontWeight.w600,
@@ -440,7 +441,7 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
         ),
         SizedBox(height: 16.h),
         Text(
-          'Accédez à de nouvelles fonctionnalités\net faites grandir le projet !',
+          context.l10n.subIntro,
           style: TextStyle(
             fontSize: 42.sp,
             color: Colors.white.withValues(alpha: 0.85),
@@ -453,11 +454,11 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
   }
 
   Widget _buildBenefits(Color primaryColor) {
-    const benefits = [
-      'NutriScore et GreenScore illimités',
-      'Tous les thèmes débloqués',
-      'Badge soutien sur votre profil',
-      'Soutien pour faire vivre l\'app',
+    final benefits = [
+      context.l10n.subPerk1,
+      context.l10n.subPerk2,
+      context.l10n.subPerk3,
+      context.l10n.subPerk4,
     ];
 
     // IntrinsicWidth so every row shares the widest one's width (check
@@ -543,8 +544,8 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
           ),
           child: Row(
             children: [
-              option('Par mois', false),
-              option('Par an', true),
+              option(context.l10n.subMonthly, false),
+              option(context.l10n.subYearly, true),
             ],
           ),
         ),
@@ -556,8 +557,8 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
     final tiers = [
       (
         tier: 1,
-        title: 'Graine',
-        subtitle: 'Un bon coup de pouce !',
+        title: context.l10n.subSeed,
+        subtitle: context.l10n.subSeedDetail,
         image: 'lib/assets/images/buy-premium/seed.webp',
         monthlyId: SubscriptionService.monthlyId,
         yearlyId: SubscriptionService.yearlyId,
@@ -565,8 +566,8 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
       ),
       (
         tier: 2,
-        title: 'Fleur',
-        subtitle: 'Un soutien énorme !',
+        title: context.l10n.subFlower,
+        subtitle: context.l10n.subFlowerDetail,
         image: 'lib/assets/images/buy-premium/flower.webp',
         monthlyId: SubscriptionService.tier1MonthlyId,
         yearlyId: SubscriptionService.tier1YearlyId,
@@ -574,8 +575,8 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
       ),
       (
         tier: 3,
-        title: 'Arbre',
-        subtitle: 'Pionnier du changement !',
+        title: context.l10n.subTree,
+        subtitle: context.l10n.subTreeDetail,
         image: 'lib/assets/images/buy-premium/tree.webp',
         monthlyId: SubscriptionService.tier2MonthlyId,
         yearlyId: SubscriptionService.tier2YearlyId,
@@ -686,7 +687,7 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
               if (referencePrice != null)
                 Text(
                   referencePrice,
-                  semanticsLabel: 'Au lieu de $referencePrice',
+                  semanticsLabel: context.l10n.subInsteadSpoken(referencePrice),
                   style: TextStyle(
                     fontSize: 34.sp,
                     color: Colors.white.withValues(alpha: 0.6),
@@ -707,7 +708,7 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
               ),
               Text(
                 periodSuffix,
-                semanticsLabel: _isYearly ? 'par an' : 'par mois',
+                semanticsLabel: _isYearly ? context.l10n.subPerYearSpoken : context.l10n.subPerMonthSpoken,
                 style: TextStyle(
                   fontSize: 34.sp,
                   color: Colors.white.withValues(alpha: 0.75),
@@ -740,7 +741,7 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
             subtitle: subtitle,
             image: image,
             price: price,
-            periodSuffix: _isYearly ? '/an' : '/mois',
+            periodSuffix: _isYearly ? context.l10n.subPerYear : context.l10n.subPerMonth,
             highlighted: _selectedTier == tier,
             referencePrice: referencePrice,
           ),
@@ -755,7 +756,7 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
                   shape: squircleBorder(radius: 20),
                 ),
                 child: Text(
-                  'Populaire',
+                  context.l10n.subPopular,
                   style: TextStyle(
                     fontSize: 32.sp,
                     fontWeight: FontWeight.w600,
@@ -773,7 +774,7 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
     return SizedBox(
       width: double.infinity,
       child: AppButton(
-        label: 'S\'abonner',
+        label: context.l10n.subButton,
         backgroundColor: Colors.white,
         foregroundColor: primaryColor,
         disabledBackgroundColor: Colors.white.withValues(alpha: 0.6),
@@ -796,7 +797,7 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
               ),
             )
           : Text(
-              'J\'ai déjà un abonnement - Restaurer mes achats',
+              context.l10n.subRestore,
               style: TextStyle(
                 fontSize: 40.sp,
                 fontWeight: FontWeight.w600,
@@ -821,7 +822,7 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
     return Column(
       children: [
         Text(
-          'L\'abonnement se renouvelle automatiquement sauf annulation au moins 24h avant la fin de la période en cours.',
+          context.l10n.subRenewal,
           style: TextStyle(
             fontSize: 38.sp,
             color: Colors.white.withValues(alpha: 0.9),
@@ -838,12 +839,12 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
             TapArea(
               link: true,
               onTap: () => openLegalPage(kTermsUrl),
-              child: Text('Conditions d\'utilisation', style: linkStyle),
+              child: Text(context.l10n.settingsTerms, style: linkStyle),
             ),
             TapArea(
               link: true,
               onTap: () => openLegalPage(kPrivacyPolicyUrl),
-              child: Text('Politique de confidentialité', style: linkStyle),
+              child: Text(context.l10n.settingsPrivacy, style: linkStyle),
             ),
           ],
         ),
@@ -863,7 +864,7 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
           Icon(Icons.info_outline, color: Colors.orange[700], size: 80.sp),
           SizedBox(height: 12.h),
           Text(
-            'Abonnements non disponibles',
+            context.l10n.subUnavailable,
             style: TextStyle(
               fontSize: 44.sp,
               fontWeight: FontWeight.bold,
@@ -872,7 +873,7 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
           ),
           SizedBox(height: 8.h),
           Text(
-            'Les abonnements ne sont pas disponibles pour le moment. Veuillez réessayer plus tard.',
+            context.l10n.subUnavailableDetail,
             style: TextStyle(
               fontSize: 38.sp,
               color: Colors.orange[700],
@@ -890,7 +891,7 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
     return SizedBox(
       width: double.infinity,
       child: AppButton(
-        label: 'Modifier mon abonnement',
+        label: context.l10n.subManage,
         backgroundColor: kAccentYellow,
         onPressed: () async {
           final Uri url;
@@ -921,7 +922,7 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
                   Align(
                     alignment: Alignment.topLeft,
                     child: IconButton(
-                      tooltip: 'Fermer',
+                      tooltip: context.l10n.commonClose,
                       padding: EdgeInsets.zero,
                       icon: Icon(Icons.close,
                           color: Colors.grey[900], size: 64.sp),
@@ -941,7 +942,7 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
                           ),
                           SizedBox(height: 24.h),
                           Text(
-                            'Connectez-vous pour soutenir 321 Vegan',
+                            context.l10n.subLoginTitle,
                             style: TextStyle(
                               fontSize: 52.sp,
                               fontWeight: FontWeight.bold,
@@ -951,7 +952,7 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
                           ),
                           SizedBox(height: 12.h),
                           Text(
-                            'Créez un compte ou connectez-vous pour vous abonner et débloquer tous les thèmes.',
+                            context.l10n.subLoginMessage,
                             style: TextStyle(
                               fontSize: 40.sp,
                               color: Colors.grey[800],
@@ -963,7 +964,7 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
                           SizedBox(
                             width: double.infinity,
                             child: AppButton(
-                              label: 'Créer un compte',
+                              label: context.l10n.scanAccountButton,
                               backgroundColor: primaryColor,
                               onPressed: () =>
                                   _showAuthSheet(showRegister: true),
@@ -973,7 +974,7 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
                           SizedBox(
                             width: double.infinity,
                             child: AppButton(
-                              label: 'Se connecter',
+                              label: context.l10n.sendLoginButton,
                               backgroundColor: kAccentYellow,
                               onPressed: () =>
                                   _showAuthSheet(showRegister: false),

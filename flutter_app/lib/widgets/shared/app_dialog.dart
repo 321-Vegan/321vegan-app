@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../themes/app_colors.dart';
 import '../../themes/app_shapes.dart';
 import '../../themes/app_text_styles.dart';
@@ -57,7 +58,7 @@ class AppDialog extends StatelessWidget {
         primaryLabel: confirmLabel,
         primaryColor: destructive ? kSemanticError : null,
         onPrimary: () => Navigator.of(ctx).pop(true),
-        secondaryLabel: 'Annuler',
+        secondaryLabel: context.l10n.commonCancel,
         onSecondary: () => Navigator.of(ctx).pop(false),
       ),
     );

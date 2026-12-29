@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/helpers/week_days.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../models/restaurants/restaurant.dart';
 import '../../themes/app_colors.dart';
 import '../../themes/app_text_styles.dart';
@@ -53,8 +55,7 @@ class OpeningHoursEditor extends StatelessWidget {
     if (skipped.isNotEmpty) {
       _warn(
           context,
-          'Pas ajouté le ${skipped.map(dayName).join(', ')} : ces horaires '
-          'chevauchent un autre créneau.');
+          context.l10n.hoursSkipped(skipped.map(dayName).join(', ')));
     }
   }
 
@@ -75,7 +76,7 @@ class OpeningHoursEditor extends StatelessWidget {
             : s,
     ];
     if (OpeningSlot.anyOverlap(updated)) {
-      _warn(context, 'Ce créneau chevauche un autre créneau.');
+      _warn(context, context.l10n.hoursOverlapOne);
       return;
     }
     onChanged(updated);
@@ -121,8 +122,7 @@ class OpeningHoursEditor extends StatelessWidget {
     if (OpeningSlot.anyOverlap(updated)) {
       _warn(
           context,
-          'Ces horaires chevauchent les créneaux de ce jour '
-          'ou d\'un jour voisin.');
+          context.l10n.hoursOverlap);
       return;
     }
     onChanged(updated);
@@ -157,14 +157,14 @@ class OpeningHoursEditor extends StatelessWidget {
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         if (daySlots.isEmpty)
-                          Text('Fermé',
+                          Text(context.l10n.placeClosed,
                               style: AppTextStyles.bodyRegular15
                                   .copyWith(color: Colors.grey[500])),
                         for (final slot in daySlots)
                           InputChip(
                             label: Text(slot.label,
                                 style: AppTextStyles.bodyRegular13),
-                            tooltip: 'Modifier le créneau',
+                            tooltip: context.l10n.hoursEdit,
                             onPressed:
                                 enabled ? () => _editSlot(context, slot) : null,
                             onDeleted: enabled
@@ -177,14 +177,14 @@ class OpeningHoursEditor extends StatelessWidget {
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Ajouter un créneau',
+                    tooltip: context.l10n.hoursAdd,
                     onPressed: enabled ? () => _addSlot(context, day) : null,
                     icon: Icon(Icons.add_circle_outline,
                         color: primary, size: 64.sp),
                   ),
                   if (_copySources(day).isNotEmpty)
                     PopupMenuButton<int>(
-                      tooltip: 'Copier des horaires',
+                      tooltip: context.l10n.hoursCopy,
                       enabled: enabled,
                       icon: Image.asset(
                         'lib/assets/images/icons/copy-plus.webp',

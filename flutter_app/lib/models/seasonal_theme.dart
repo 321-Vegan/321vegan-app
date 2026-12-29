@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/l10n.dart';
 import '../themes/app_snack_bar_theme.dart';
 import '../themes/default_theme.dart';
 
@@ -47,6 +48,15 @@ class SeasonalTheme extends ThemeExtension<SeasonalTheme> {
   /// Icon for snow-globe particles (e.g. maple leaf for autumn).
   /// Only used when [snowGlobeParticleAssets] is null/empty.
   final IconData? snowGlobeParticleIcon;
+
+  /// [name] in the app's language.
+  String label(AppLocalizations l10n) => switch (season) {
+        Season.defaultTheme => l10n.themeDefault,
+        Season.spring => l10n.themeSpring,
+        Season.summer => l10n.themeSummer,
+        Season.autumn => l10n.themeAutumn,
+        Season.winter => l10n.themeWinter,
+      };
 
   bool get isPremium => season != Season.defaultTheme;
 

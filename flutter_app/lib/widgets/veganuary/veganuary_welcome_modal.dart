@@ -32,7 +32,8 @@ class _Step {
   /// Smaller, below [text].
   final String? details;
 
-  /// A button to join the Discord server, below [text].
+  /// A button to join the Discord server, below [text] (if the content has
+  /// its invite).
   final bool discord;
 
   const _Step({
@@ -88,7 +89,21 @@ class _VeganuaryWelcomeModalState extends State<VeganuaryWelcomeModal> {
   final _pageController = PageController();
   int _page = 0;
 
+  /// Null until the content is there: still downloading on the first visit.
+  Uri? _discordUrl;
+
   bool get _isLast => _page == _steps.length - 1;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadDiscordUrl();
+  }
+
+  Future<void> _loadDiscordUrl() async {
+    final url = await VeganuaryService.discordUrl();
+    if (mounted && url != null) setState(() => _discordUrl = url);
+  }
 
   @override
   void dispose() {
@@ -108,6 +123,7 @@ class _VeganuaryWelcomeModalState extends State<VeganuaryWelcomeModal> {
   }
 
   Widget _buildStep(_Step step) {
+    final discordUrl = step.discord ? _discordUrl : null;
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 24.w),
       // Scrolls on small screens (the disclaimer is long)
@@ -130,15 +146,14 @@ class _VeganuaryWelcomeModalState extends State<VeganuaryWelcomeModal> {
               style:
                   AppTextStyles.bodyRegular15.copyWith(color: Colors.grey[600]),
             ),
-            if (step.discord) ...[
+            if (discordUrl != null) ...[
               SizedBox(height: 36.h),
               AppButton(
                 label: 'Rejoindre le Discord',
                 icon: FontAwesomeIcons.discord,
                 compact: true,
                 backgroundColor: kAccentYellow,
-                onPressed: () => openExternalUrl(
-                    context, Uri.parse(VeganuaryService.discordUrl)),
+                onPressed: () => openExternalUrl(context, discordUrl),
               ),
             ],
             if (step.details != null) ...[

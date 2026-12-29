@@ -1,3 +1,5 @@
+import 'package:vegan_app/l10n/l10n.dart';
+
 /// Change of a restaurant proposed by the user (GET
 /// /restaurant-suggestions/search), moderated by the team.
 class RestaurantSuggestion {
@@ -39,9 +41,9 @@ class RestaurantSuggestion {
   });
 
   String get kindLabel => switch (kind) {
-        kindNoVeganOption => 'Fin des options véganes',
-        kindDuplicate => 'Doublon',
-        _ => 'Modification',
+        kindNoVeganOption => l10n.contribNoVegan,
+        kindDuplicate => l10n.suggestionDuplicate,
+        _ => l10n.suggestionEdit,
       };
 
   factory RestaurantSuggestion.fromJson(Map<String, dynamic> json) {

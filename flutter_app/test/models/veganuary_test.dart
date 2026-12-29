@@ -287,6 +287,22 @@ void main() {
       expect(() => VeganuaryWeek.fromJson(week()), throwsFormatException);
     });
 
+    test('the Discord invite comes from the week that has it', () {
+      VeganuaryWeek withUrl(String? url) =>
+          VeganuaryWeek.fromRemoteJson({...week(), 'discord_url': url});
+      const url = 'https://discord.gg/invite';
+      expect(VeganuaryWeek.discordUrlOf([withUrl(null), withUrl(url)]),
+          Uri.parse(url));
+      // None, or not a link: what leads to it is hidden
+      expect(
+          VeganuaryWeek.discordUrlOf([
+            VeganuaryWeek.fromRemoteJson(week()),
+            withUrl(''),
+            withUrl('discord.gg/invite'),
+          ]),
+          isNull);
+    });
+
     test('a grid has at least one column', () {
       GridBlock grid(int columns) => VeganuaryBlock.fromJson({
             'type': 'grid',

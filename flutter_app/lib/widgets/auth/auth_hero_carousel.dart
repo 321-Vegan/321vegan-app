@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../themes/app_colors.dart';
 import '../../themes/app_text_styles.dart';
 import '../shared/page_dots_indicator.dart';
@@ -18,27 +19,24 @@ class _HeroSlide {
   });
 }
 
-const _slides = [
+List<_HeroSlide> get _slides => [
   _HeroSlide(
-    headlinePrefix: 'Faites vos courses en toute ',
-    headlineHighlight: 'confiance',
+    headlinePrefix: l10n.welcomeShop,
+    headlineHighlight: l10n.welcomeShopAccent,
     subtitle:
-        "Découvrez instantanément si un produit est végane, son Nutri-Score, "
-        "son Green Score et l'impact de sa marque.",
+        l10n.welcomeShopText,
   ),
   _HeroSlide(
-    headlinePrefix: 'Configurer un rappel pour ',
-    headlineHighlight: 'votre B12',
+    headlinePrefix: l10n.heroB12,
+    headlineHighlight: l10n.heroB12Accent,
     subtitle:
-        'N\'oubliez plus jamais aucune prise, qu\'elle soit '
-        'quotidienne, par semaine ou toutes les deux semaines.',
+        l10n.heroB12Text,
   ),
   _HeroSlide(
-    headlinePrefix: 'Progressez avec la ',
-    headlineHighlight: 'communauté',
+    headlinePrefix: l10n.heroCommunity,
+    headlineHighlight: l10n.welcomeJoinAccent,
     subtitle:
-        'Suivez votre vegandex, débloquez des badges et trouver les '
-        'produits véganes près de chez vous.',
+        l10n.heroCommunityText,
   ),
 ];
 

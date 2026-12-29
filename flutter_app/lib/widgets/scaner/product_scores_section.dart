@@ -2,8 +2,10 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:vegan_app/helpers/preference_helper.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import 'package:vegan_app/models/product_scores.dart';
 import 'package:vegan_app/pages/app_pages/Profile/subscription_page.dart';
+import 'package:vegan_app/services/language_service.dart';
 import 'package:vegan_app/services/open_food_facts_service.dart';
 import 'package:vegan_app/themes/app_colors.dart';
 import 'package:vegan_app/themes/app_shapes.dart';
@@ -152,9 +154,9 @@ class _ProductScoresSectionState extends State<ProductScoresSection> {
       return SizedBox(
         width: 48.w,
         height: 48.w,
-        child: const CircularProgressIndicator(
+        child: CircularProgressIndicator(
           strokeWidth: 2,
-          semanticsLabel: 'Chargement des scores',
+          semanticsLabel: context.l10n.scoresLoading,
         ),
       );
     }
@@ -166,7 +168,7 @@ class _ProductScoresSectionState extends State<ProductScoresSection> {
         Semantics(
           container: true,
           button: true,
-          hint: 'En savoir plus sur les scores',
+          hint: context.l10n.scoresMore,
           child: GestureDetector(
             onTap: _showInfoDialog,
             child: ScoreBadges(
@@ -189,7 +191,7 @@ class _ProductScoresSectionState extends State<ProductScoresSection> {
     return Semantics(
       container: true,
       button: true,
-      label: 'Débloquer les scores',
+      label: context.l10n.scoresUnlockSpoken,
       onTap: _openSubscriptionPage,
       excludeSemantics: true,
       child: GestureDetector(
@@ -215,7 +217,7 @@ class _ProductScoresSectionState extends State<ProductScoresSection> {
                 shape: squircleBorder(radius: 30.r),
               ),
               child: Text(
-                'Débloquer',
+                context.l10n.scoresUnlock,
                 style: TextStyle(
                   fontSize: 28.sp,
                   fontWeight: FontWeight.bold,
@@ -239,6 +241,9 @@ class _ScoresInfoDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final primary = Theme.of(context).colorScheme.primary;
+    final site = LanguageService.isEnglish
+        ? 'https://world.openfoodfacts.org'
+        : 'https://fr.openfoodfacts.org';
 
     return Dialog(
       shape: squircleBorder(radius: 24.r),
@@ -267,7 +272,7 @@ class _ScoresInfoDialog extends StatelessWidget {
             ),
             SizedBox(height: 12.h),
             Text(
-              'Ces données sont fournies par OpenFoodFacts, une base de données alimentaire collaborative et open source. Elles peuvent être incomplètes ou absentes pour certains produits.',
+              context.l10n.scoresInfoMessage,
               style: TextStyle(
                 fontSize: 38.sp,
                 color: Colors.grey.shade600,
@@ -285,15 +290,15 @@ class _ScoresInfoDialog extends StatelessWidget {
             SizedBox(height: 6.h),
             LinkRow(
               icon: Icons.open_in_new,
-              label: 'En savoir plus sur le Nutriscore',
-              url: 'https://fr.openfoodfacts.org/nutriscore',
+              label: context.l10n.scoresInfoNutri,
+              url: '$site/nutriscore',
               color: primary,
             ),
             SizedBox(height: 6.h),
             LinkRow(
               icon: Icons.open_in_new,
-              label: 'En savoir plus sur le Green-score®',
-              url: 'https://fr.openfoodfacts.org/green-score',
+              label: context.l10n.scoresInfoGreen,
+              url: '$site/green-score',
               color: primary,
             ),
             SizedBox(height: 28.h),
@@ -309,7 +314,7 @@ class _ScoresInfoDialog extends StatelessWidget {
                   elevation: 0,
                 ),
                 child: Text(
-                  'Fermer',
+                  context.l10n.commonClose,
                   style: TextStyle(
                     fontSize: 42.sp,
                     fontWeight: FontWeight.bold,
@@ -327,7 +332,7 @@ class _ScoresInfoDialog extends StatelessWidget {
                   padding: EdgeInsets.symmetric(vertical: 14.h),
                 ),
                 child: Text(
-                  'Désactiver les scores',
+                  context.l10n.scoresDisable,
                   style: TextStyle(fontSize: 36.sp),
                 ),
               ),

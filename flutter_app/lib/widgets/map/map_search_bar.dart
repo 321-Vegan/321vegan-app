@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import 'package:vegan_app/themes/app_colors.dart';
 import 'package:vegan_app/themes/app_shapes.dart';
 import '../shared/tap_area.dart';
@@ -69,7 +70,7 @@ class MapSearchBar extends StatelessWidget {
             ),
             if (hasText)
               TapArea(
-                label: 'Effacer la recherche',
+                label: context.l10n.searchClear,
                 onTap: onClear,
                 child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: 12.w),

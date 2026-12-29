@@ -2,6 +2,7 @@ import 'dart:io' show File;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import 'package:vegan_app/pages/app_pages/helpers/product.helper.dart';
 import 'package:vegan_app/services/api_service.dart';
 import 'package:vegan_app/themes/app_colors.dart';
@@ -56,7 +57,7 @@ class ReportErrorButton extends StatelessWidget {
         // White trigger text since it sits over the live camera feed; the
         // modal itself (header icon, submit button) uses [_accentColor].
         child: Text(
-          "Signaler une erreur",
+          context.l10n.reportTitle,
           style: AppTextStyles.bodyBold15.copyWith(
             color: Colors.white,
             decoration: TextDecoration.underline,
@@ -164,16 +165,15 @@ class _ReportErrorModalContentState extends State<_ReportErrorModalContent> {
 
     if (!result) {
       messenger.showSnackBar(
-        const SnackBar(
-          content: Text("Une erreur est survenue. Veuillez réessayer."),
+        SnackBar(
+          content: Text(widget.rootContext.l10n.commonError),
           backgroundColor: kSemanticError,
         ),
       );
     } else {
       messenger.showSnackBar(
-        const SnackBar(
-          content: Text(
-              "Signalement envoyé. Merci ! Retrouvez vos signalement sur votre page de profil."),
+        SnackBar(
+          content: Text(widget.rootContext.l10n.reportSent),
           backgroundColor: kSemanticSuccess,
         ),
       );
@@ -234,12 +234,12 @@ class _ReportErrorModalContentState extends State<_ReportErrorModalContent> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          "Signaler une erreur",
+                          context.l10n.reportTitle,
                           style: AppTextStyles.baloo22,
                         ),
                         SizedBox(height: 4.h),
                         Text(
-                          "Code-barres : ${widget.barcode}",
+                          context.l10n.commonBarcode(widget.barcode),
                           style: AppTextStyles.bodyRegular13.copyWith(
                             color: Colors.grey[500],
                           ),
@@ -251,19 +251,12 @@ class _ReportErrorModalContentState extends State<_ReportErrorModalContent> {
               ),
               SizedBox(height: 20.h),
 
-              const InfoBox(
-                text: "Avant de signaler une erreur : les mentions "
-                    "« traces de... » ou « peut contenir... » ne rendent "
-                    "pas un produit non vegan, c'est une mention à "
-                    "destination des personnes allergiques. Si possible, "
-                    "ajoutez une photo des ingrédients : cela nous aide "
-                    "beaucoup à vérifier votre signalement. Merci !",
-              ),
+              InfoBox(text: context.l10n.reportIntro),
               SizedBox(height: 16.h),
 
               RichText(
                 text: TextSpan(
-                  text: "Décrivez le problème ",
+                  text: context.l10n.reportDescribe,
                   style: AppTextStyles.bodyBold15,
                   children: const [
                     TextSpan(
@@ -279,7 +272,7 @@ class _ReportErrorModalContentState extends State<_ReportErrorModalContent> {
               SizedBox(height: 6.h),
               AppTextField(
                 controller: _commentController,
-                hintText: "Ex: Ce produit n'est pas vegan, il contient...",
+                hintText: context.l10n.reportDescribeHint,
                 textCapitalization: TextCapitalization.sentences,
                 maxLength: 800,
                 minLines: 4,
@@ -288,19 +281,19 @@ class _ReportErrorModalContentState extends State<_ReportErrorModalContent> {
               SizedBox(height: 12.h),
 
               Text(
-                "Comment vous contacter ?",
+                context.l10n.reportContact,
                 style: AppTextStyles.bodyBold15,
               ),
               SizedBox(height: 6.h),
               AppTextField(
                 controller: _contactController,
-                hintText: "Email ou @ instagram",
+                hintText: context.l10n.reportContactHint,
                 maxLength: 200,
               ),
               SizedBox(height: 16.h),
 
               Text(
-                'Photo des ingrédients (si possible)',
+                context.l10n.reportPhoto,
                 style: AppTextStyles.bodyBold15,
               ),
               SizedBox(height: 6.h),
@@ -316,7 +309,7 @@ class _ReportErrorModalContentState extends State<_ReportErrorModalContent> {
                 children: [
                   Expanded(
                     child: AppButton(
-                      label: 'Annuler',
+                      label: context.l10n.commonCancel,
                       backgroundColor: kAccentYellow,
                       onPressed: () => Navigator.of(context).pop(),
                     ),
@@ -324,7 +317,9 @@ class _ReportErrorModalContentState extends State<_ReportErrorModalContent> {
                   SizedBox(width: 12.w),
                   Expanded(
                     child: AppButton(
-                      label: _isSending ? 'Envoi...' : 'Envoyer',
+                      label: _isSending
+                          ? context.l10n.commonSending
+                          : context.l10n.commonSend,
                       backgroundColor: kSemanticSuccess,
                       onPressed: canSubmit ? _submit : null,
                     ),

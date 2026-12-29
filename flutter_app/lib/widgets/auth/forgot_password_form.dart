@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../helpers/email.dart';
 import '../../services/auth_service.dart';
 import '../../models/auth.dart';
@@ -50,15 +51,15 @@ class _ForgotPasswordFormState extends State<ForgotPasswordForm> {
       if (result.isSuccess) {
         setState(() => _emailSent = true);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Email de réinitialisation envoyé !'),
+          SnackBar(
+            content: Text(context.l10n.forgotSent),
             backgroundColor: kSemanticSuccess,
           ),
         );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(result.error ?? 'Erreur lors de l\'envoi'),
+            content: Text(result.error ?? context.l10n.forgotFailed),
             backgroundColor: kSemanticError,
           ),
         );
@@ -77,13 +78,13 @@ class _ForgotPasswordFormState extends State<ForgotPasswordForm> {
           Semantics(
             container: true,
             header: true,
-            child: Text('Mot de passe oublié', style: AppTextStyles.baloo26),
+            child: Text(context.l10n.forgotTitle, style: AppTextStyles.baloo26),
           ),
           SizedBox(height: 16.h),
 
           if (!_emailSent) ...[
             Text(
-              'Entrez votre adresse email pour recevoir un lien de réinitialisation.',
+              context.l10n.forgotMessage,
               style: TextStyle(
                 fontSize: 42.sp,
                 color: Colors.grey[600],
@@ -95,15 +96,15 @@ class _ForgotPasswordFormState extends State<ForgotPasswordForm> {
             // Email field
             AppTextField(
               controller: _emailController,
-              hintText: 'Email',
+              hintText: context.l10n.formEmail,
               keyboardType: TextInputType.emailAddress,
               autofillHints: const [AutofillHints.email],
               validator: (value) {
                 if (value == null || value.isEmpty) {
-                  return 'Veuillez entrer votre email';
+                  return context.l10n.formEmailMissing;
                 }
                 if (!isValidEmail(value)) {
-                  return 'Veuillez entrer un email valide';
+                  return context.l10n.formEmailInvalid;
                 }
                 return null;
               },
@@ -112,7 +113,7 @@ class _ForgotPasswordFormState extends State<ForgotPasswordForm> {
 
             // Send reset email button
             AppButton(
-              label: 'Envoyer le lien',
+              label: context.l10n.forgotButton,
               backgroundColor: Theme.of(context).colorScheme.primary,
               isLoading: _isLoading,
               onPressed: _handlePasswordReset,
@@ -139,7 +140,7 @@ class _ForgotPasswordFormState extends State<ForgotPasswordForm> {
                   ),
                   SizedBox(height: 16.h),
                   Text(
-                    'Email envoyé !',
+                    context.l10n.forgotSentTitle,
                     style: TextStyle(
                       fontSize: 52.sp,
                       fontWeight: FontWeight.bold,
@@ -148,7 +149,7 @@ class _ForgotPasswordFormState extends State<ForgotPasswordForm> {
                   ),
                   SizedBox(height: 8.h),
                   Text(
-                    'Vérifiez votre boîte email et suivez les instructions pour réinitialiser votre mot de passe.',
+                    context.l10n.forgotSentMessage,
                     style: TextStyle(
                       fontSize: 42.sp,
                       color: Colors.grey[600],
@@ -166,7 +167,7 @@ class _ForgotPasswordFormState extends State<ForgotPasswordForm> {
           TextButton(
             onPressed: widget.onBackToLogin,
             child: Text(
-              'Retour à la connexion',
+              context.l10n.forgotBack,
               style: TextStyle(
                 fontSize: 44.sp,
                 color: Theme.of(context).colorScheme.primary,

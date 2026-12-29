@@ -5,6 +5,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:vegan_app/helpers/external_links.dart';
 import 'package:vegan_app/helpers/preference_helper.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import 'package:vegan_app/models/shops/shop.dart';
 import 'package:vegan_app/models/shops/shop_review.dart';
 import 'package:vegan_app/models/shops/shop_scan_summary.dart';
@@ -198,7 +199,7 @@ class _ShopDetailSheetState extends State<ShopDetailSheet>
       final product = _productsMap[summary.ean];
       final category = product?.categoryName.isNotEmpty == true
           ? product!.categoryName
-          : 'Autre';
+          : context.l10n.commonOther;
       grouped.putIfAbsent(category, () => []).add(summary);
     }
     return Map.fromEntries(
@@ -273,7 +274,7 @@ class _ShopDetailSheetState extends State<ShopDetailSheet>
     final draft = ReviewDrafts.get(_reviewDraftKey);
     final entry = await showReviewFormSheet(
       context,
-      title: existing == null ? 'Laisser un avis' : 'Modifier votre avis',
+      title: existing == null ? context.l10n.reviewWrite : context.l10n.reviewEdit,
       subtitle: widget.shop.name,
       initialRating: draft?.rating ?? existing?.rating,
       initialComment: draft != null ? draft.comment : existing?.comment,
@@ -302,7 +303,7 @@ class _ShopDetailSheetState extends State<ShopDetailSheet>
       setState(() {
         _isSendingReview = false;
         _reviewFeedback = (
-          text: 'L\'envoi a échoué. Vérifiez votre connexion et réessayez !',
+          text: context.l10n.commonSendFailed,
           color: kSemanticError,
         );
       });
@@ -316,8 +317,8 @@ class _ShopDetailSheetState extends State<ShopDetailSheet>
       // Only a comment waits for a moderator: a rating alone is published
       _reviewFeedback = (
         text: ReviewStatus.fromApi(result.status) == ReviewStatus.pending
-            ? 'Merci ! Votre commentaire sera visible après validation.'
-            : 'Merci pour votre note !',
+            ? context.l10n.reviewCommentPending
+            : context.l10n.reviewRated,
         color: kSemanticSuccess,
       );
     });
@@ -358,7 +359,7 @@ class _ShopDetailSheetState extends State<ShopDetailSheet>
           Padding(
             padding: EdgeInsets.symmetric(vertical: 16.h),
             child: Text(
-              'Aucun produit scanné dans ce magasin',
+              context.l10n.shopNoScan,
               style: TextStyle(
                 fontSize: 50.sp,
                 color: Colors.grey[500],
@@ -385,8 +386,7 @@ class _ShopDetailSheetState extends State<ShopDetailSheet>
                   Padding(
                     padding: EdgeInsets.only(right: 64.w),
                     child: Text(
-                      'Cliquez sur le score de probabilité pour en savoir '
-                      'plus et indiquer si vous avez trouvé l\'article.',
+                      context.l10n.shopLikelihoodTip,
                       style: TextStyle(
                         fontSize: 40.sp,
                         color: kAccentYellow,
@@ -398,7 +398,7 @@ class _ShopDetailSheetState extends State<ShopDetailSheet>
                     top: 0,
                     right: 0,
                     child: TapArea(
-                      label: 'Masquer ce message',
+                      label: context.l10n.commonHideMessage,
                       onTap: () => setState(() => _probaBannerDismissed = true),
                       child:
                           Icon(Icons.close, size: 52.sp, color: kAccentYellow),
@@ -420,7 +420,7 @@ class _ShopDetailSheetState extends State<ShopDetailSheet>
                     ),
                   ),
                   Text(
-                    'Probabilité',
+                    context.l10n.shopLikelihood,
                     style: AppTextStyles.bodyMedium13
                         .copyWith(color: Colors.grey[600]),
                   ),
@@ -449,7 +449,7 @@ class _ShopDetailSheetState extends State<ShopDetailSheet>
                   ),
                   SizedBox(width: 8.w),
                   Text(
-                    'Pas présent ou pas encore signalé (${unscanned.length})',
+                    context.l10n.shopNotReported(unscanned.length),
                     style: TextStyle(
                       fontSize: 46.sp,
                       fontWeight: FontWeight.w600,
@@ -469,10 +469,8 @@ class _ShopDetailSheetState extends State<ShopDetailSheet>
                   padding: EdgeInsets.only(bottom: 24.h),
                   child: Text(
                     _isLoggedIn
-                        ? 'Vous en avez vu un ici sans le scanner ? '
-                            'Touchez-le pour le signaler.'
-                        : 'Connectez-vous pour signaler un produit vu dans '
-                            'ce magasin.',
+                        ? context.l10n.shopSeenOne
+                        : context.l10n.shopSeenLogin,
                     style: AppTextStyles.bodyRegular13
                         .copyWith(color: Colors.grey[600]),
                   ),
@@ -501,7 +499,7 @@ class _ShopDetailSheetState extends State<ShopDetailSheet>
         final product = products[index];
         return TapArea(
           isButton: _isLoggedIn,
-          hint: 'Signaler comme vu dans ce magasin',
+          hint: context.l10n.shopReportSeen,
           onTap: _isLoggedIn ? () => _reportSeen(product) : null,
           behavior: HitTestBehavior.opaque,
           child: Column(
@@ -567,7 +565,7 @@ class _ShopDetailSheetState extends State<ShopDetailSheet>
           Center(
             child: Text(
               '$percent%',
-              semanticsLabel: 'Probabilité de présence : $percent %',
+              semanticsLabel: context.l10n.shopLikelihoodSpoken(percent),
               style: AppTextStyles.bodyMedium13.copyWith(color: color),
             ),
           ),
@@ -578,9 +576,9 @@ class _ShopDetailSheetState extends State<ShopDetailSheet>
 
   /// "aujourd'hui", "hier" or "il y a N jours".
   String _daysAgo(int days) {
-    if (days <= 0) return "aujourd'hui";
-    if (days == 1) return 'hier';
-    return 'il y a $days jours';
+    if (days <= 0) return context.l10n.dayToday;
+    if (days == 1) return context.l10n.dayYesterday;
+    return context.l10n.daysAgo(days);
   }
 
   Widget _buildScoreDetails(ShopScanSummary summary, bool isNotFound) {
@@ -604,54 +602,54 @@ class _ShopDetailSheetState extends State<ShopDetailSheet>
           if (daysSinceLastScan != null) ...[
             _buildDetailLine(
               Icons.schedule,
-              'Dernier scan ${_daysAgo(daysSinceLastScan)}',
+              context.l10n.shopLastScan(_daysAgo(daysSinceLastScan)),
             ),
             SizedBox(height: 14.h),
             _buildDetailLine(
               Icons.qr_code_scanner,
-              'Scanné ${summary.scanCount} fois',
+              context.l10n.shopScanCount(summary.scanCount),
             ),
           ] else
             _buildDetailLine(
               Icons.qr_code_scanner,
-              'Jamais scanné dans ce magasin',
+              context.l10n.shopNeverScanned,
             ),
           SizedBox(height: 14.h),
           if (daysSinceLastFound != null) ...[
             _buildDetailLine(
               Icons.visibility_outlined,
-              'Vu sans scan ${_daysAgo(daysSinceLastFound)}'
-              '${summary.foundCount > 1 ? ' (${summary.foundCount} fois)' : ''}',
+              context.l10n.shopSeenWhen(
+                  summary.foundCount, _daysAgo(daysSinceLastFound)),
             ),
             SizedBox(height: 14.h),
           ],
           _buildDetailLine(
             Icons.search_off,
             relevantCount > 0
-                ? '$relevantCount signalement(s) d\'absence'
-                : 'Aucun signalement d\'absence',
+                ? context.l10n.shopMissingCount(relevantCount)
+                : context.l10n.shopMissingNone,
           ),
           SizedBox(height: 24.h),
           const Divider(height: 1, color: kBorderDefault),
           SizedBox(height: 24.h),
           if (isNotFound)
-            _buildReportedStatus('Absence signalée')
+            _buildReportedStatus(context.l10n.shopMissingSent)
           else
             Row(
               children: [
                 _buildReportPill(
                   icon: Icons.search_off,
-                  label: 'Pas trouvé',
+                  label: context.l10n.shopMissingButton,
                   color: kSemanticError,
                   onTap: () => _reportNotFound(summary.ean),
                 ),
                 SizedBox(width: 24.w),
                 if (_foundEans.contains(summary.ean))
-                  _buildReportedStatus('Présence signalée')
+                  _buildReportedStatus(context.l10n.shopFoundSent)
                 else
                   _buildReportPill(
                     icon: Icons.visibility_outlined,
-                    label: 'Trouvé',
+                    label: context.l10n.shopFoundButton,
                     color: Theme.of(context).colorScheme.primary,
                     onTap: () => _reportFound(summary.ean),
                   ),
@@ -777,7 +775,7 @@ class _ShopDetailSheetState extends State<ShopDetailSheet>
                       Text(
                         product?.name ?? summary.ean,
                         semanticsLabel:
-                            product == null ? 'Produit inconnu' : null,
+                            product == null ? context.l10n.commonUnknownProduct : null,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -811,7 +809,7 @@ class _ShopDetailSheetState extends State<ShopDetailSheet>
                             ),
                             SizedBox(width: 8.w),
                             Text(
-                              'Vu sans scan',
+                              context.l10n.shopSeen,
                               style: AppTextStyles.bodyMedium13
                                   .copyWith(color: Colors.grey[600]),
                             ),
@@ -856,14 +854,14 @@ class _ShopDetailSheetState extends State<ShopDetailSheet>
           16.w, 24.h, 16.w, 24.h + MediaQuery.of(context).padding.bottom),
       children: [
         if (_reviewsError) ...[
-          const ReviewsEmptyState(
-            title: 'Impossible de charger les avis',
-            subtitle: 'Vérifiez votre connexion et réessayez.',
+          ReviewsEmptyState(
+            title: context.l10n.reviewsFailed,
+            subtitle: context.l10n.commonCheckConnection,
           ),
           SizedBox(height: AppSpacing.item),
           Center(
             child: AppButton(
-              label: 'Réessayer',
+              label: context.l10n.commonRetry,
               backgroundColor: kAccentYellow,
               onPressed: () {
                 _loadReviewSummary();
@@ -890,13 +888,13 @@ class _ShopDetailSheetState extends State<ShopDetailSheet>
     // _reviews excludes the user's own review: if they left one, it's not
     // "no review" but "no other review".
     if (_myReview != null) {
-      return const ReviewsEmptyState(
-        title: 'Pas d\'autre avis pour le moment',
-        subtitle: 'Les avis des autres utilisateur·ices apparaîtront ici.',
+      return ReviewsEmptyState(
+        title: context.l10n.reviewsNoOther,
+        subtitle: context.l10n.reviewsNoOtherDetail,
       );
     }
-    return const ReviewsEmptyState(
-      subtitle: 'Soyez la première personne à mettre un avis 🌱',
+    return ReviewsEmptyState(
+      subtitle: context.l10n.reviewsFirst,
     );
   }
 
@@ -922,7 +920,7 @@ class _ShopDetailSheetState extends State<ShopDetailSheet>
 
     if (!_isLoggedIn) {
       return Text(
-        'Connectez-vous pour laisser un avis.',
+        context.l10n.reviewLogin,
         style: AppTextStyles.bodyRegular15.copyWith(color: Colors.grey[600]),
         textAlign: TextAlign.center,
       );
@@ -952,7 +950,7 @@ class _ShopDetailSheetState extends State<ShopDetailSheet>
 
     return Center(
       child: AppButton(
-        label: 'Laisser un avis',
+        label: context.l10n.reviewWrite,
         icon: Icons.rate_review,
         backgroundColor: primary,
         isLoading: _isSendingReview,
@@ -981,7 +979,7 @@ class _ShopDetailSheetState extends State<ShopDetailSheet>
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         IconButton(
-          tooltip: 'Avis précédents',
+          tooltip: context.l10n.reviewsPrevious,
           icon: Icon(Icons.chevron_left, size: 56.r),
           onPressed: _reviewsPage > 1
               ? () => _loadReviews(page: _reviewsPage - 1)
@@ -992,7 +990,7 @@ class _ShopDetailSheetState extends State<ShopDetailSheet>
           style: TextStyle(fontSize: 46.sp),
         ),
         IconButton(
-          tooltip: 'Avis suivants',
+          tooltip: context.l10n.reviewsNext,
           icon: Icon(Icons.chevron_right, size: 56.r),
           onPressed: _reviewsPage < _reviewsTotalPages
               ? () => _loadReviews(page: _reviewsPage + 1)
@@ -1066,7 +1064,7 @@ class _ShopDetailSheetState extends State<ShopDetailSheet>
                                 Text(
                                   _reviewSummary!.ratingAvg.toStringAsFixed(1),
                                   semanticsLabel:
-                                      '${formatRatingAverage(_reviewSummary!.ratingAvg)} sur 5',
+                                      context.l10n.ratingSpoken(formatRatingAverage(_reviewSummary!.ratingAvg)),
                                   style: TextStyle(
                                     fontSize: 44.sp,
                                     fontWeight: FontWeight.w600,
@@ -1075,7 +1073,7 @@ class _ShopDetailSheetState extends State<ShopDetailSheet>
                                 ),
                                 SizedBox(width: 6.w),
                                 Text(
-                                  '(${_reviewSummary!.reviewCount} avis)',
+                                  context.l10n.reviewsParenthesis(_reviewSummary!.reviewCount),
                                   style: TextStyle(
                                     fontSize: 40.sp,
                                     color: Colors.grey[500],
@@ -1091,7 +1089,7 @@ class _ShopDetailSheetState extends State<ShopDetailSheet>
                                   .where((s) => s != null)
                                   .join(', ');
                               return address.isEmpty
-                                  ? 'Adresse inconnue'
+                                  ? context.l10n.shopNoAddress
                                   : address;
                             }(),
                             style: AppTextStyles.bodyMedium15
@@ -1117,7 +1115,7 @@ class _ShopDetailSheetState extends State<ShopDetailSheet>
                                   ),
                                 ),
                                 child: Text(
-                                  '100% Vegan',
+                                  context.l10n.cosmeticVegan,
                                   style: TextStyle(
                                     fontSize: 36.sp,
                                     fontWeight: FontWeight.w600,
@@ -1131,7 +1129,7 @@ class _ShopDetailSheetState extends State<ShopDetailSheet>
                     ),
                     SizedBox(width: 24.w),
                     SquareIconButton(
-                      label: 'Itinéraire',
+                      label: context.l10n.placeDirections,
                       onTap: _openItinerary,
                       size: 102.w,
                       radius: 30.r,
@@ -1155,12 +1153,12 @@ class _ShopDetailSheetState extends State<ShopDetailSheet>
               TabBar(
                 controller: _tabController,
                 tabs: [
-                  const Tab(text: 'Produits'),
+                  Tab(text: context.l10n.settingsProducts),
                   Tab(
                     text: _reviewSummary != null &&
                             _reviewSummary!.reviewCount > 0
-                        ? 'Avis (${_reviewSummary!.reviewCount})'
-                        : 'Avis',
+                        ? context.l10n.reviewsTabCount(_reviewSummary!.reviewCount)
+                        : context.l10n.reviewsTab,
                   ),
                 ],
               ),

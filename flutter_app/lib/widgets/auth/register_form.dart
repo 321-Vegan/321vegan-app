@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
+import 'package:vegan_app/l10n/l10n.dart';
+import 'package:vegan_app/services/language_service.dart';
 import '../../services/auth_service.dart';
 import '../../models/auth.dart';
 import '../../helpers/email.dart';
@@ -86,7 +88,7 @@ class _RegisterFormState extends State<RegisterForm> {
     if (!mounted || date == null) return;
     setState(() {
       _veganSince = date;
-      _veganSinceController.text = DateFormat.yMMMd('fr_FR').format(date);
+      _veganSinceController.text = DateFormat.yMMMd(LanguageService.formatLocale).format(date);
     });
   }
 
@@ -106,7 +108,7 @@ class _RegisterFormState extends State<RegisterForm> {
       } else {
         _veganSince = result.date;
         _veganSinceController.text =
-            DateFormat.yMMMd('fr_FR').format(result.date!);
+            DateFormat.yMMMd(LanguageService.formatLocale).format(result.date!);
       }
     });
   }
@@ -148,16 +150,16 @@ class _RegisterFormState extends State<RegisterForm> {
 
         if (loginResult.isSuccess) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Compte créé et connecté avec succès !'),
+            SnackBar(
+              content: Text(context.l10n.registerDone),
               backgroundColor: kSemanticSuccess,
             ),
           );
           widget.onRegisterSuccess?.call();
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Compte créé ! Vous pouvez vous connecter.'),
+            SnackBar(
+              content: Text(context.l10n.registerDoneLogin),
               backgroundColor: kSemanticSuccess,
             ),
           );
@@ -167,7 +169,7 @@ class _RegisterFormState extends State<RegisterForm> {
         setState(() => _isLoading = false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(result.error ?? 'Erreur lors de l\'inscription'),
+            content: Text(result.error ?? context.l10n.registerFailed),
             backgroundColor: kSemanticError,
           ),
         );
@@ -187,7 +189,7 @@ class _RegisterFormState extends State<RegisterForm> {
             Semantics(
               container: true,
               header: true,
-              child: Text('S\'inscrire', style: AppTextStyles.baloo26),
+              child: Text(context.l10n.registerTitle, style: AppTextStyles.baloo26),
             ),
             SizedBox(height: 32.h),
           ],
@@ -195,15 +197,15 @@ class _RegisterFormState extends State<RegisterForm> {
           // Email field
           AppTextField(
             controller: _emailController,
-            hintText: 'Email',
+            hintText: context.l10n.formEmail,
             keyboardType: TextInputType.emailAddress,
             autofillHints: const [AutofillHints.email],
             validator: (value) {
               if (value == null || value.isEmpty) {
-                return 'Veuillez entrer votre email';
+                return context.l10n.formEmailMissing;
               }
               if (!isValidEmail(value)) {
-                return 'Veuillez entrer un email valide';
+                return context.l10n.formEmailInvalid;
               }
               return null;
             },
@@ -213,14 +215,14 @@ class _RegisterFormState extends State<RegisterForm> {
           // Nickname field
           AppTextField(
             controller: _nicknameController,
-            hintText: 'Nom d\'utilisateur',
+            hintText: context.l10n.registerNickname,
             autofillHints: const [AutofillHints.username],
             validator: (value) {
               if (value == null || value.isEmpty) {
-                return 'Veuillez entrer un nom d\'utilisateur';
+                return context.l10n.registerNicknameMissing;
               }
               if (value.length < 3) {
-                return 'Le nom d\'utilisateur doit contenir au moins 3 caractères';
+                return context.l10n.registerNicknameShort;
               }
               return null;
             },
@@ -230,12 +232,12 @@ class _RegisterFormState extends State<RegisterForm> {
           // Vegan since field (optional)
           AppTextField(
             controller: _veganSinceController,
-            hintText: 'Végane depuis (facultatif)',
+            hintText: context.l10n.registerVeganSince,
             readOnly: true,
             onTap: _pickVeganSince,
             suffixIcon: _veganSince != null
                 ? IconButton(
-                    tooltip: 'Effacer la date',
+                    tooltip: context.l10n.registerVeganSinceClear,
                     icon: Icon(Icons.close,
                         size: 40.sp, color: Colors.grey[500]),
                     onPressed: () => setState(() {
@@ -251,13 +253,13 @@ class _RegisterFormState extends State<RegisterForm> {
           // Password field
           AppTextField(
             controller: _passwordController,
-            hintText: 'Mot de passe',
+            hintText: context.l10n.settingsPassword,
             obscureText: _obscurePassword,
             autofillHints: const [AutofillHints.newPassword],
             suffixIcon: IconButton(
               tooltip: _obscurePassword
-                  ? 'Afficher le mot de passe'
-                  : 'Masquer le mot de passe',
+                  ? context.l10n.passwordShow
+                  : context.l10n.passwordHide,
               icon: Icon(
                 _obscurePassword ? Icons.visibility : Icons.visibility_off,
                 color: Colors.grey[500],
@@ -268,10 +270,10 @@ class _RegisterFormState extends State<RegisterForm> {
             ),
             validator: (value) {
               if (value == null || value.isEmpty) {
-                return 'Veuillez entrer un mot de passe';
+                return context.l10n.registerPasswordMissing;
               }
               if (value.length < 8) {
-                return 'Le mot de passe doit contenir au moins 8 caractères';
+                return context.l10n.registerPasswordShort;
               }
               return null;
             },
@@ -281,13 +283,13 @@ class _RegisterFormState extends State<RegisterForm> {
           // Confirm password field
           AppTextField(
             controller: _confirmPasswordController,
-            hintText: 'Confirmer le mot de passe',
+            hintText: context.l10n.registerPasswordConfirm,
             obscureText: _obscureConfirmPassword,
             autofillHints: const [AutofillHints.newPassword],
             suffixIcon: IconButton(
               tooltip: _obscureConfirmPassword
-                  ? 'Afficher le mot de passe'
-                  : 'Masquer le mot de passe',
+                  ? context.l10n.passwordShow
+                  : context.l10n.passwordHide,
               icon: Icon(
                 _obscureConfirmPassword
                     ? Icons.visibility
@@ -301,10 +303,10 @@ class _RegisterFormState extends State<RegisterForm> {
             ),
             validator: (value) {
               if (value == null || value.isEmpty) {
-                return 'Veuillez confirmer votre mot de passe';
+                return context.l10n.registerPasswordConfirmMissing;
               }
               if (value != _passwordController.text) {
-                return 'Les mots de passe ne correspondent pas';
+                return context.l10n.passwordMismatch;
               }
               return null;
             },
@@ -316,13 +318,13 @@ class _RegisterFormState extends State<RegisterForm> {
             onChanged: _isLoading
                 ? null
                 : (value) => setState(() => _acceptTerms = value),
-            label: const [
-              ConsentText("J'accepte les "),
-              ConsentText("conditions d'utilisation", url: kTermsUrl),
-              ConsentText(' de 321 Vegan, et sa '),
-              ConsentText('politique de confidentialité',
+            label: [
+              ConsentText(context.l10n.registerAccept1),
+              ConsentText(context.l10n.registerAccept2, url: kTermsUrl),
+              ConsentText(context.l10n.registerAccept3),
+              ConsentText(context.l10n.registerAccept4,
                   url: kPrivacyPolicyUrl),
-              ConsentText(' sur mes données.'),
+              ConsentText(context.l10n.registerAccept5),
             ],
           ),
           ConsentCheckbox(
@@ -330,16 +332,16 @@ class _RegisterFormState extends State<RegisterForm> {
             onChanged: _isLoading
                 ? null
                 : (value) => setState(() => _marketingEmails = value),
-            label: const [
-              ConsentText('Recevoir des nouvelles de 321 Vegan par mail'),
+            label: [
+              ConsentText(context.l10n.consentEmails),
             ],
-            detail: 'Facultatif, désinscription possible à tout moment.',
+            detail: context.l10n.consentEmailsDetail,
           ),
           SizedBox(height: 32.h),
 
           // Register button
           AppButton(
-            label: 'C\'est parti !',
+            label: context.l10n.registerButton,
             backgroundColor: Theme.of(context).colorScheme.primary,
             isLoading: _isLoading,
             onPressed: _canSubmit ? _handleRegister : null,
@@ -351,7 +353,7 @@ class _RegisterFormState extends State<RegisterForm> {
             child: TextButton(
               onPressed: widget.onSwitchToLogin,
               child: Text(
-                'J\'ai déjà un compte',
+                context.l10n.registerHaveAccount,
                 style: TextStyle(
                   fontSize: 40.sp,
                   color: Theme.of(context).colorScheme.primary,

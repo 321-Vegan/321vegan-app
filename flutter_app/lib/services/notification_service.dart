@@ -8,6 +8,7 @@ import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../themes/app_colors.dart';
 import 'b12_reminder_service.dart';
 import 'push_notification_service.dart';
@@ -102,25 +103,9 @@ class NotificationService {
       // Use default icon (app icon) for Android
       const androidSettings =
           AndroidInitializationSettings('@mipmap/ic_launcher');
-      final iosSettings = DarwinInitializationSettings(
-        requestAlertPermission: false,
-        requestBadgePermission: false,
-        requestSoundPermission: false,
-        notificationCategories: [
-          DarwinNotificationCategory(
-            _b12CategoryId,
-            // No foreground option: handled without opening the app
-            actions: [
-              DarwinNotificationAction.plain(
-                  b12TakenActionId, "J'ai pris ma B12"),
-            ],
-          ),
-        ],
-      );
-
       final initSettings = InitializationSettings(
         android: androidSettings,
-        iOS: iosSettings,
+        iOS: _iosSettings,
       );
 
       _listenToB12TakenFromNotification();
@@ -140,6 +125,38 @@ class NotificationService {
         _launchCheckCompleter.complete();
       }
     }
+  }
+
+  DarwinInitializationSettings get _iosSettings => DarwinInitializationSettings(
+        requestAlertPermission: false,
+        requestBadgePermission: false,
+        requestSoundPermission: false,
+        notificationCategories: [
+          DarwinNotificationCategory(
+            _b12CategoryId,
+            // No foreground option: handled without opening the app
+            actions: [
+              DarwinNotificationAction.plain(b12TakenActionId, l10n.b12Taken),
+            ],
+          ),
+        ],
+      );
+
+  /// The texts the system keeps, in the app's new language: the button of
+  /// the B12 reminders (iOS) and the kinds of notification (Android). The
+  /// scheduled reminders keep theirs until planned again.
+  Future<void> onLanguageChanged() async {
+    if (!_isInitialized) return;
+    await _notifications
+        .resolvePlatformSpecificImplementation<
+            IOSFlutterLocalNotificationsPlugin>()
+        ?.initialize(
+          _iosSettings,
+          onDidReceiveNotificationResponse: _onNotificationTap,
+          onDidReceiveBackgroundNotificationResponse:
+              onNotificationActionInBackground,
+        );
+    await _createNotificationChannel();
   }
 
   /// Takes in, while the app runs, the intakes recorded by
@@ -203,11 +220,11 @@ class NotificationService {
               AndroidFlutterLocalNotificationsPlugin>();
 
       if (androidPlugin != null) {
-        const androidChannel = AndroidNotificationChannel(
+        final androidChannel = AndroidNotificationChannel(
           'b12_reminders',
-          'Rappels B12',
+          l10n.channelB12,
           description:
-              'Notifications pour les rappels de supplémentation en B12',
+              l10n.channelB12Detail,
           importance: Importance.high,
           playSound: true,
           enableVibration: true,
@@ -216,11 +233,11 @@ class NotificationService {
 
         await androidPlugin.createNotificationChannel(androidChannel);
 
-        const anniversaryChannel = AndroidNotificationChannel(
+        final anniversaryChannel = AndroidNotificationChannel(
           'vegan_anniversary',
-          'Véganniversaire',
+          l10n.channelAnniversary,
           description:
-              'Notifications pour célébrer votre anniversaire végane',
+              l10n.channelAnniversaryDetail,
           importance: Importance.high,
           playSound: true,
           enableVibration: true,
@@ -229,11 +246,10 @@ class NotificationService {
 
         await androidPlugin.createNotificationChannel(anniversaryChannel);
 
-        const veganuaryChannel = AndroidNotificationChannel(
+        final veganuaryChannel = AndroidNotificationChannel(
           'veganuary_reminders',
-          'Rappels du parcours',
-          description: 'Un rappel le matin quand un jour du parcours '
-              'vous attend',
+          l10n.channelCourse,
+          description: l10n.channelCourseDetail,
           importance: Importance.high,
           playSound: true,
           enableVibration: true,
@@ -243,10 +259,10 @@ class NotificationService {
         await androidPlugin.createNotificationChannel(veganuaryChannel);
 
         // Server pushes (FCM), set as the default channel in the manifest
-        const pushChannel = AndroidNotificationChannel(
+        final pushChannel = AndroidNotificationChannel(
           'push_notifications',
-          'Notifications',
-          description: 'Réponses à vos signalements et autres nouvelles',
+          l10n.channelPush,
+          description: l10n.channelPushDetail,
           importance: Importance.high,
           playSound: true,
           enableVibration: true,
@@ -395,9 +411,9 @@ class NotificationService {
   NotificationDetails _getNotificationDetails({bool takenAction = true}) {
     final androidDetails = AndroidNotificationDetails(
       'b12_reminders',
-      'Rappels B12',
+      l10n.channelB12,
       channelDescription:
-          'Notifications pour les rappels de complémentation en B12',
+          l10n.channelB12Detail,
       importance: Importance.high,
       priority: Priority.high,
       // Small white icon for status bar
@@ -414,8 +430,8 @@ class NotificationService {
       // Without opening the app (showsUserInterface false), and the
       // notification goes away
       actions: takenAction
-          ? const [
-              AndroidNotificationAction(b12TakenActionId, "J'ai pris ma B12"),
+          ? [
+              AndroidNotificationAction(b12TakenActionId, l10n.b12Taken),
             ]
           : null,
     );
@@ -435,16 +451,16 @@ class NotificationService {
 
   /// Notification details for vegan anniversary notifications
   NotificationDetails _getAnniversaryNotificationDetails() {
-    const androidDetails = AndroidNotificationDetails(
+    final androidDetails = AndroidNotificationDetails(
       'vegan_anniversary',
-      'Véganniversaire',
+      l10n.channelAnniversary,
       channelDescription:
-          'Notifications pour célébrer votre anniversaire végane',
+          l10n.channelAnniversaryDetail,
       importance: Importance.high,
       priority: Priority.high,
       icon: 'ic_notification',
       color: kLogoGreen,
-      largeIcon: DrawableResourceAndroidBitmap('@mipmap/ic_launcher'),
+      largeIcon: const DrawableResourceAndroidBitmap('@mipmap/ic_launcher'),
       playSound: true,
       enableVibration: true,
       channelShowBadge: true,
@@ -459,7 +475,7 @@ class NotificationService {
       presentSound: true,
     );
 
-    return const NotificationDetails(
+    return NotificationDetails(
       android: androidDetails,
       iOS: iosDetails,
     );
@@ -501,24 +517,24 @@ class NotificationService {
     required String body,
     required tz.TZDateTime scheduledDate,
   }) async {
-    const details = NotificationDetails(
+    final details = NotificationDetails(
       android: AndroidNotificationDetails(
         'veganuary_reminders',
-        'Rappels du parcours',
+        l10n.channelCourse,
         channelDescription:
-            'Un rappel le matin quand un jour du parcours vous attend',
+            l10n.channelCourseDetail,
         importance: Importance.high,
         priority: Priority.high,
         icon: 'ic_notification',
         color: kLogoGreen,
-        largeIcon: DrawableResourceAndroidBitmap('@mipmap/ic_launcher'),
+        largeIcon: const DrawableResourceAndroidBitmap('@mipmap/ic_launcher'),
         playSound: true,
         enableVibration: true,
         channelShowBadge: true,
         visibility: NotificationVisibility.public,
         autoCancel: true,
       ),
-      iOS: DarwinNotificationDetails(
+      iOS: const DarwinNotificationDetails(
         presentAlert: true,
         presentBadge: true,
         presentSound: true,
@@ -546,11 +562,11 @@ class NotificationService {
     required String title,
     required String body,
   }) async {
-    const details = NotificationDetails(
+    final details = NotificationDetails(
       android: AndroidNotificationDetails(
         'push_notifications',
-        'Notifications',
-        channelDescription: 'Réponses à vos signalements et autres nouvelles',
+        l10n.channelPush,
+        channelDescription: l10n.channelPushDetail,
         importance: Importance.high,
         priority: Priority.high,
         icon: 'ic_notification',
@@ -569,8 +585,8 @@ class NotificationService {
 
   /// Show an immediate test notification
   Future<void> showTestNotification() async {
-    const title = '💊 Rappel B12';
-    const body = 'Votre rappel a été configuré avec succès !';
+    final title = l10n.b12PushTitle;
+    final body = l10n.b12PushTest;
 
     if (kDebugMode) {
       print('Showing immediate test notification');

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../themes/app_colors.dart';
 import '../../themes/app_shapes.dart';
 import '../../themes/app_spacing.dart';
@@ -23,34 +24,31 @@ class _IntroSlide {
   });
 }
 
-const List<_IntroSlide> _slides = [
+List<_IntroSlide> get _slides => [
   _IntroSlide(
     imagePath: 'lib/assets/intro/p1-phone.webp',
-    headline: 'Faites vos courses en toute ',
-    accentHeadline: 'confiance',
-    subtitle: "Découvrez instantanément si un produit est végane, son "
-        "Nutri-Score, son Green Score et l'impact de sa marque.",
+    headline: l10n.welcomeShop,
+    accentHeadline: l10n.welcomeShopAccent,
+    subtitle: l10n.welcomeShopText,
   ),
   _IntroSlide(
     imagePath: 'lib/assets/intro/p2-phone.webp',
-    headline: 'Trouvez vos produits véganes ',
-    accentHeadline: 'partout',
-    subtitle: "Recherchez un produit et découvrez dans quels magasins vous "
-        "pouvez le trouver près de chez vous, où que vous soyez en France.",
+    headline: l10n.welcomeFind,
+    accentHeadline: l10n.welcomeFindAccent,
+    subtitle: l10n.welcomeFindText,
   ),
   _IntroSlide(
     imagePath: 'lib/assets/intro/p3-phone.webp',
-    headline: 'Voyez concrètement ',
-    accentHeadline: "l'impact de vos choix",
-    subtitle: "Découvrez ce que votre alimentation permet d'épargner aux "
-        "animaux, à la planète et aux ressources.",
+    headline: l10n.welcomeImpact,
+    accentHeadline: l10n.welcomeImpactAccent,
+    subtitle: l10n.welcomeImpactText,
   ),
 ];
 
 /// Total page count: the 3 intro slides plus the [AccountSetupPage] login/
 /// register step, all swiped through in the same [PageView] so the account
 /// step reads as this carousel's 4th step rather than a separate screen.
-final int _pageCount = _slides.length + 1;
+int get _pageCount => _slides.length + 1;
 
 /// First-launch welcome screens: a 4-page swipeable carousel — 3 slides
 /// pitching the app's core features, each full-bleed screenshot padded to
@@ -193,7 +191,7 @@ class _NextButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return TapArea(
-      label: 'Suivant',
+      label: l10n.commonNext,
       onTap: onTap,
       child: Container(
         width: 120.w,

@@ -8,8 +8,10 @@ import 'package:vegan_app/helpers/barcode_helper.dart';
 import 'package:vegan_app/helpers/database_helper.dart';
 import 'package:vegan_app/helpers/helper.dart';
 import 'package:vegan_app/helpers/preference_helper.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import 'package:vegan_app/models/e_number.dart';
 import 'package:vegan_app/services/analytics_service.dart';
+import 'package:vegan_app/services/language_service.dart';
 import 'package:vegan_app/themes/app_colors.dart';
 import 'package:vegan_app/themes/app_shapes.dart';
 import 'package:vegan_app/themes/app_text_styles.dart';
@@ -76,6 +78,8 @@ class _ProductSearchPageState extends State<ProductSearchPage> {
       }
     }
   }
+
+  bool get _english => LanguageService.isEnglish;
 
   /// Each chip is a screen of its own in the usage statistics.
   void _trackCategory() {
@@ -155,7 +159,7 @@ class _ProductSearchPageState extends State<ProductSearchPage> {
   void _submitBarcode(String raw) {
     if (_category != ProductSearchCategory.aliment) return;
     if (!BarcodeHelper.isValid(raw)) {
-      setState(() => _barcodeError = 'Code-barres invalide (EAN-8 ou EAN-13)');
+      setState(() => _barcodeError = context.l10n.searchBarcodeInvalid);
       return;
     }
     Navigator.of(context).pop(raw.trim());
@@ -207,24 +211,24 @@ class _ProductSearchPageState extends State<ProductSearchPage> {
   }
 
   List<ENumberItem> _filterByName(String query) => _eNumbers
-      .where((e) => e.name.toLowerCase().contains(query))
+      .where((e) => e.matchesName(query, english: _english))
       .toList();
 
   String get _searchHint => switch (_category) {
-        ProductSearchCategory.additif => "Rechercher un additif (ex. e200, carmin…)",
-        ProductSearchCategory.cosmetique => "Rechercher une marque (ex. Avril, Nae…)",
-        ProductSearchCategory.aliment => "Code-barres (ex. 3770016570121)",
+        ProductSearchCategory.additif => context.l10n.searchAdditiveHint,
+        ProductSearchCategory.cosmetique => context.l10n.searchCosmeticHint,
+        ProductSearchCategory.aliment => context.l10n.searchBarcodeHint,
       };
 
   String get _emptyPromptTitle => switch (_category) {
-        ProductSearchCategory.additif => 'Recherchez un additif',
-        ProductSearchCategory.cosmetique => 'Recherchez une marque',
-        ProductSearchCategory.aliment => 'Entrez un code-barres',
+        ProductSearchCategory.additif => context.l10n.searchAdditiveStart,
+        ProductSearchCategory.cosmetique => context.l10n.searchCosmeticStart,
+        ProductSearchCategory.aliment => context.l10n.searchBarcodeStart,
       };
 
   String get _emptyPromptSubtitle => switch (_category) {
-        ProductSearchCategory.aliment => 'Tapez un code-barres pour le rechercher.',
-        _ => 'Tapez un nom pour lancer la recherche.',
+        ProductSearchCategory.aliment => context.l10n.searchBarcodeStartDetail,
+        _ => context.l10n.searchNameStartDetail,
       };
 
   @override
@@ -245,7 +249,7 @@ class _ProductSearchPageState extends State<ProductSearchPage> {
         backgroundColor: Colors.transparent,
         appBar: AppBar(
           title: Text(
-            'Recherches',
+            context.l10n.searchTitle,
             style: AppTextStyles.baloo22,
           ),
           centerTitle: true,
@@ -297,7 +301,7 @@ class _ProductSearchPageState extends State<ProductSearchPage> {
                   padding: EdgeInsets.symmetric(horizontal: 48.w),
                   children: [
                     _buildCategoryChip(
-                      label: 'Code-barres',
+                      label: context.l10n.searchBarcode,
                       icon: CupertinoIcons.barcode_viewfinder,
                       isSelected: _category == ProductSearchCategory.aliment,
                       enabled: true,
@@ -305,7 +309,7 @@ class _ProductSearchPageState extends State<ProductSearchPage> {
                     ),
                     SizedBox(width: 24.w),
                     _buildCategoryChip(
-                      label: 'Cosmétique',
+                      label: context.l10n.searchCosmetic,
                       icon: Icons.soap_rounded,
                       isSelected: _category == ProductSearchCategory.cosmetique,
                       enabled: true,
@@ -313,7 +317,7 @@ class _ProductSearchPageState extends State<ProductSearchPage> {
                     ),
                     SizedBox(width: 24.w),
                     _buildCategoryChip(
-                      label: 'Additif',
+                      label: context.l10n.searchAdditive,
                       icon: Icons.science,
                       isSelected: _category == ProductSearchCategory.additif,
                       enabled: true,
@@ -339,13 +343,11 @@ class _ProductSearchPageState extends State<ProductSearchPage> {
                               header: true,
                               liveRegion: searched,
                               child: Text(
-                                'Résultats (${results.length})',
-                                semanticsLabel: switch (results.length) {
-                                  _ when !searched => 'Résultats',
-                                  0 => 'Aucun résultat',
-                                  1 => '1 résultat',
-                                  final count => '$count résultats',
-                                },
+                                context.l10n.searchResults(results.length),
+                                semanticsLabel: searched
+                                    ? context.l10n
+                                        .searchResultsSpoken(results.length)
+                                    : context.l10n.searchResultsPending,
                                 style: AppTextStyles.baloo22,
                               ),
                             ),
@@ -355,17 +357,17 @@ class _ProductSearchPageState extends State<ProductSearchPage> {
                             child: results.isEmpty
                                 ? (isAliment && BarcodeHelper.isValid(_query))
                                     ? EmptyStateView(
-                                        title: 'Ce code ne correspond à rien dans nos données.',
+                                        title: context.l10n.searchNoBarcode,
                                         subtitle:
-                                            'Vous pouvez tout de même le scanner.',
-                                        buttonLabel: 'Utiliser ce code',
+                                            context.l10n.searchNoBarcodeDetail,
+                                        buttonLabel: context.l10n.searchUseBarcode,
                                         onButtonTap: () =>
                                             _submitBarcode(_query),
                                       )
-                                    : const EmptyStateView(
-                                        title: 'Aucun résultat',
+                                    : EmptyStateView(
+                                        title: context.l10n.searchNoResult,
                                         subtitle:
-                                            'Essayez avec un autre nom ou une autre marque.',
+                                            context.l10n.searchNoResultDetail,
                                       )
                                 : ListView.separated(
                                     padding: EdgeInsets.symmetric(
@@ -454,20 +456,21 @@ class _ProductSearchPageState extends State<ProductSearchPage> {
 
   Widget _buildBarcodeCard(Map<String, dynamic> product) {
     final code = product['code']?.toString() ?? '';
-    final name = ((product['name'] as String?) ?? 'Produit inconnu')
+    final name = ((product['name'] as String?) ??
+            context.l10n.commonUnknownProduct)
         .replaceAll('&quot;', "'");
     final brand =
         ((product['brand'] as String?) ?? '').replaceAll('&quot;', "'");
     final (statusColor, statusLabel) = switch (product['status']) {
-      'R' => (kSemanticError, 'Non-végane'),
-      'M' => (Colors.orange, 'En cours de validation'),
-      'N' => (Colors.grey, 'Informations manquantes'),
+      'R' => (kSemanticError, context.l10n.statusNotVegan),
+      'M' => (Colors.orange, context.l10n.statusUnderReview),
+      'N' => (Colors.grey, context.l10n.statusMissingInfo),
       _ => (
           Theme.of(context).colorScheme.primary,
           // Not considered vegan, like on the scan card
           product['biodynamie'] == 'Y'
-              ? 'Végétalien, issu de la biodynamie'
-              : 'Végane'
+              ? context.l10n.searchPlantBasedBiodynamic
+              : context.l10n.statusVegan
         ),
     };
     return Semantics(
@@ -536,9 +539,8 @@ class _ProductSearchPageState extends State<ProductSearchPage> {
           ),
           SizedBox(height: 16.h),
           if (!cosmetic.vegan && cosmetic.crueltyFree) ...[
-            const InfoBox(
-              text:
-                  "Cette marque n'est pas 100% végane. Vérifiez l'emballage !",
+            InfoBox(
+              text: context.l10n.cosmeticNotFullyVegan,
               symbol: '!',
             ),
             SizedBox(height: 12.h),
@@ -547,14 +549,18 @@ class _ProductSearchPageState extends State<ProductSearchPage> {
             _buildStatusRow(
               icon: cosmetic.vegan ? Icons.check_circle : Icons.info,
               color: cosmetic.vegan ? kSemanticSuccess : Colors.orange,
-              text: cosmetic.vegan ? '100% Vegan' : 'Vérifiez le produit',
+              text: cosmetic.vegan
+                  ? context.l10n.cosmeticVegan
+                  : context.l10n.cosmeticCheck,
             ),
             SizedBox(height: 8.h),
           ],
           _buildStatusRow(
             icon: cosmetic.crueltyFree ? Icons.check_circle : Icons.close,
             color: cosmetic.crueltyFree ? kSemanticSuccess : kSemanticError,
-            text: cosmetic.crueltyFree ? 'Cruelty-Free 🐰' : 'Pas cruelty-free',
+            text: cosmetic.crueltyFree
+                ? context.l10n.cosmeticCrueltyFree
+                : context.l10n.cosmeticNotCrueltyFree,
           ),
         ],
       ),
@@ -563,6 +569,7 @@ class _ProductSearchPageState extends State<ProductSearchPage> {
 
   Widget _buildAdditiveCard(ENumberItem item) {
     final color = _stateColor(item.state);
+    final description = item.displayDescription(english: _english);
     return AppCard(
       radius: 36.r,
       padding: EdgeInsets.symmetric(horizontal: 60.w, vertical: 45.h),
@@ -570,19 +577,19 @@ class _ProductSearchPageState extends State<ProductSearchPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '${item.name} (${item.eNumber})',
+            '${item.displayName(english: _english)} (${item.eNumber})',
             style: AppTextStyles.baloo17,
           ),
           SizedBox(height: 16.h),
           _buildStatusRow(
             icon: _stateIcon(item.state),
             color: color,
-            text: item.state.toCapitalized(),
+            text: _stateLabel(item.state),
           ),
-          if (item.description.isNotEmpty) ...[
+          if (description.isNotEmpty) ...[
             SizedBox(height: 16.h),
             Text(
-              item.description,
+              description,
               style: TextStyle(fontSize: 34.sp, color: Colors.grey[600]),
             ),
           ],
@@ -613,6 +620,14 @@ class _ProductSearchPageState extends State<ProductSearchPage> {
         'carniste' => kSemanticError,
         'Ça dépend' => Colors.orange,
         _ => Colors.grey,
+      };
+
+  /// The states are written in French in the additives' file.
+  String _stateLabel(String state) => switch (state) {
+        'vegan' => context.l10n.additiveVegan,
+        'carniste' => context.l10n.additiveNotVegan,
+        'Ça dépend' => context.l10n.additiveDepends,
+        _ => state.toCapitalized(),
       };
 
   IconData _stateIcon(String state) => switch (state) {

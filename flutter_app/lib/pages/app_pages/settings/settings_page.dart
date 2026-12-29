@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import 'package:vegan_app/themes/app_text_styles.dart';
 import '../../../helpers/legal_links.dart';
 import '../../../helpers/preference_helper.dart';
@@ -10,6 +11,7 @@ import '../../../models/vegandex_progress.dart';
 import '../../../services/auth_service.dart';
 import '../../../services/b12_reminder_service.dart';
 import '../../../services/badge_service.dart';
+import '../../../services/language_service.dart';
 import '../../../services/products_of_interest_cache.dart';
 import '../../../services/push_notification_service.dart';
 import '../../../services/veganuary_launch.dart';
@@ -17,6 +19,7 @@ import '../../../widgets/auth/change_email_modal.dart';
 import '../../../widgets/auth/change_password_modal.dart';
 import '../../../widgets/auth/profile_sheet.dart';
 import '../../../widgets/settings/analytics_toggle.dart';
+import '../../../widgets/settings/language_button.dart';
 import '../../../widgets/settings/settings_row_tile.dart';
 import '../../../widgets/settings/settings_section.dart';
 import '../../../themes/app_colors.dart';
@@ -171,7 +174,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
     final dayLabel = B12ReminderService.relativeDayLabel(next);
     final timeLabel = DateFormat('HH:mm').format(next);
-    return 'Prochaine prise : $dayLabel à $timeLabel';
+    return context.l10n.settingsB12Next(dayLabel, timeLabel);
   }
 
   Future<void> _loadPreferences() async {
@@ -204,7 +207,7 @@ class _SettingsPageState extends State<SettingsPage> {
     });
     if (!saved) {
       showResultSnackBar(
-          context, "Votre choix n'a pas pu être enregistré, réessayez.",
+          context, context.l10n.settingsEmailsFailed,
           error: true);
     }
   }
@@ -269,8 +272,8 @@ class _SettingsPageState extends State<SettingsPage> {
     });
     if (result.isSuccess) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Date mise à jour avec succès !'),
+        SnackBar(
+          content: Text(context.l10n.settingsVeganSinceSaved),
           backgroundColor: kSemanticSuccess,
         ),
       );
@@ -376,8 +379,8 @@ class _SettingsPageState extends State<SettingsPage> {
       if (mounted) await MyApp.of(context)?.updateTheme();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Déconnexion réussie !'),
+        SnackBar(
+          content: Text(context.l10n.settingsLogoutDone),
           backgroundColor: kSemanticSuccess,
         ),
       );
@@ -385,7 +388,7 @@ class _SettingsPageState extends State<SettingsPage> {
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(result.error ?? 'Erreur lors de la déconnexion'),
+          content: Text(result.error ?? context.l10n.settingsLogoutFailed),
           backgroundColor: kSemanticError,
         ),
       );
@@ -405,8 +408,8 @@ class _SettingsPageState extends State<SettingsPage> {
       if (mounted) await MyApp.of(context)?.updateTheme();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Compte supprimé avec succès.'),
+        SnackBar(
+          content: Text(context.l10n.settingsDeleteDone),
           backgroundColor: kSemanticSuccess,
         ),
       );
@@ -415,7 +418,7 @@ class _SettingsPageState extends State<SettingsPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content:
-              Text(result.error ?? 'Erreur lors de la suppression du compte'),
+              Text(result.error ?? context.l10n.settingsDeleteFailed),
           backgroundColor: kSemanticError,
         ),
       );
@@ -429,13 +432,20 @@ class _SettingsPageState extends State<SettingsPage> {
         backgroundColor: Colors.transparent,
         appBar: AppBar(
           title: Text(
-            'Paramètres',
+            context.l10n.settingsTitle,
             style: AppTextStyles.baloo22,
           ),
           centerTitle: true,
           backgroundColor: Colors.transparent,
           elevation: 0,
           foregroundColor: Colors.black87,
+          actions: [
+            if (LanguageService.englishEnabled)
+              Padding(
+                padding: EdgeInsets.only(right: 24.w),
+                child: const LanguageButton(),
+              ),
+          ],
         ),
         body: SafeArea(
           top: false,
@@ -465,7 +475,8 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Widget _buildLoggedInBody(BuildContext context) {
     final themeName =
-        Theme.of(context).extension<SeasonalTheme>()?.name ?? 'Aucun';
+        Theme.of(context).extension<SeasonalTheme>()?.label(context.l10n) ??
+            context.l10n.settingsThemeNone;
 
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
@@ -477,7 +488,7 @@ class _SettingsPageState extends State<SettingsPage> {
             child: Stack(
               children: [
                 TapArea(
-                  label: "Changer d'avatar",
+                  label: context.l10n.settingsAvatar,
                   onTap: _openAvatarSelection,
                   // Raw image, no disc background: the avatar assets are
                   // irregular shapes with transparency.
@@ -527,47 +538,48 @@ class _SettingsPageState extends State<SettingsPage> {
           _buildPremiumBanner(context),
           SizedBox(height: AppSpacing.section),
           SettingsSection(
-            title: 'Compte',
+            title: context.l10n.settingsAccount,
             children: [
               SettingsRowTile(
-                label: 'Pseudo',
+                label: context.l10n.settingsNickname,
                 value: _user?.nickname ?? '',
                 secondaryValue: _user?.friendCode != null
-                    ? 'Code ami ${_user!.friendCode}'
+                    ? context.l10n.settingsFriendCode(_user!.friendCode!)
                     : null,
                 onTap: _openProfileSheet,
               ),
               SettingsRowTile(
-                label: 'Végane depuis',
+                label: context.l10n.settingsVeganSince,
                 value: _user?.veganSince != null
-                    ? DateFormat.yMMMd('fr_FR').format(_user!.veganSince!)
-                    : 'Jamais',
+                    ? DateFormat.yMMMd(LanguageService.formatLocale)
+                        .format(_user!.veganSince!)
+                    : context.l10n.settingsVeganNever,
                 onTap: _pickVeganDate,
               ),
               SettingsRowTile(
-                label: 'Thème',
+                label: context.l10n.settingsTheme,
                 labelSuffix: const PremiumBadge(),
                 value: themeName,
                 onTap: _showThemeSelector,
               ),
               SettingsRowTile(
-                label: 'Mail',
+                label: context.l10n.settingsEmail,
                 value: _user?.email ?? '',
                 onTap: _openChangeEmailModal,
               ),
               SettingsRowTile(
-                label: 'Mot de passe',
+                label: context.l10n.settingsPassword,
                 value: '••••••',
                 onTap: _openChangePasswordModal,
               ),
               // Server pushes (answers to signalements...)
               SettingsToggleTile(
-                title: 'Notifications',
+                title: context.l10n.settingsNotifications,
                 value: _pushEnabled,
                 onChanged: _togglePushNotifications,
               ),
               SettingsToggleTile(
-                title: 'Recevoir des mails',
+                title: context.l10n.settingsEmails,
                 value: _marketingEmailsSaving ??
                     _user?.marketingEmails ??
                     false,
@@ -577,23 +589,23 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
           SizedBox(height: AppSpacing.section),
           SettingsSection(
-            title: 'B12',
+            title: context.l10n.settingsB12,
             children: [
               SettingsToggleTile(
-                title: 'Rappels',
+                title: context.l10n.settingsB12Reminders,
                 subtitle: _b12NextReminderLabel,
                 value: _b12RemindersEnabled,
                 onChanged: _toggleB12Reminders,
                 onTap: _openB12Settings,
               ),
               SettingsRowTile(
-                label: 'Historique B12',
+                label: context.l10n.settingsB12History,
                 trailing: Icon(Icons.arrow_forward_ios,
                     size: 32.sp, color: Colors.grey[400]),
                 onTap: _openB12History,
               ),
               SettingsRowTile(
-                label: 'Plus d\'informations',
+                label: context.l10n.settingsB12Info,
                 trailing: Icon(Icons.arrow_forward_ios,
                     size: 32.sp, color: Colors.grey[400]),
                 onTap: _openB12Info,
@@ -602,10 +614,10 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
           SizedBox(height: AppSpacing.section),
           SettingsSection(
-            title: 'Produits',
+            title: context.l10n.settingsProducts,
             children: [
               SettingsRowTile(
-                label: 'Scannés',
+                label: context.l10n.settingsScanned,
                 value: '${_user?.scanCount ?? 0}',
                 onTap: () async {
                   final history = await PreferencesHelper.getScanHistory();
@@ -619,7 +631,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 },
               ),
               SettingsRowTile(
-                label: 'Envoyés',
+                label: context.l10n.settingsSent,
                 value: '${_user?.nbProductsSent ?? 0}',
                 onTap: () => Navigator.push(
                   context,
@@ -627,7 +639,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
               ),
               SettingsRowTile(
-                label: 'Signalements',
+                label: context.l10n.settingsReports,
                 value: '${_user?.nbErrorReports ?? 0}',
                 onTap: _openErrorReports,
               ),
@@ -643,10 +655,10 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
           SizedBox(height: AppSpacing.section),
           SettingsSection(
-            title: 'Lieux',
+            title: context.l10n.settingsPlaces,
             children: [
               SettingsRowTile(
-                label: 'Lieux sauvegardés',
+                label: context.l10n.settingsSavedPlaces,
                 onTap: () => Navigator.push(
                   context,
                   MaterialPageRoute(
@@ -657,20 +669,20 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
           SizedBox(height: AppSpacing.section),
           SettingsSection(
-            title: 'Contributions',
+            title: context.l10n.settingsContributions,
             children: [
               SettingsRowTile(
-                label: 'Mes contributions',
+                label: context.l10n.settingsMyContributions,
                 onTap: _openMyContributions,
               ),
             ],
           ),
           SizedBox(height: AppSpacing.section),
           SettingsSection(
-            title: 'Scan',
+            title: context.l10n.settingsScan,
             children: [
               SettingsToggleTile(
-                title: 'Mentions "Boycott"',
+                title: context.l10n.settingsBoycott,
                 value: _showBoycott,
                 onChanged: (value) async {
                   await PreferencesHelper.setShowBoycottPref(value);
@@ -678,7 +690,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 },
               ),
               SettingsToggleTile(
-                title: '"NutriScore" et "GreenScore"',
+                title: context.l10n.settingsScores,
                 value: _showScores,
                 onChanged: (value) async {
                   await PreferencesHelper.setShowScoresPref(value);
@@ -686,7 +698,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 },
               ),
               SettingsToggleTile(
-                title: 'Vibrer lors d\'un scan produit',
+                title: context.l10n.settingsVibrate,
                 value: _hapticFeedback,
                 onChanged: (value) async {
                   await PreferencesHelper.setHapticFeedbackPref(value);
@@ -694,7 +706,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 },
               ),
               SettingsToggleTile(
-                title: 'Ouvrir sur la page de scan',
+                title: context.l10n.settingsOpenOnScan,
                 value: _openOnScanPage,
                 onChanged: (value) async {
                   await PreferencesHelper.setOpenOnScanPagePref(value);
@@ -705,23 +717,24 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
           SizedBox(height: AppSpacing.section),
           // Once the course is open (its tab shows a teaser before)
-          ValueListenableBuilder<bool>(
-            valueListenable: VeganuaryLaunch.isOpen,
-            builder: (context, open, _) => !open
+          ListenableBuilder(
+            listenable: VeganuaryLaunch.changes,
+            builder: (context, _) => !VeganuaryLaunch.isOpen.value ||
+                    VeganuaryLaunch.awaitsTranslation
                 ? const SizedBox.shrink()
                 : Padding(
                     padding: EdgeInsets.only(bottom: AppSpacing.section),
-                    child: const SettingsSection(
-                      title: 'Parcours 321 Vegan',
-                      children: [VeganuaryReminderToggle()],
+                    child: SettingsSection(
+                      title: context.l10n.courseName,
+                      children: const [VeganuaryReminderToggle()],
                     ),
                   ),
           ),
           SettingsSection(
-            title: 'Communauté',
+            title: context.l10n.settingsCommunity,
             children: [
               SettingsRowTile(
-                label: 'Suivez-nous sur Instagram',
+                label: context.l10n.settingsInstagram,
                 labelSuffix: Image.asset(
                   'lib/assets/logo_instagram.png',
                   width: 48.sp,
@@ -732,7 +745,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 onTap: () => SocialFeedbackButtons.openInstagram(context),
               ),
               SettingsRowTile(
-                label: 'Notez l\'application',
+                label: context.l10n.settingsRate,
                 labelSuffix:
                     Icon(Icons.star, size: 48.sp, color: kAccentYellow),
                 trailing: Icon(Icons.arrow_forward_ios,
@@ -740,7 +753,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 onTap: () => SocialFeedbackButtons.rateApp(context),
               ),
               SettingsRowTile(
-                label: 'Remerciements',
+                label: context.l10n.settingsThanks,
                 labelSuffix:
                     Icon(Icons.favorite, size: 48.sp, color: kAccentYellow),
                 trailing: Icon(Icons.arrow_forward_ios,
@@ -756,13 +769,13 @@ class _SettingsPageState extends State<SettingsPage> {
           _buildLegalSection(),
           SizedBox(height: AppSpacing.section),
           AppButton(
-            label: 'Se déconnecter',
+            label: context.l10n.settingsLogout,
             backgroundColor: Theme.of(context).colorScheme.primary,
             onPressed: _handleLogout,
           ),
           SizedBox(height: AppSpacing.section),
           AppButton(
-            label: 'Supprimer mon compte',
+            label: context.l10n.settingsDelete,
             backgroundColor: kAccentYellow,
             onPressed: _handleDeleteAccount,
           ),
@@ -774,13 +787,13 @@ class _SettingsPageState extends State<SettingsPage> {
   /// The usage statistics switch and the legal pages, logged in or not.
   Widget _buildLegalSection() {
     return SettingsSection(
-      title: 'Informations légales',
+      title: context.l10n.settingsLegal,
       children: [
         const AnalyticsToggle(),
-        for (final (label, url) in const [
-          ("Conditions d'utilisation", kTermsUrl),
-          ('Politique de confidentialité', kPrivacyPolicyUrl),
-          ('Mentions légales', kLegalNoticeUrl),
+        for (final (label, url) in [
+          (context.l10n.settingsTerms, kTermsUrl),
+          (context.l10n.settingsPrivacy, kPrivacyPolicyUrl),
+          (context.l10n.settingsLegalNotice, kLegalNoticeUrl),
         ])
           SettingsRowTile(
             label: label,
@@ -830,8 +843,8 @@ class _SettingsPageState extends State<SettingsPage> {
                         Flexible(
                           child: Text(
                             isSubscribed
-                                ? 'Abonnement actif'
-                                : 'Passez Premium !',
+                                ? context.l10n.settingsPremiumActive
+                                : context.l10n.settingsPremium,
                             style: AppTextStyles.baloo26
                                 .copyWith(color: Colors.white),
                           ),
@@ -849,8 +862,8 @@ class _SettingsPageState extends State<SettingsPage> {
                     SizedBox(height: 4.h),
                     Text(
                       isSubscribed
-                          ? 'Merci de soutenir 321Vegan !'
-                          : 'Accédez à des fonctionnalités tout en soutenant 321Vegan.',
+                          ? context.l10n.settingsPremiumActiveDetail
+                          : context.l10n.settingsPremiumDetail,
                       style: TextStyle(
                         fontSize: 42.sp,
                         color: Colors.white.withValues(alpha: 0.9),
@@ -866,7 +879,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           shape: squircleBorder(radius: 30),
                         ),
                         child: Text(
-                          'Découvrir les offres',
+                          context.l10n.settingsPremiumButton,
                           style: TextStyle(
                             fontSize: 42.sp,
                             fontWeight: FontWeight.w600,

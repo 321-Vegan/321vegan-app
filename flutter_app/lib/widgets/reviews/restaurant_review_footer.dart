@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../models/restaurants/restaurant_review.dart';
 import '../../themes/app_colors.dart';
 import '../../themes/app_text_styles.dart';
@@ -62,7 +63,7 @@ class RestaurantReviewFooter extends StatelessWidget {
               if (priceRange != null)
                 Text.rich(TextSpan(children: [
                   TextSpan(
-                    text: 'Prix ',
+                    text: context.l10n.reviewPrice,
                     style: AppTextStyles.bodyRegular13
                         .copyWith(color: Colors.grey[600]),
                   ),

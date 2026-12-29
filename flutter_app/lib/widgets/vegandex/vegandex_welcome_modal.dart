@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../themes/app_text_styles.dart';
 import '../shared/app_button.dart';
 import '../shared/bottom_sheet_shell.dart';
@@ -20,7 +21,7 @@ class VegandexWelcomeModal extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Text(
-            'Trouvez-les tous !',
+            context.l10n.dexWelcomeTitle,
             style: AppTextStyles.baloo26,
             textAlign: TextAlign.center,
           ),
@@ -31,16 +32,14 @@ class VegandexWelcomeModal extends StatelessWidget {
           ),
           SizedBox(height: 32.h),
           Text(
-            'Scannez ces produits pour les collectionner dans votre Vegandex.',
+            context.l10n.dexWelcome1,
             textAlign: TextAlign.center,
             style: AppTextStyles.bodyRegular15.copyWith(color: Colors.grey[600]),
 
           ),
           SizedBox(height: 24.h),
           Text(
-            'Ces scans nous permettent de récolter des données géographiques. '
-            'Elles sont utilisées pour vous aider à trouver ces produits sur '
-            'la carte interactive !',
+            context.l10n.dexWelcome2,
             textAlign: TextAlign.center,
             style: AppTextStyles.bodyRegular15.copyWith(color: Colors.grey[600]),
 
@@ -49,7 +48,7 @@ class VegandexWelcomeModal extends StatelessWidget {
           SizedBox(
             width: double.infinity,
             child: AppButton(
-              label: "C'est parti !",
+              label: context.l10n.registerButton,
               backgroundColor: Theme.of(context).colorScheme.primary,
               onPressed: () => Navigator.of(context).pop(true),
             ),

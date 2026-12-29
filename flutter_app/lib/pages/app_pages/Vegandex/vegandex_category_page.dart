@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../../models/category_tree.dart';
 import '../../../models/product_category.dart';
 import '../../../models/product_of_interest.dart';
@@ -94,12 +95,12 @@ class VegandexCategoryPage extends StatelessWidget {
           child: CustomScrollView(
             slivers: [
               if (products.isEmpty)
-                const SliverFillRemaining(
+                SliverFillRemaining(
                   hasScrollBody: false,
                   child: EmptyStateView(
-                    title: 'Aucun produit dans cette catégorie',
+                    title: context.l10n.dexNoProduct,
                     subtitle:
-                        'Revenez plus tard, de nouveaux produits arrivent !',
+                        context.l10n.dexNoProductDetail,
                   ),
                 ),
               SliverPadding(

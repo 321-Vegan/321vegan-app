@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
+import 'package:vegan_app/l10n/l10n.dart';
+import 'package:vegan_app/services/language_service.dart';
 import '../../helpers/restaurant_drafts.dart';
 import '../../themes/app_colors.dart';
 import '../../themes/app_shapes.dart';
@@ -28,7 +30,7 @@ class RestaurantDraftCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final primary = Theme.of(context).colorScheme.primary;
-    final date = DateFormat.yMMMd('fr_FR').format(draft.updatedAt);
+    final date = DateFormat.yMMMd(LanguageService.formatLocale).format(draft.updatedAt);
     return TapArea(
       onTap: onTap,
       child: AppCard(
@@ -50,12 +52,12 @@ class RestaurantDraftCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(draft.name ?? 'Lieu sans nom',
+                  Text(draft.name ?? context.l10n.draftNoName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTextStyles.baloo17),
                   Text(
-                    [if (draft.city != null) draft.city!, 'Brouillon du $date']
+                    [if (draft.city != null) draft.city!, context.l10n.draftDate(date)]
                         .join(' · '),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -65,7 +67,7 @@ class RestaurantDraftCard extends StatelessWidget {
               ),
             ),
             IconButton(
-              tooltip: 'Supprimer le brouillon',
+              tooltip: context.l10n.draftDelete,
               onPressed: onDelete,
               icon: const Icon(Icons.delete_outline, color: kSemanticError),
             ),
@@ -81,10 +83,9 @@ Future<bool> confirmDeleteRestaurantDraft(
     BuildContext context, RestaurantDraft draft) async {
   final confirmed = await AppDialog.confirm(
     context,
-    title: 'Supprimer le brouillon ?',
-    message: '« ${draft.name ?? 'Lieu sans nom'} » et ses photos seront '
-        'effacés de ce téléphone.',
-    confirmLabel: 'Supprimer',
+    title: context.l10n.draftDeleteTitle,
+    message: context.l10n.draftDeleteMessage(draft.name ?? context.l10n.draftNoName),
+    confirmLabel: context.l10n.commonDelete,
     destructive: true,
   );
   if (!confirmed) return false;
@@ -140,12 +141,12 @@ class _DraftPickerState extends State<_DraftPicker> {
               Semantics(
                 container: true,
                 header: true,
-                child: Text('Reprendre un brouillon ?',
+                child: Text(context.l10n.draftsTitle,
                     style: AppTextStyles.baloo22),
               ),
               SizedBox(height: 6.h),
               Text(
-                'Ces lieux sont en cours d\'ajout sur ce téléphone.',
+                context.l10n.draftsMessage,
                 style: AppTextStyles.bodyRegular13
                     .copyWith(color: Colors.grey[600]),
               ),
@@ -162,7 +163,7 @@ class _DraftPickerState extends State<_DraftPicker> {
               SizedBox(
                 width: double.infinity,
                 child: AppButton(
-                  label: 'Ajouter un nouveau lieu',
+                  label: context.l10n.draftNew,
                   icon: Icons.add_location_alt_outlined,
                   backgroundColor: Theme.of(context).colorScheme.primary,
                   onPressed: () => Navigator.of(context).pop((draft: null)),

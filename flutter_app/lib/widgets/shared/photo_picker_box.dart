@@ -2,6 +2,7 @@ import 'dart:io' show File;
 import 'package:figma_squircle/figma_squircle.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import '../../l10n/l10n.dart';
 import '../../themes/app_colors.dart';
 import '../../themes/app_shapes.dart';
 
@@ -13,7 +14,9 @@ class PhotoPickerBox extends StatelessWidget {
   final VoidCallback onPickPhoto;
   final VoidCallback onRemovePhoto;
   final bool isLoading;
-  final String label;
+
+  /// "Prendre une photo des ingrédients" if null.
+  final String? label;
 
   const PhotoPickerBox({
     super.key,
@@ -21,7 +24,7 @@ class PhotoPickerBox extends StatelessWidget {
     required this.onPickPhoto,
     required this.onRemovePhoto,
     this.isLoading = false,
-    this.label = 'Prendre une photo des ingrédients',
+    this.label,
   });
 
   @override
@@ -36,7 +39,7 @@ class PhotoPickerBox extends StatelessWidget {
                 radius: squircleRadius(40.r),
                 child: Image.file(
                   currentPhoto,
-                  semanticLabel: 'Photo ajoutée',
+                  semanticLabel: context.l10n.photoAdded,
                   height: 200.h,
                   width: double.infinity,
                   fit: BoxFit.cover,
@@ -48,7 +51,7 @@ class PhotoPickerBox extends StatelessWidget {
                 child: Semantics(
                   container: true,
                   button: true,
-                  label: 'Retirer la photo',
+                  label: context.l10n.photoRemove,
                   child: GestureDetector(
                     onTap: onRemovePhoto,
                     child: Container(
@@ -69,7 +72,7 @@ class PhotoPickerBox extends StatelessWidget {
           TextButton.icon(
             onPressed: isLoading ? null : onPickPhoto,
             icon: const Icon(Icons.camera_alt),
-            label: const Text('Reprendre la photo'),
+            label: Text(context.l10n.photoRetake),
           ),
         ],
       );
@@ -99,7 +102,7 @@ class PhotoPickerBox extends StatelessWidget {
                 ),
                 SizedBox(height: 10.h),
                 Text(
-                  label,
+                  label ?? context.l10n.photoTake,
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
                 ),

@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import 'package:vegan_app/models/scan_result.dart';
 import 'package:vegan_app/themes/app_text_styles.dart';
 import 'package:vegan_app/widgets/scaner/brand_answer_dialog.dart';
@@ -13,6 +14,7 @@ import 'package:vegan_app/widgets/shared/app_card.dart';
 /// validation): colored border, name/brand, status row, optional
 /// [scores] and [extraRows].
 class ScanResultCard extends StatelessWidget {
+  /// Empty when unknown, like [brand].
   final String name;
   final String brand;
   final Color accentColor;
@@ -49,11 +51,11 @@ class ScanResultCard extends StatelessWidget {
   });
 
   /// Short version of the warning boxes shown above the card.
-  static List<String> warningsOf(ScanResult product) => [
+  static List<String> warningsOf(AppLocalizations l10n, ScanResult product) => [
         if (product.hasNonVeganOldRecipe)
-          'Attention, ancienne recette non végane',
+          l10n.resultOldRecipeSpoken,
         if (product.isEan8 && product.status != ScanStatus.unknown)
-          'Attention, ce code-barres peut correspondre à plusieurs produits',
+          l10n.resultSeveralProductsSpoken,
       ];
 
   /// "Non-végane : lait. Biscuits, Marque": the verdict first, since a
@@ -61,14 +63,17 @@ class ScanResultCard extends StatelessWidget {
   /// as is the barcode standing in for the name of a product not in the
   /// database: it would be read as one huge number (8 digits or more: "1664"
   /// is a real name).
-  String get _spokenResult {
+  String _spokenResult(AppLocalizations l10n) {
     final product = [
-      if (name != 'Produit inconnu' && !RegExp(r'^\d{8,14}$').hasMatch(name))
+      if (name.isNotEmpty && !RegExp(r'^\d{8,14}$').hasMatch(name))
         name,
-      if (!brand.toLowerCase().endsWith('inconnue')) brand,
+      if (brand.isNotEmpty) brand,
     ].join(', ');
     return [
-      statusDetail == null ? statusLabel : '$statusLabel : $statusDetail',
+      if (statusDetail case final detail?)
+        '$statusLabel${l10n.commonDetail(detail)}'
+      else
+        statusLabel,
       if (product.isNotEmpty) product,
       ...spokenNotes,
     ].join('. ');
@@ -91,7 +96,7 @@ class ScanResultCard extends StatelessWidget {
     // The texts summed up by the label are excluded; the rest (brand's reply,
     // scores, buttons) follows it.
     return _ReadOutLoud(
-      label: _spokenResult,
+      label: _spokenResult(context.l10n),
       child: AppCard(
         radius: 60.r,
         borderColor: accentColor,
@@ -107,7 +112,9 @@ class ScanResultCard extends StatelessWidget {
                 children: [
                   ExcludeSemantics(
                     child: Text(
-                      name,
+                      name.isNotEmpty
+                          ? name
+                          : context.l10n.commonUnknownProduct,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: AppTextStyles.baloo22,
@@ -119,7 +126,9 @@ class ScanResultCard extends StatelessWidget {
                       Flexible(
                         child: ExcludeSemantics(
                           child: Text(
-                            brand,
+                            brand.isNotEmpty
+                                ? brand
+                                : context.l10n.commonUnknownBrand,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppTextStyles.bodyRegular15
@@ -132,7 +141,7 @@ class ScanResultCard extends StatelessWidget {
                         Semantics(
                           container: true,
                           button: true,
-                          label: 'Voir la réponse de la marque',
+                          label: context.l10n.brandAnswerOpen,
                           child: GestureDetector(
                             onTap: () =>
                                 showBrandAnswerDialog(context, brandAnswer!),
@@ -167,7 +176,8 @@ class ScanResultCard extends StatelessWidget {
                                             .copyWith(color: accentColor),
                                       ),
                                       TextSpan(
-                                        text: ' : $statusDetail',
+                                        text: context.l10n
+                                            .commonDetail(statusDetail!),
                                         style: AppTextStyles.bodyRegular15
                                             .copyWith(color: accentColor),
                                       ),

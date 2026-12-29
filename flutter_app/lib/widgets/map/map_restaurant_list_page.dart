@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:vegan_app/services/language_service.dart';
+import 'package:intl/intl.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../models/restaurants/restaurant.dart';
 import '../../themes/app_colors.dart';
 import '../../themes/app_spacing.dart';
@@ -51,7 +54,7 @@ class MapRestaurantListPage extends StatelessWidget {
     if (meters < 1000) return '${(meters / 10).round() * 10} m';
     final km = meters / 1000;
     return km < 10
-        ? '${km.toStringAsFixed(1).replaceAll('.', ',')} km'
+        ? '${NumberFormat('0.0', LanguageService.formatLocale).format(km)} km'
         : '${km.round()} km';
   }
 
@@ -59,26 +62,26 @@ class MapRestaurantListPage extends StatelessWidget {
   /// when unknown.
   static List<Widget> _accessibilityChips(Restaurant r) => [
         switch (r.entranceAccess) {
-          EntranceAccess.stepFree => const TagChip(
-              label: 'Accessible',
+          EntranceAccess.stepFree => TagChip(
+              label: l10n.accessYes,
               icon: Icons.accessible_forward,
               color: kAccessibilityBlue,
             ),
-          EntranceAccess.rampOnRequest => const TagChip(
-              label: 'Rampe sur demande',
+          EntranceAccess.rampOnRequest => TagChip(
+              label: l10n.accessRamp,
               icon: Icons.accessible_forward,
               color: kAccessibilityBlue,
             ),
-          EntranceAccess.notAccessible => const TagChip(
-              label: 'Non accessible',
+          EntranceAccess.notAccessible => TagChip(
+              label: l10n.accessNone,
               icon: Icons.not_accessible,
               color: kSemanticError,
             ),
           _ => null,
         },
         if (r.hasAccessibleToilets == true)
-          const TagChip(
-            label: 'Toilettes PMR',
+          TagChip(
+            label: l10n.accessToiletsAdapted,
             icon: Icons.accessible,
             color: kAccessibilityBlue,
           ),
@@ -100,10 +103,10 @@ class MapRestaurantListPage extends StatelessWidget {
           title: Text(
             switch (count) {
               // The most the API sends: there are more
-              >= 300 => '$count+ lieux ici',
-              0 => 'Aucun lieu ici',
-              1 => '1 lieu ici',
-              _ => '$count lieux ici',
+              >= 300 => context.l10n.mapListMany(count),
+              0 => context.l10n.mapListNone,
+              1 => context.l10n.mapListCount(1),
+              _ => context.l10n.mapListCount(count),
             },
             style: AppTextStyles.baloo22,
           ),
@@ -115,10 +118,9 @@ class MapRestaurantListPage extends StatelessWidget {
         body: SafeArea(
           top: false,
           child: count == 0
-              ? const EmptyStateView(
-                  title: 'Aucun lieu dans cette zone',
-                  subtitle: 'Déplacez ou dézoomez la carte, ou changez les '
-                      'filtres, pour en voir plus.',
+              ? EmptyStateView(
+                  title: context.l10n.mapListEmpty,
+                  subtitle: context.l10n.mapListEmptyDetail,
                 )
               : ListView.separated(
                   padding: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 24.h,
@@ -139,19 +141,19 @@ class MapRestaurantListPage extends StatelessWidget {
                             icon: Icons.near_me_outlined,
                           ),
                         if (r.isPermanentlyClosed)
-                          const TagChip(
-                            label: 'Fermé définitivement',
+                          TagChip(
+                            label: context.l10n.placeClosedForGood,
                             color: kSemanticError,
                           )
                         else if (r.isClosedNow)
-                          const TagChip(
-                            label: 'Fermé temporairement',
+                          TagChip(
+                            label: context.l10n.placeClosedNow,
                             color: kVeganOptionsOrange,
                           ),
                         VeganStatusChip(isFullyVegan: r.isFullyVegan),
                         if (r.hasGlutenFreeOptions)
-                          const TagChip(
-                            label: 'Options sans gluten',
+                          TagChip(
+                            label: context.l10n.placeGlutenFree,
                             icon: FontAwesomeIcons.wheatAwn,
                             color: kGlutenFreeBrown,
                           ),

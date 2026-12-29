@@ -46,6 +46,10 @@ class VeganuaryWeek {
   /// Banner of the week's card in the list of weeks.
   final String? coverImage;
 
+  /// Invite to the course's Discord server, for the whole course: on one
+  /// week only (the first), see [discordUrlOf].
+  final String? discordUrl;
+
   /// Idées reçues of the week: each day the user picks one not answered
   /// yet, so the pool is as big as the week and all get done by its end.
   final List<VeganuaryMyth> myths;
@@ -57,6 +61,7 @@ class VeganuaryWeek {
     this.illustration,
     this.pathIllustrations = const [],
     this.coverImage,
+    this.discordUrl,
     required this.myths,
     required this.days,
   });
@@ -69,6 +74,7 @@ class VeganuaryWeek {
       pathIllustrations:
           List<String>.from(json['path_illustrations'] as List? ?? const []),
       coverImage: json['cover_image'] as String?,
+      discordUrl: json['discord_url'] as String?,
       myths: [
         for (final myth in json['myths'] as List? ?? const [])
           VeganuaryMyth.fromJson(myth as Map<String, dynamic>),
@@ -89,6 +95,16 @@ class VeganuaryWeek {
     } finally {
       _skipUnknown = false;
     }
+  }
+
+  /// The invite to the course's Discord server; null when no week has one
+  /// (what leads to it is then hidden).
+  static Uri? discordUrlOf(List<VeganuaryWeek> weeks) {
+    for (final week in weeks) {
+      final url = Uri.tryParse(week.discordUrl ?? '');
+      if (url != null && url.isScheme('https')) return url;
+    }
+    return null;
   }
 
   VeganuaryMyth? mythById(String id) {

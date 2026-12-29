@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../helpers/announcements.dart';
 import '../../services/auth_service.dart';
 import '../../themes/app_colors.dart';
@@ -84,18 +85,16 @@ class _AccountSetupPageState extends State<AccountSetupPage> {
                   textAlign: TextAlign.center,
                   text: TextSpan(
                     style: AppTextStyles.baloo36,
-                    children: const [
-                      TextSpan(text: 'Rejoignez la '),
-                      TextSpan(text: 'communauté', style: TextStyle(color: kAccentYellow)),
+                    children: [
+                      TextSpan(text: context.l10n.welcomeJoin),
+                      TextSpan(text: context.l10n.welcomeJoinAccent, style: const TextStyle(color: kAccentYellow)),
                     ],
                   ),
                 ),
               ),
               SizedBox(height: 12.h),
               Text(
-                "Un compte vous permet de profiter pleinement de "
-                "l'application : rappel B12, collection de produits "
-                "scannés, avatar personnalisé...",
+                context.l10n.welcomeAccount,
                 textAlign: TextAlign.center,
                 style: AppTextStyles.bodyRegular15.copyWith(
                   color: Colors.grey[600],
@@ -106,7 +105,7 @@ class _AccountSetupPageState extends State<AccountSetupPage> {
               AppCard(child: _buildCurrentView()),
               SizedBox(height: AppSpacing.item),
               AppButton(
-                label: "Continuer sans compte",
+                label: context.l10n.welcomeNoAccount,
                 backgroundColor: kAccentYellow,
                 onPressed: () => _finishOnboarding(context),
               ),

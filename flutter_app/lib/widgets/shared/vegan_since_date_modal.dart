@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../themes/app_colors.dart';
 import '../../themes/app_text_styles.dart';
 import 'app_button.dart';
@@ -56,12 +57,11 @@ class _VeganSinceDateModalState extends State<VeganSinceDateModal> {
           Semantics(
             container: true,
             header: true,
-            child: Text('Végane depuis', style: AppTextStyles.baloo22),
+            child: Text(context.l10n.settingsVeganSince, style: AppTextStyles.baloo22),
           ),
           SizedBox(height: 8.h),
           Text(
-            'Indiquez la date à laquelle vous avez commencé à être végane '
-            'pour lancer le compteur.',
+            context.l10n.veganSinceMessage,
             style: TextStyle(
               fontSize: 42.sp,
               color: Colors.grey[600],
@@ -96,7 +96,7 @@ class _VeganSinceDateModalState extends State<VeganSinceDateModal> {
               if (widget.showDelete) ...[
                 Expanded(
                   child: AppButton(
-                    label: 'Supprimer',
+                    label: context.l10n.commonDelete,
                     backgroundColor: kAccentYellow,
                     onPressed: () => Navigator.of(context)
                         .pop(const VeganDateResult.delete()),
@@ -106,7 +106,7 @@ class _VeganSinceDateModalState extends State<VeganSinceDateModal> {
               ],
               Expanded(
                 child: AppButton(
-                  label: 'Enregistrer',
+                  label: context.l10n.commonSave,
                   backgroundColor: Theme.of(context).colorScheme.primary,
                   onPressed: () => Navigator.of(context)
                       .pop(VeganDateResult.save(_selectedDate)),

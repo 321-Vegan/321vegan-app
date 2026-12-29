@@ -1,22 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import 'package:vegan_app/themes/app_colors.dart';
 
-const productReviewStatuses = [
-  (value: 'NOT_FOUND', label: 'Inconnu', color: Color(0xFF616161)),
-  (value: 'MAYBE_VEGAN', label: 'Maybe vegan', color: Color.fromARGB(255, 250, 146, 90)),
-  (value: 'VEGAN', label: 'Vegan', color: Color(0xFF2E7D32)),
-  (value: 'NON_VEGAN', label: 'Non vegan', color: Color(0xFFC62828)),
+List<({String value, String label, Color color})> get productReviewStatuses => [
+  (value: 'NOT_FOUND', label: l10n.checkUnknown, color: const Color(0xFF616161)),
+  (value: 'MAYBE_VEGAN', label: l10n.checkMaybe, color: const Color.fromARGB(255, 250, 146, 90)),
+  (value: 'VEGAN', label: l10n.additiveVegan, color: const Color(0xFF2E7D32)),
+  (value: 'NON_VEGAN', label: l10n.checkNotVegan, color: const Color(0xFFC62828)),
 ];
 
 // Same states and order as the tool (PRODUCT_STATES): "Publié" for admins
 // only, "Cosmétique à vérif" last, apart from the brand contact flow.
-const productStates = [
-  (value: 'CREATED', label: 'À vérifier', color: Color(0xFF757575), adminOnly: false),
-  (value: 'NEED_CONTACT', label: 'À contacter', color: Color(0xFFF57C00), adminOnly: false),
-  (value: 'WAITING_BRAND_REPLY', label: 'Contacté', color: kAccessibilityBlue, adminOnly: false),
-  (value: 'WAITING_PUBLISH', label: 'À publier', color: Color(0xFF4527A0), adminOnly: false),
-  (value: 'PUBLISHED', label: 'Publié', color: kSemanticSuccess, adminOnly: true),
-  (value: 'TO_INVESTIGATE', label: 'Cosmétique à vérif', color: Color(0xFF00838F), adminOnly: false),
+List<({String value, String label, Color color, bool adminOnly})> get productStates => [
+  (value: 'CREATED', label: l10n.stateCreated, color: const Color(0xFF757575), adminOnly: false),
+  (value: 'NEED_CONTACT', label: l10n.stateNeedContact, color: const Color(0xFFF57C00), adminOnly: false),
+  (value: 'WAITING_BRAND_REPLY', label: l10n.stateContacted, color: kAccessibilityBlue, adminOnly: false),
+  (value: 'WAITING_PUBLISH', label: l10n.stateToPublish, color: const Color(0xFF4527A0), adminOnly: false),
+  (value: 'PUBLISHED', label: l10n.statePublished, color: kSemanticSuccess, adminOnly: true),
+  (value: 'TO_INVESTIGATE', label: l10n.stateInvestigate, color: const Color(0xFF00838F), adminOnly: false),
 ];
 
 // States that aren't a real "is it vegan" verdict: the status is then
@@ -24,10 +25,10 @@ const productStates = [
 const maybeVeganOnlyStates = {'NEED_CONTACT', 'TO_INVESTIGATE'};
 
 // Product type — food / cosmetic / household cleaner.
-const productTypes = [
-  (value: 'FOOD', label: 'Alimentaire', color: Color(0xFF616161)),
-  (value: 'COSMETIC', label: 'Cosmétique', color: Color(0xFF616161)),
-  (value: 'HOUSEHOLD', label: 'Entretien', color: Color(0xFF616161)),
+List<({String value, String label, Color color})> get productTypes => [
+  (value: 'FOOD', label: l10n.typeFood, color: const Color(0xFF616161)),
+  (value: 'COSMETIC', label: l10n.searchCosmetic, color: const Color(0xFF616161)),
+  (value: 'HOUSEHOLD', label: l10n.typeHousehold, color: const Color(0xFF616161)),
 ];
 
 // Use for highlight in validating products

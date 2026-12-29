@@ -1,0 +1,9 @@
+# Texts of the app: lib/l10n/app_fr.arb (reference) and app_en.arb.
+# Generated on `flutter pub get`, `flutter run` and `flutter build`.
+arb-dir: lib/l10n
+template-arb-file: app_fr.arb
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+output-dir: lib/l10n/generated
+nullable-getter: false
+untranslated-messages-file: build/untranslated_l10n.json

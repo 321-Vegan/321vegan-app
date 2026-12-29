@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../themes/app_colors.dart';
 import '../../themes/app_shapes.dart';
 import '../shared/app_button.dart';
@@ -36,8 +37,7 @@ class B12ReminderBanner extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'N\'oubliez plus jamais la prise de votre B12 en activant '
-                  'les rappels et la récurrence souhaitée.',
+                  context.l10n.homeB12Banner,
                   style: TextStyle(
                     fontSize: 42.sp,
                     color: kAccentYellow,
@@ -58,7 +58,7 @@ class B12ReminderBanner extends StatelessWidget {
                         shape: squircleBorder(radius: 30),
                       ),
                       child: Text(
-                        'Activer les rappels',
+                        context.l10n.b12TurnOn,
                         style: TextStyle(
                           fontSize: 40.sp,
                           fontWeight: FontWeight.w600,
@@ -74,7 +74,7 @@ class B12ReminderBanner extends StatelessWidget {
           Semantics(
             container: true,
             button: true,
-            label: 'Masquer',
+            label: context.l10n.commonHide,
             child: GestureDetector(
               onTap: onDismiss,
               child: Icon(Icons.close, size: 48.sp, color: kAccentYellow),
@@ -100,7 +100,7 @@ class B12IntakeButton extends StatelessWidget {
     return SizedBox(
       width: double.infinity,
       child: AppButton(
-        label: 'J\'ai pris ma B12',
+        label: context.l10n.b12Taken,
         backgroundColor: kAccentYellow,
         onPressed: onPressed,
       ),

@@ -1,18 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../themes/app_colors.dart';
 import '../../themes/app_text_styles.dart';
 
 /// "No review yet" placeholder: chat bubble with a star badge, title and
 /// subtitle. Compact, meant to sit inside a sheet above the rate CTA.
 class ReviewsEmptyState extends StatelessWidget {
-  final String title;
-  final String subtitle;
+  /// "Aucun avis pour le moment" when null.
+  final String? title;
+
+  /// Invites to write the first one when null.
+  final String? subtitle;
 
   const ReviewsEmptyState({
     super.key,
-    this.title = 'Aucun avis pour le moment',
-    this.subtitle = 'Soyez la première personne à mettre un avis 🌱',
+    this.title,
+    this.subtitle,
   });
 
   @override
@@ -63,13 +67,13 @@ class ReviewsEmptyState extends StatelessWidget {
           ),
           SizedBox(height: 18.h),
           Text(
-            title,
+            title ?? context.l10n.reviewsNone,
             style: AppTextStyles.baloo22,
             textAlign: TextAlign.center,
           ),
           SizedBox(height: 8.h),
           Text(
-            subtitle,
+            subtitle ?? context.l10n.reviewsFirst,
             style:
                 AppTextStyles.bodyRegular15.copyWith(color: Colors.grey[600]),
             textAlign: TextAlign.center,

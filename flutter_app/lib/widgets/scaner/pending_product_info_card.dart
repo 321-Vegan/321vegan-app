@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import 'package:vegan_app/models/scan_result.dart';
 import 'package:vegan_app/themes/app_colors.dart';
 import 'package:vegan_app/themes/app_text_styles.dart';
@@ -15,20 +16,19 @@ class PendingProductInfoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ScanResultCard(
-      name: productInfo.name.isNotEmpty ? productInfo.name : 'Produit inconnu',
-      brand: productInfo.brand.isNotEmpty ? productInfo.brand : 'Marque inconnue',
+      name: productInfo.name,
+      brand: productInfo.brand,
       accentColor: kAccentYellow,
       statusIcon: ScanResultCard.circleIcon(
         Icons.hourglass_top_rounded,
         kAccentYellow,
       ),
-      statusLabel: 'En cours de validation',
-      spokenNotes: ScanResultCard.warningsOf(productInfo),
+      statusLabel: context.l10n.statusUnderReview,
+      spokenNotes: ScanResultCard.warningsOf(context.l10n, productInfo),
       brandAnswer: productInfo.brandAnswer,
       extraRows: [
         Text(
-          "Certains ingrédients de ce produit ne sont pas clairs. Nous "
-          "vérifions ce produit avant de l'ajouter à la base de données.",
+          context.l10n.statusUnderReviewDetail,
           style: AppTextStyles.bodyRegular13.copyWith(color: Colors.grey[600]),
         ),
       ],
@@ -47,19 +47,18 @@ class AlreadyScannedProductInfoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ScanResultCard(
-      name: productInfo.name.isNotEmpty ? productInfo.name : 'Produit inconnu',
-      brand: productInfo.brand.isNotEmpty ? productInfo.brand : 'Marque inconnue',
+      name: productInfo.name,
+      brand: productInfo.brand,
       accentColor: kAccentYellow,
       statusIcon: ScanResultCard.circleIcon(
         Icons.hourglass_top_rounded,
         kAccentYellow,
       ),
-      statusLabel: 'Déjà envoyé, en cours de validation',
-      spokenNotes: ScanResultCard.warningsOf(productInfo),
+      statusLabel: context.l10n.statusAlreadySent,
+      spokenNotes: ScanResultCard.warningsOf(context.l10n, productInfo),
       extraRows: [
         Text(
-          "Vous avez déjà soumis ce produit. Nous allons vérifier et "
-          "l'ajouter à la base de données. Merci !",
+          context.l10n.statusAlreadySentDetail,
           style: AppTextStyles.bodyRegular13.copyWith(color: Colors.grey[600]),
         ),
       ],

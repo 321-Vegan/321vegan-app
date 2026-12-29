@@ -1,4 +1,5 @@
 import 'package:timezone/timezone.dart' as tz;
+import 'package:vegan_app/l10n/l10n.dart';
 import '../helpers/preference_helper.dart';
 import 'notification_service.dart';
 
@@ -65,8 +66,8 @@ class AnniversaryService {
 
     await _notificationService.scheduleAnnualNotification(
       id: _notificationId,
-      title: '💚 Joyeux véganniversaire !',
-      body: 'Une nouvelle année végane à célébrer',
+      title: l10n.anniversaryPushTitle,
+      body: l10n.anniversaryPushBody,
       scheduledDate: _nextAnniversary(veganSince),
       payload: 'vegan_anniversary',
     );

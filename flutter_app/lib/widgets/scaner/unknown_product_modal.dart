@@ -2,6 +2,7 @@ import 'dart:io' show File;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import 'package:vegan_app/models/vegan_status.dart';
 import 'package:vegan_app/pages/app_pages/helpers/product.helper.dart';
 import 'package:vegan_app/services/api_service.dart';
@@ -112,8 +113,8 @@ class _UnknownProductModalState extends State<UnknownProductModal> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(success
-                ? 'Informations envoyées. Merci !'
-                : 'Une erreur est survenue. Veuillez réessayer.'),
+                ? context.l10n.sendInfoSent
+                : context.l10n.commonError),
             backgroundColor: success ? kSemanticSuccess : kSemanticError,
           ),
         );
@@ -204,12 +205,12 @@ class _UnknownProductModalState extends State<UnknownProductModal> {
         Semantics(
           container: true,
           header: true,
-          child: Text('Oops ! Produit non-référencé',
+          child: Text(context.l10n.sendTitle,
               style: AppTextStyles.baloo22),
         ),
         SizedBox(height: 12.h),
         Text(
-          'Connectez-vous pour nous aider à ajouter ce produit à la base de données.',
+          context.l10n.sendLoginMessage,
           style: AppTextStyles.bodyRegular13.copyWith(color: Colors.grey[600]),
         ),
         SizedBox(height: 28.h),
@@ -217,7 +218,7 @@ class _UnknownProductModalState extends State<UnknownProductModal> {
           children: [
             Expanded(
               child: AppButton(
-                label: 'Plus tard',
+                label: context.l10n.commonLater,
                 backgroundColor: Colors.white,
                 foregroundColor: Colors.grey[700]!,
                 borderColor: kBorderDefault,
@@ -227,7 +228,7 @@ class _UnknownProductModalState extends State<UnknownProductModal> {
             SizedBox(width: 12.w),
             Expanded(
               child: AppButton(
-                label: 'Se connecter',
+                label: context.l10n.sendLoginButton,
                 backgroundColor: kAccentYellow,
                 onPressed: _requestLogin,
               ),
@@ -273,32 +274,27 @@ class _UnknownProductModalState extends State<UnknownProductModal> {
               else ...[
                 Text(
                   widget.alreadySubmitted
-                      ? 'Oops, il nous manque des infos sur ce produit'
-                      : 'Oops ! Produit non-référencé',
+                      ? context.l10n.sendTitleMissingInfo
+                      : context.l10n.sendTitle,
                   style: AppTextStyles.baloo22,
                 ),
                 SizedBox(height: 4.h),
                 Text(
-                  'Code-barres : ${widget.barcode}',
+                  context.l10n.commonBarcode(widget.barcode),
                   style: AppTextStyles.bodyRegular13.copyWith(color: Colors.grey[500]),
                 ),
                 SizedBox(height: 8.h),
                 Text(
                   widget.alreadySubmitted
-                      ? 'Le produit nous a déjà été envoyé mais nous n\'avons pas réussi à '
-                          'le traiter, merci de nous envoyer des infos !'
-                      : 'Aidez-nous en nous transmettant des informations sur ce produit. '
-                          'Chaque envoi est vérifié manuellement avant d\'être ajouté.',
+                      ? context.l10n.sendMessageMissingInfo
+                      : context.l10n.sendMessage,
                   style: AppTextStyles.bodyRegular15.copyWith(
                     color: Colors.grey[600],
                     height: 1.4,
                   ),
                 ),
                 SizedBox(height: 42.h),
-                const InfoBox(
-                    text:
-                        'Merci d\'ajouter la photo des ingrédients ou mention végane s\'il y en a une !',
-                  ),
+                InfoBox(text: context.l10n.sendPhotoAdvice),
                 if (!widget.alreadySubmitted) ...[
                   SizedBox(height: 42.h),
                   Row(
@@ -307,17 +303,17 @@ class _UnknownProductModalState extends State<UnknownProductModal> {
                       _buildStatusCard(
                         status: VeganStatus.vegan,
                         imagePath: 'lib/assets/images/characters/cow-ok.webp',
-                        label: 'Végane',
+                        label: context.l10n.statusVegan,
                       ),
                       _buildStatusCard(
                         status: VeganStatus.nonVegan,
                         imagePath: 'lib/assets/images/characters/cow-not.webp',
-                        label: 'Non-végane',
+                        label: context.l10n.statusNotVegan,
                       ),
                       _buildStatusCard(
                         status: VeganStatus.maybeVegan,
                         imagePath: 'lib/assets/images/characters/cow-mby.webp',
-                        label: 'Ne sais pas',
+                        label: context.l10n.sendDontKnow,
                       ),
                     ],
                   ),
@@ -326,7 +322,7 @@ class _UnknownProductModalState extends State<UnknownProductModal> {
                 if (widget.alreadySubmitted)
                   AppTextField(
                     controller: _descriptionController,
-                    hintText: 'Décrivez le produit',
+                    hintText: context.l10n.sendDescriptionHint,
                     textCapitalization: TextCapitalization.sentences,
                     maxLength: 500,
                     minLines: 4,
@@ -335,14 +331,14 @@ class _UnknownProductModalState extends State<UnknownProductModal> {
                 else ...[
                   AppTextField(
                     controller: _nameController,
-                    hintText: 'Nom du produit',
+                    hintText: context.l10n.sendNameHint,
                     textCapitalization: TextCapitalization.sentences,
                     maxLength: 200,
                   ),
                   SizedBox(height: 24.h),
                   AppTextField(
                     controller: _brandController,
-                    hintText: 'Marque',
+                    hintText: context.l10n.sendBrandHint,
                     textCapitalization: TextCapitalization.words,
                     maxLength: 200,
                   ),
@@ -359,7 +355,7 @@ class _UnknownProductModalState extends State<UnknownProductModal> {
                   children: [
                     Expanded(
                       child: AppButton(
-                        label: 'Annuler',
+                        label: context.l10n.commonCancel,
                         backgroundColor: kAccentYellow,
                         onPressed: () => Navigator.of(context).pop(),
                       ),
@@ -367,7 +363,9 @@ class _UnknownProductModalState extends State<UnknownProductModal> {
                     SizedBox(width: 12.w),
                     Expanded(
                       child: AppButton(
-                        label: _isSending ? 'Envoi...' : 'Envoyer',
+                        label: _isSending
+                            ? context.l10n.commonSending
+                            : context.l10n.commonSend,
                         backgroundColor: kSemanticSuccess,
                         onPressed: canSubmit ? _submit : null,
                       ),

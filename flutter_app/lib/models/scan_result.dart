@@ -22,6 +22,10 @@ enum ScanStatus {
 /// Typed result of a barcode lookup, displayed by the scan UI.
 class ScanResult {
   final String code;
+
+  /// Empty when unknown, like [brand]: "Produit inconnu" is only written by
+  /// the screens, in the app's language. The barcode for a product not in
+  /// the database.
   final String name;
   final String brand;
   final ScanStatus status;

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../services/auth_service.dart';
 import '../../themes/app_colors.dart';
 import '../../themes/app_text_styles.dart';
@@ -59,16 +60,16 @@ class _ChangePasswordModalState extends State<ChangePasswordModal> {
     final confirmPassword = _confirmPasswordController.text;
 
     if (currentPassword.isEmpty) {
-      setState(() => _errorMessage = 'Veuillez entrer votre mot de passe actuel');
+      setState(() => _errorMessage = context.l10n.passwordCurrentMissing);
       return;
     }
     if (newPassword.length < 8) {
       setState(() => _errorMessage =
-          'Le nouveau mot de passe doit contenir au moins 8 caractères');
+          context.l10n.passwordNewShort);
       return;
     }
     if (newPassword != confirmPassword) {
-      setState(() => _errorMessage = 'Les mots de passe ne correspondent pas');
+      setState(() => _errorMessage = context.l10n.passwordMismatch);
       return;
     }
 
@@ -90,7 +91,7 @@ class _ChangePasswordModalState extends State<ChangePasswordModal> {
       Navigator.of(context).pop();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(result.data ?? 'Mot de passe mis à jour avec succès.'),
+          content: Text(result.data ?? context.l10n.passwordUpdated),
           backgroundColor: kSemanticSuccess,
         ),
       );
@@ -99,7 +100,7 @@ class _ChangePasswordModalState extends State<ChangePasswordModal> {
       // can retry, and a page-level SnackBar would render behind it.
       setState(() {
         _isLoading = false;
-        _errorMessage = result.error ?? 'Une erreur est survenue.';
+        _errorMessage = result.error ?? context.l10n.commonError;
       });
     }
   }
@@ -119,12 +120,12 @@ class _ChangePasswordModalState extends State<ChangePasswordModal> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Modifier votre mot de passe',
+                  Text(context.l10n.passwordTitle,
                       style: AppTextStyles.baloo22),
                 ],
               ),
               Text(
-                'Renseignez votre mot de passe actuel puis choisissez-en un nouveau.',
+                context.l10n.passwordMessage,
                 style: TextStyle(
                   fontSize: 42.sp,
                   color: Colors.grey[600],
@@ -134,7 +135,7 @@ class _ChangePasswordModalState extends State<ChangePasswordModal> {
               SizedBox(height: 48.h),
               AppTextField(
                 controller: _currentPasswordController,
-                hintText: 'Mot de passe actuel',
+                hintText: context.l10n.passwordCurrent,
                 enabled: !_isLoading,
                 obscureText: true,
                 autofillHints: const [AutofillHints.password],
@@ -142,7 +143,7 @@ class _ChangePasswordModalState extends State<ChangePasswordModal> {
               SizedBox(height: 24.h),
               AppTextField(
                 controller: _newPasswordController,
-                hintText: 'Nouveau mot de passe',
+                hintText: context.l10n.passwordNew,
                 enabled: !_isLoading,
                 obscureText: true,
                 autofillHints: const [AutofillHints.newPassword],
@@ -150,7 +151,7 @@ class _ChangePasswordModalState extends State<ChangePasswordModal> {
               SizedBox(height: 24.h),
               AppTextField(
                 controller: _confirmPasswordController,
-                hintText: 'Confirmer le nouveau mot de passe',
+                hintText: context.l10n.passwordNewConfirm,
                 enabled: !_isLoading,
                 obscureText: true,
                 autofillHints: const [AutofillHints.newPassword],
@@ -161,7 +162,7 @@ class _ChangePasswordModalState extends State<ChangePasswordModal> {
               ],
               SizedBox(height: 32.h),
               AppButton(
-                label: 'Modifier le mot de passe',
+                label: context.l10n.passwordButton,
                 backgroundColor: Theme.of(context).colorScheme.primary,
                 isLoading: _isLoading,
                 onPressed: _canSubmit ? _submit : null,

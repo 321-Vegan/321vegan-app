@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:figma_squircle/figma_squircle.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../models/restaurants/restaurant_selection.dart';
 import '../../services/restaurant_api_service.dart';
 import '../../themes/app_colors.dart';
@@ -103,7 +104,7 @@ class _SelectionPageState extends State<SelectionPage> {
 
   Future<void> _send() async {
     if (_selection.items.isEmpty) {
-      _snack('Ajoutez au moins un lieu avant d\'envoyer la sélection.',
+      _snack(context.l10n.listSendEmpty,
           error: true);
       return;
     }
@@ -114,18 +115,18 @@ class _SelectionPageState extends State<SelectionPage> {
   Future<void> _delete() async {
     final confirmed = await AppDialog.confirm(
       context,
-      title: 'Supprimer la sélection ?',
+      title: context.l10n.listDeleteTitle,
       message: _selection.isPublic
-          ? 'Les personnes qui l\'ont ajoutée à leurs lieux ne la verront plus.'
-          : 'Les personnes à qui vous l\'avez envoyée ne la verront plus.',
-      confirmLabel: 'Supprimer',
+          ? context.l10n.listDeletePublic
+          : context.l10n.listDeleteSent,
+      confirmLabel: context.l10n.commonDelete,
       destructive: true,
     );
     if (!confirmed || !mounted) return;
     final ok = await RestaurantApiService.deleteSelection(_selection.id);
     if (!mounted) return;
     if (!ok) {
-      _snack('La suppression a échoué, réessayez.', error: true);
+      _snack(context.l10n.listDeleteFailed, error: true);
       return;
     }
     Navigator.of(context).pop();
@@ -140,10 +141,10 @@ class _SelectionPageState extends State<SelectionPage> {
     if (!mounted) return;
     setState(() => _isAnswering = false);
     if (!ok) {
-      _snack('Impossible d\'accepter la sélection, réessayez.', error: true);
+      _snack(context.l10n.listAcceptFailed, error: true);
       return;
     }
-    _snack('Sélection ajoutée à vos lieux sauvegardés');
+    _snack(context.l10n.listAccepted);
     _load();
   }
 
@@ -154,12 +155,11 @@ class _SelectionPageState extends State<SelectionPage> {
     final isPublic = _selection.isPublic;
     final confirmed = await AppDialog.confirm(
       context,
-      title: pending ? 'Refuser la sélection ?' : 'Se désabonner ?',
+      title: pending ? context.l10n.listDeclineTitle : context.l10n.listUnsubscribeTitle,
       message: isPublic
-          ? 'Elle disparaîtra de vos lieux sauvegardés. Vous pourrez vous '
-              'y abonner à nouveau depuis les sélections publiques.'
-          : 'Elle n\'apparaîtra plus !',
-      confirmLabel: pending ? 'Refuser' : 'Se désabonner',
+          ? context.l10n.listUnsubscribePublic
+          : context.l10n.listUnsubscribeMessage,
+      confirmLabel: pending ? context.l10n.listDecline : context.l10n.listUnsubscribe,
       destructive: true,
     );
     if (!confirmed || !mounted) return;
@@ -169,11 +169,11 @@ class _SelectionPageState extends State<SelectionPage> {
     if (!mounted) return;
     setState(() => _isAnswering = false);
     if (!ok) {
-      _snack('La modification a échoué, réessayez.', error: true);
+      _snack(context.l10n.listEditFailed, error: true);
       return;
     }
     if (isPublic && !pending) {
-      _snack('Vous êtes désabonné·e de cette sélection');
+      _snack(context.l10n.listUnsubscribed);
       _load();
       return;
     }
@@ -187,7 +187,7 @@ class _SelectionPageState extends State<SelectionPage> {
       children: [
         Expanded(
           child: AppButton(
-            label: 'Modifier',
+            label: context.l10n.commonEdit,
             icon: Icons.edit_outlined,
             backgroundColor: kAccentYellow,
             compact: true,
@@ -197,7 +197,7 @@ class _SelectionPageState extends State<SelectionPage> {
         SizedBox(width: 24.w),
         Expanded(
           child: AppButton(
-            label: 'Envoyer',
+            label: context.l10n.commonSend,
             icon: Icons.send_rounded,
             backgroundColor: primary,
             compact: true,
@@ -212,7 +212,7 @@ class _SelectionPageState extends State<SelectionPage> {
     return [
       SizedBox(height: AppSpacing.section),
       AppButton(
-        label: 'Supprimer la sélection',
+        label: context.l10n.listDelete,
         backgroundColor: kAccentYellow,
         onPressed: _delete,
       ),
@@ -255,7 +255,7 @@ class _SelectionPageState extends State<SelectionPage> {
               Builder(
                 // Its own context: the share popover points at the button
                 builder: (buttonContext) => SquareIconButton(
-                  label: 'Partager',
+                  label: context.l10n.commonShare,
                   onTap: () => shareSelection(buttonContext, s),
                   size: 102.w,
                   radius: 30.r,
@@ -298,7 +298,7 @@ class _SelectionPageState extends State<SelectionPage> {
                             Icon(Icons.visibility_outlined,
                                 color: Colors.white, size: 48.sp),
                             SizedBox(width: 15.w),
-                            Text('Voir la carte',
+                            Text(context.l10n.promoMapButton,
                                 style: AppTextStyles.bodyBold13
                                     .copyWith(color: Colors.white)),
                           ],
@@ -321,16 +321,14 @@ class _SelectionPageState extends State<SelectionPage> {
         if (s.isPending) ...[
           SizedBox(height: 24.h),
           Text(
-            '${s.ownerNickname} vous recommande ces lieux. Acceptez la '
-            'sélection pour la retrouver avec vos lieux sauvegardés.',
+            context.l10n.listRecommended(s.ownerNickname),
             style:
                 AppTextStyles.bodyRegular13.copyWith(color: Colors.grey[600]),
           ),
         ] else if (s.canTake) ...[
           SizedBox(height: 24.h),
           Text(
-            'Sélection publique de ${s.ownerNickname}. Ajoutez-la pour la '
-            'retrouver avec vos lieux sauvegardés.',
+            context.l10n.listPublicBy(s.ownerNickname),
             style:
                 AppTextStyles.bodyRegular13.copyWith(color: Colors.grey[600]),
           ),
@@ -351,10 +349,10 @@ class _SelectionPageState extends State<SelectionPage> {
       onTap: () => _openRestaurant(item),
       badges: [
         if (r.isPermanentlyClosed)
-          const TagChip(label: 'Fermé définitivement', color: kSemanticError)
+          TagChip(label: context.l10n.placeClosedForGood, color: kSemanticError)
         else if (!r.validated)
-          const TagChip(
-              label: 'En attente de validation', color: kVeganOptionsOrange),
+          TagChip(
+              label: context.l10n.placePending, color: kVeganOptionsOrange),
         VeganStatusChip(isFullyVegan: r.isFullyVegan),
         if (item.authorRating != null)
           AuthorRatingPill(
@@ -391,10 +389,9 @@ class _SelectionPageState extends State<SelectionPage> {
   Widget _buildBody() {
     if (_hasError && !_isLoaded) {
       return EmptyStateView(
-        title: 'Sélection indisponible',
-        subtitle: 'Elle a peut-être été supprimée. Vérifiez votre connexion '
-            'et réessayez.',
-        buttonLabel: 'Réessayer',
+        title: context.l10n.listGone,
+        subtitle: context.l10n.listGoneDetail,
+        buttonLabel: context.l10n.commonRetry,
         onButtonTap: _load,
       );
     }
@@ -410,10 +407,10 @@ class _SelectionPageState extends State<SelectionPage> {
           _buildHeader(),
           if (items.isEmpty) ...[
             EmptyStateView(
-              title: 'Aucun lieu',
+              title: context.l10n.placesNone,
               subtitle: _selection.isOwner
-                  ? 'Ajoutez les lieux que vous voulez recommander depuis « Modifier ».'
-                  : 'Cette sélection est vide pour le moment.',
+                  ? context.l10n.listEmptyMine
+                  : context.l10n.listEmpty,
             ),
             SizedBox(height: AppSpacing.section),
           ],
@@ -432,7 +429,7 @@ class _SelectionPageState extends State<SelectionPage> {
       padding: EdgeInsets.fromLTRB(
           AppSpacing.pageHorizontal, 12.h, AppSpacing.pageHorizontal, 24.h),
       child: AppButton(
-        label: 'Se désabonner',
+        label: context.l10n.listUnsubscribe,
         icon: Icons.bookmark_remove_outlined,
         backgroundColor: kAccentYellow,
         isLoading: _isAnswering,
@@ -446,7 +443,7 @@ class _SelectionPageState extends State<SelectionPage> {
       padding: EdgeInsets.fromLTRB(
           AppSpacing.pageHorizontal, 12.h, AppSpacing.pageHorizontal, 24.h),
       child: AppButton(
-        label: 'M\'abonner à cette sélection',
+        label: context.l10n.listSubscribe,
         icon: Icons.bookmark_add_outlined,
         backgroundColor: Theme.of(context).colorScheme.primary,
         isLoading: _isAnswering,
@@ -465,7 +462,7 @@ class _SelectionPageState extends State<SelectionPage> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          title: Text('Sélection', style: AppTextStyles.baloo22),
+          title: Text(context.l10n.listPageTitle, style: AppTextStyles.baloo22),
           centerTitle: true,
           backgroundColor: Colors.transparent,
           elevation: 0,
@@ -486,7 +483,7 @@ class _SelectionPageState extends State<SelectionPage> {
                     children: [
                       Expanded(
                         child: AppButton(
-                          label: 'Refuser',
+                          label: context.l10n.listDecline,
                           backgroundColor: Colors.white,
                           foregroundColor: kTextPrimary,
                           borderColor: kBorderDefault,
@@ -496,7 +493,7 @@ class _SelectionPageState extends State<SelectionPage> {
                       SizedBox(width: 24.w),
                       Expanded(
                         child: AppButton(
-                          label: 'Accepter',
+                          label: context.l10n.commonAccept,
                           backgroundColor:
                               Theme.of(context).colorScheme.primary,
                           isLoading: _isAnswering,

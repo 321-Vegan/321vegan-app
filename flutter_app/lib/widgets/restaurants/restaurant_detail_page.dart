@@ -40,6 +40,8 @@ import 'package:vegan_app/widgets/shared/square_icon_button.dart';
 import 'package:vegan_app/widgets/shared/tag_chip.dart';
 import 'package:vegan_app/widgets/auth/terms_sheet.dart';
 import 'package:vegan_app/widgets/shared/tap_area.dart';
+import 'package:vegan_app/helpers/week_days.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 
 /// Inline confirmation/error, shown next to what it is about.
 typedef _Feedback = ({String text, Color color});
@@ -200,14 +202,14 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
                 ? Icons.bookmark
                 : Icons.bookmark_border,
         message: !ok
-            ? 'Impossible de modifier les lieux sauvegardés, réessayez.'
+            ? context.l10n.savedFailedEdit
             : saved
-                ? 'Lieu sauvegardé'
-                : 'Sauvegarde retirée',
+                ? context.l10n.savedDone
+                : context.l10n.savedUndone,
         color: color,
         // Leaves time to reach the button
         duration: Duration(seconds: ok && saved ? 4 : 2),
-        actionLabel: ok && saved ? 'Ajouter à une sélection' : null,
+        actionLabel: ok && saved ? context.l10n.listAddTo : null,
         onAction: _openAddToSelection,
       ));
   }
@@ -276,24 +278,24 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
                     container: true,
                     header: true,
                     child:
-                        Text('Ajouter une photo', style: AppTextStyles.baloo22),
+                        Text(context.l10n.photoAdd, style: AppTextStyles.baloo22),
                   ),
                   SizedBox(height: 6.h),
-                  Text('Vos propres photos, pas de captures d\'écran.',
+                  Text(context.l10n.photoOwn,
                       style: AppTextStyles.bodyRegular13
                           .copyWith(color: Colors.grey[600])),
                   SizedBox(height: 24.h),
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: const Icon(Icons.menu_book_outlined),
-                    title: Text('Du menu', style: AppTextStyles.bodyRegular15),
+                    title: Text(context.l10n.photoOfMenu, style: AppTextStyles.bodyRegular15),
                     onTap: () =>
                         Navigator.of(ctx).pop(RestaurantPhoto.kindMenu),
                   ),
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: const Icon(Icons.storefront_outlined),
-                    title: Text('Du lieu ou des plats',
+                    title: Text(context.l10n.photoOfPlace,
                         style: AppTextStyles.bodyRegular15),
                     onTap: () =>
                         Navigator.of(ctx).pop(RestaurantPhoto.kindPlace),
@@ -331,15 +333,17 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
       _isUploadingPhotos = false;
       _photoFeedback = failures == 0
           ? (
-              text: 'Merci ! Visible${sent > 1 ? 's' : ''} après validation.',
+              text: context.l10n.photoThanks(sent),
               color: kSemanticSuccess,
             )
           : (
-              text: '$failures photo${failures > 1 ? 's' : ''} sur '
-                  '${files.length} '
-                  '${failures > 1 ? 'n\'ont' : 'n\'a'} pas pu être '
-                  'envoyée${failures > 1 ? 's' : ''}'
-                  '${reasons.isEmpty ? '. Réessayez !' : ' : ${reasons.join(' ')}'}',
+              text: context.l10n.photosFailed(
+                failures,
+                files.length,
+                reasons.isEmpty
+                    ? context.l10n.photosFailedRetry
+                    : context.l10n.photosFailedReason(reasons.join(' ')),
+              ),
               color: kSemanticError,
             );
     });
@@ -445,7 +449,7 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
     };
     final entry = await showReviewFormSheet(
       context,
-      title: existing == null ? 'Laisser un avis' : 'Modifier votre avis',
+      title: existing == null ? context.l10n.reviewWrite : context.l10n.reviewEdit,
       subtitle: _restaurant.name,
       initialRating: draft?.rating ?? existing?.rating,
       initialComment: draft != null ? draft.comment : existing?.comment,
@@ -462,10 +466,9 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
           draft != null ? draft.priceRange : existing?.priceRange,
       maxPhotos: _maxPhotosPerReview - (existing?.photos.length ?? 0),
       initialPhotos: draft?.photos ?? const [],
-      commentHint: 'Plats, accueil, options véganes...',
+      commentHint: context.l10n.reviewHint,
       moderationNotice:
-          'Les avis avec un commentaire ou des photos sont publiés après '
-          'validation.',
+          context.l10n.reviewNotice,
     );
     if (entry == null || !mounted) return;
 
@@ -495,7 +498,7 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
       setState(() {
         _isSendingReview = false;
         _reviewFeedback = (
-          text: 'L\'envoi a échoué. Vérifiez votre connexion et réessayez !',
+          text: context.l10n.commonSendFailed,
           color: kSemanticError,
         );
       });
@@ -517,14 +520,13 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
       _isSendingReview = false;
       _reviewFeedback = photoFailures > 0
           ? (
-              text: 'Avis envoyé, mais $photoFailures photo'
-                  '${photoFailures > 1 ? 's' : ''} n\'a pas pu être envoyée.',
+              text: context.l10n.reviewSentNoPhotos(photoFailures),
               color: kSemanticError,
             )
           : (
               text: pending
-                  ? 'Avis envoyé, en attente de validation.'
-                  : 'Merci pour votre avis !',
+                  ? context.l10n.reviewSentPending
+                  : context.l10n.reviewSent,
               color: kSemanticSuccess,
             );
     });
@@ -555,7 +557,7 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
   Widget _buildOpeningHours() {
     final r = _restaurant;
     if (r.openingHours.isEmpty) {
-      return Text('Horaires inconnus',
+      return Text(context.l10n.hoursUnknown,
           style: AppTextStyles.bodyRegular15.copyWith(color: Colors.grey[500]));
     }
     final today = DateTime.now().weekday - 1;
@@ -580,7 +582,7 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
                   Expanded(
                     child: Text(
                       slots.isEmpty
-                          ? 'Fermé'
+                          ? context.l10n.placeClosed
                           : slots.map((s) => s.label).join(', '),
                       style: slots.isEmpty
                           ? style.copyWith(color: Colors.grey[500])
@@ -626,7 +628,7 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
                             Text(stop.title, style: AppTextStyles.bodyBold15)),
                     if (isToday) ...[
                       SizedBox(width: 12.w),
-                      TagChip(label: 'Aujourd\'hui', color: primary),
+                      TagChip(label: context.l10n.commonToday, color: primary),
                     ],
                   ],
                 ),
@@ -636,7 +638,7 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
                           .copyWith(color: Colors.grey[600])),
                 SizedBox(height: 6.h),
                 if (days.isEmpty)
-                  Text('Jours variables',
+                  Text(context.l10n.stopVaries,
                       style: AppTextStyles.bodyRegular15
                           .copyWith(color: Colors.grey[500]))
                 else
@@ -656,7 +658,7 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
           ),
           IconButton(
             icon: Icon(Icons.directions_outlined, color: primary),
-            tooltip: 'Itinéraire',
+            tooltip: context.l10n.placeDirections,
             onPressed: () =>
                 openItinerary(context, stop.latitude, stop.longitude),
           ),
@@ -718,7 +720,7 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
     final known = _restaurant.hasAccessibilityInfo;
     return Semantics(
       button: true,
-      label: known ? null : 'Accessibilité non renseignée',
+      label: known ? null : context.l10n.accessUnknownSpoken,
       child: Material(
         color: Colors.white,
         shape: squircleBorder(
@@ -733,7 +735,7 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
               children: [
                 _accessibilityBadge(60.w, known: known),
                 SizedBox(width: 18.w),
-                Text(known ? 'Accessibilité' : 'Accessibilité ?',
+                Text(known ? context.l10n.placeAccessShort : context.l10n.placeAccessAsk,
                     style: AppTextStyles.bodyMedium13.copyWith(
                         color: known ? kTextPrimary : Colors.grey[600])),
                 SizedBox(width: 6.w),
@@ -763,29 +765,29 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
         EntranceAccess.stepFree => (
             _Access.good,
             Icons.accessible_forward,
-            'Entrée',
-            'De plain-pied',
-            'Aucune marche pour entrer',
+            context.l10n.placeEntrance,
+            context.l10n.accessStepFree,
+            context.l10n.accessStepFreeDetail,
           ),
         EntranceAccess.rampOnRequest => (
             _Access.partial,
             Icons.accessible_forward,
-            'Entrée',
-            'Rampe sur demande',
-            'Demandez-la à l\'équipe en arrivant',
+            context.l10n.placeEntrance,
+            context.l10n.accessRamp,
+            context.l10n.accessRampDetail,
           ),
         EntranceAccess.notAccessible => (
             _Access.bad,
             Icons.not_accessible,
-            'Entrée',
-            'Non accessible',
-            'Des marches, sans rampe',
+            context.l10n.placeEntrance,
+            context.l10n.accessNone,
+            context.l10n.accessNoneDetail,
           ),
         _ => (
             _Access.unknown,
             Icons.door_front_door_outlined,
-            'Entrée',
-            'Non renseignée',
+            context.l10n.placeEntrance,
+            context.l10n.accessNotSet,
             null,
           ),
       },
@@ -793,22 +795,22 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
         true => (
             _Access.good,
             FontAwesomeIcons.toilet,
-            'Toilettes',
-            'Pour les clients',
+            context.l10n.accessToilets,
+            context.l10n.accessToiletsYes,
             null,
           ),
         false => (
             _Access.bad,
             FontAwesomeIcons.toilet,
-            'Toilettes',
-            'Pas de toilettes',
+            context.l10n.accessToilets,
+            context.l10n.accessToiletsNo,
             null,
           ),
         null => (
             _Access.unknown,
             FontAwesomeIcons.toilet,
-            'Toilettes',
-            'Non renseignées',
+            context.l10n.accessToilets,
+            context.l10n.accessToiletsNotSet,
             null,
           ),
       },
@@ -818,22 +820,22 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
           true => (
               _Access.good,
               Icons.accessible,
-              'Toilettes PMR',
-              'Adaptées aux fauteuils',
+              context.l10n.accessToiletsAdapted,
+              context.l10n.accessToiletsAdaptedYes,
               null,
             ),
           false => (
               _Access.bad,
               Icons.accessible,
-              'Toilettes PMR',
-              'Non adaptées',
+              context.l10n.accessToiletsAdapted,
+              context.l10n.accessToiletsAdaptedNo,
               null,
             ),
           null => (
               _Access.unknown,
               Icons.accessible,
-              'Toilettes PMR',
-              'Non renseignées',
+              context.l10n.accessToiletsAdapted,
+              context.l10n.accessToiletsNotSet,
               null,
             ),
         },
@@ -862,10 +864,10 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
                           Semantics(
                             container: true,
                             header: true,
-                            child: Text('Accessibilité',
+                            child: Text(context.l10n.placeAccessShort,
                                 style: AppTextStyles.baloo22),
                           ),
-                          Text('Pour les personnes à mobilité réduite',
+                          Text(context.l10n.placeAccessDetail,
                               style: AppTextStyles.bodyRegular13
                                   .copyWith(color: Colors.grey[600])),
                         ],
@@ -877,9 +879,7 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
                 // The criteria stay listed, greyed: what is missing
                 if (!hasInfo) ...[
                   Text(
-                    'Pas encore renseignée. Vous connaissez ce lieu ? Aidez '
-                    'les personnes à mobilité réduite à savoir si elles '
-                    'pourront y aller.',
+                    context.l10n.accessEmpty,
                     style: AppTextStyles.bodyRegular15.copyWith(height: 1.4),
                   ),
                   SizedBox(height: 36.h),
@@ -913,15 +913,12 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
                             : Text.rich(
                                 TextSpan(children: [
                                   TextSpan(
-                                    text: 'Aucune remarque',
+                                    text: context.l10n.accessNoNote,
                                     style: AppTextStyles.bodyMedium13
                                         .copyWith(color: Colors.grey[600]),
                                   ),
                                   TextSpan(
-                                    text: '\nPorte étroite, marche devant les '
-                                        'toilettes, place handicapée à '
-                                        'côté… Tout détail utile peut être '
-                                        'ajouté.',
+                                    text: context.l10n.accessNoteExample,
                                     style: AppTextStyles.bodyRegular13.copyWith(
                                         color: Colors.grey[500], height: 1.35),
                                   ),
@@ -935,8 +932,8 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
                   SizedBox(height: 30.h),
                   Text(
                       hasInfo
-                          ? 'Connectez-vous pour proposer une correction.'
-                          : 'Connectez-vous pour ajouter ces infos.',
+                          ? context.l10n.accessLoginCorrect
+                          : context.l10n.accessLoginAdd,
                       textAlign: TextAlign.center,
                       style: AppTextStyles.bodyRegular13
                           .copyWith(color: Colors.grey[600])),
@@ -945,10 +942,10 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
                   SizedBox(height: 48.h),
                   AppButton(
                     label: !hasInfo
-                        ? 'Ajouter ces infos'
+                        ? context.l10n.accessAdd
                         : _canEdit
-                            ? 'Modifier ces infos'
-                            : 'Proposer une correction',
+                            ? context.l10n.accessEdit
+                            : context.l10n.accessCorrect,
                     icon: hasInfo ? Icons.edit_outlined : Icons.add,
                     backgroundColor: Theme.of(context).colorScheme.primary,
                     onPressed: () {
@@ -1034,7 +1031,7 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
               SizedBox(width: 12.w),
               Expanded(
                 child: Text(
-                  author == null ? 'Votre mot' : 'Le mot de $author',
+                  author == null ? context.l10n.listYourNote : context.l10n.listNoteOf(author),
                   style: AppTextStyles.bodyBold13.copyWith(color: primary),
                 ),
               ),
@@ -1095,8 +1092,11 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
           Padding(
             padding: EdgeInsets.only(top: 24.h),
             child: InfoBox(
-              text: 'Sans boutique · livraison et événements'
-                  '${r.serviceArea != null ? '\nZone servie : ${r.serviceArea}' : ''}',
+              text: [
+                context.l10n.placeNoShopInfo,
+                if (r.serviceArea != null)
+                  context.l10n.placeAreaServed(r.serviceArea!),
+              ].join('\n'),
               icon: Icons.delivery_dining,
             ),
           ),
@@ -1123,7 +1123,7 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
           ),
         if (!r.isFullyVegan && r.veganOptionsDetails != null)
           _section(
-              'Options véganes',
+              context.l10n.placeVeganOptions,
               Text(r.veganOptionsDetails!,
                   style: AppTextStyles.bodyRegular15.copyWith(height: 1.3))),
         if (r.menuUrl != null || _showsAccessibility)
@@ -1137,7 +1137,7 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
               children: [
                 if (_showsAccessibility) _buildAccessibilityButton(),
                 if (r.menuUrl != null)
-                  _contactRow(Icons.menu_book_outlined, 'Voir le menu',
+                  _contactRow(Icons.menu_book_outlined, context.l10n.placeSeeMenu,
                       _socialUrl(r.menuUrl!, r.menuUrl!),
                       compact: true),
               ],
@@ -1163,16 +1163,16 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
           ),
         if (r.description != null)
           _section(
-              'Description',
+              context.l10n.formDescription,
               Text(r.description!,
                   style: AppTextStyles.bodyRegular15.copyWith(height: 1.3))),
         if (r.hasGlutenFreeOptions)
           Padding(
             padding: EdgeInsets.only(top: 36.h),
-            child: const Align(
+            child: Align(
               alignment: Alignment.centerLeft,
               child: TagChip(
-                label: 'Options sans gluten',
+                label: context.l10n.placeGlutenFree,
                 icon: FontAwesomeIcons.wheatAwn,
                 color: kGlutenFreeBrown,
               ),
@@ -1180,10 +1180,10 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
           ),
         _section(
           r.stops.isNotEmpty
-              ? 'Où trouver le food truck ?'
+              ? context.l10n.stopWhere
               : r.hasStorefront
-                  ? 'Horaires'
-                  : 'Horaires de commande',
+                  ? context.l10n.placeHours
+                  : context.l10n.placeOrderHours,
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -1203,7 +1203,7 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
           ),
         ),
         if (contacts.isNotEmpty)
-          _section('Contact', Column(children: contacts)),
+          _section(context.l10n.placeContact, Column(children: contacts)),
         if (_isLoaded && r.photos.isEmpty)
           Padding(
             padding: EdgeInsets.only(top: AppSpacing.section),
@@ -1224,9 +1224,8 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
               _addPhotos();
             },
       customBorder: squircleBorder(radius: 48.r),
-      child: const InfoBox(
-        text: 'Il manque des photos. '
-            'Ajoutez-en une pour aider les autres !',
+      child: InfoBox(
+        text: context.l10n.photosMissing,
         icon: Icons.add_a_photo_outlined,
       ),
     );
@@ -1249,11 +1248,8 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
           if (onlyFromReviews)
             Text(
                 photos.isEmpty
-                    ? 'Aucune photo pour le moment. Vous pouvez en ajouter '
-                        'pour nous aider !'
-                    : 'Pour l\'instant, seulement des photos d\'avis. '
-                        'Ajoutez des photos du lieu et des plats pour nous '
-                        'aider !',
+                    ? context.l10n.photosNone
+                    : context.l10n.photosOnlyReviews,
                 style: AppTextStyles.bodyRegular15
                     .copyWith(color: Colors.grey[500])),
           if (onlyFromReviews && photos.isNotEmpty) SizedBox(height: 24.h),
@@ -1292,9 +1288,9 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
       children: [
         if (!_restaurant.hasNoMenu)
           _photoGrid(
-              'Menu', _restaurant.photosOfKind(RestaurantPhoto.kindMenu)),
+              context.l10n.fieldMenuTitle, _restaurant.photosOfKind(RestaurantPhoto.kindMenu)),
         _photoGrid(
-          'Lieu et plats',
+          context.l10n.photosPlace,
           [
             ..._restaurant.photosOfKind(RestaurantPhoto.kindPlace),
             for (final (photo, _) in _reviewPhotos) photo,
@@ -1306,7 +1302,7 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
         SizedBox(height: AppSpacing.section),
         Center(
           child: AppButton(
-            label: 'Ajouter une photo',
+            label: context.l10n.photoAdd,
             icon: Icons.add_a_photo_outlined,
             backgroundColor: Theme.of(context).colorScheme.primary,
             isLoading: _isUploadingPhotos,
@@ -1378,7 +1374,7 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
     final primary = Theme.of(context).colorScheme.primary;
     if (!_isLoggedIn) {
       return Text(
-        'Connectez-vous pour laisser un avis.',
+        context.l10n.reviewLogin,
         style: AppTextStyles.bodyRegular15.copyWith(color: Colors.grey[600]),
         textAlign: TextAlign.center,
       );
@@ -1410,7 +1406,7 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
 
     return Center(
       child: AppButton(
-        label: 'Laisser un avis',
+        label: context.l10n.reviewWrite,
         icon: Icons.rate_review,
         backgroundColor: primary,
         isLoading: _isSendingReview,
@@ -1440,7 +1436,7 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         IconButton(
-          tooltip: 'Avis précédents',
+          tooltip: context.l10n.reviewsPrevious,
           icon: Icon(Icons.chevron_left, size: 56.r),
           onPressed: _reviewsPage > 1
               ? () => _loadReviews(page: _reviewsPage - 1)
@@ -1449,7 +1445,7 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
         Text('$_reviewsPage / $_reviewsTotalPages',
             style: TextStyle(fontSize: 46.sp)),
         IconButton(
-          tooltip: 'Avis suivants',
+          tooltip: context.l10n.reviewsNext,
           icon: Icon(Icons.chevron_right, size: 56.r),
           onPressed: _reviewsPage < _reviewsTotalPages
               ? () => _loadReviews(page: _reviewsPage + 1)
@@ -1470,14 +1466,14 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
           48.w, 36.h, 48.w, 24.h + MediaQuery.of(context).padding.bottom),
       children: [
         if (_reviewsError) ...[
-          const ReviewsEmptyState(
-            title: 'Impossible de charger les avis',
-            subtitle: 'Vérifiez votre connexion et réessayez.',
+          ReviewsEmptyState(
+            title: context.l10n.reviewsFailed,
+            subtitle: context.l10n.commonCheckConnection,
           ),
           SizedBox(height: AppSpacing.item),
           Center(
             child: AppButton(
-              label: 'Réessayer',
+              label: context.l10n.commonRetry,
               backgroundColor: kAccentYellow,
               onPressed: () {
                 _loadSummary();
@@ -1497,8 +1493,8 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
           ],
           if (_reviews.isEmpty) ...[
             if (_myReview == null)
-              const ReviewsEmptyState(
-                  subtitle: 'Soyez la première personne à mettre un avis  🌱'),
+              ReviewsEmptyState(
+                  subtitle: context.l10n.reviewsFirst),
             SizedBox(height: 20.h),
             ..._buildMyReviewSection(),
           ] else ...[
@@ -1561,7 +1557,7 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
           fit: StackFit.expand,
           children: [
             TapArea(
-              label: 'Voir les photos',
+              label: context.l10n.photosSee,
               onTap: () => index >= 0
                   ? PhotoViewerPage.open(context, gallery, index)
                   : PhotoViewerPage.open(context, [featured], 0),
@@ -1655,9 +1651,8 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
     final sent = await report;
     if (sent == true && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Merci ! Votre proposition sera vérifiée par '
-              'l\'équipe.'),
+        SnackBar(
+          content: Text(context.l10n.placeSuggestionSent),
           backgroundColor: kSemanticSuccess,
         ),
       );
@@ -1690,31 +1685,31 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
                 container: true,
                 header: true,
                 child:
-                    Text('Une info à corriger ?', style: AppTextStyles.baloo22),
+                    Text(context.l10n.placeCorrectTitle, style: AppTextStyles.baloo22),
               ),
             ),
             SizedBox(height: 6.h),
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 24.w),
               child: Text(
-                'Votre proposition sera vérifiée par l\'équipe.',
+                context.l10n.placeCorrectDetail,
                 style: AppTextStyles.bodyRegular13
                     .copyWith(color: Colors.grey[600]),
               ),
             ),
             SizedBox(height: 24.h),
-            option('edit', Icons.edit_outlined, 'Proposer une modification',
-                'Horaires, contact, photos, infos…', ctx),
+            option('edit', Icons.edit_outlined, context.l10n.placeSuggest,
+                context.l10n.placeSuggestDetail, ctx),
             option('closure', Icons.event_busy_outlined,
-                'Signaler une fermeture', 'Temporaire ou définitive', ctx),
+                context.l10n.closureReport, context.l10n.closureReportDetail, ctx),
             option(
                 'no_vegan_option',
                 Icons.no_food_outlined,
-                'Fin des options véganes',
-                'Plus rien de végane à la carte',
+                context.l10n.contribNoVegan,
+                context.l10n.noVeganDetail,
                 ctx),
             option('duplicate', Icons.content_copy_outlined,
-                'C\'est un doublon', 'Ce lieu est déjà sur la carte', ctx),
+                context.l10n.duplicateTitle, context.l10n.duplicateDetail, ctx),
           ],
         ),
       ),
@@ -1731,8 +1726,8 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
     ));
     if (saved != true || !mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Modifications enregistrées !'),
+      SnackBar(
+        content: Text(context.l10n.placeEditSaved),
         backgroundColor: kSemanticSuccess,
       ),
     );
@@ -1741,7 +1736,7 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
 
   Widget _buildEditButton() {
     return SquareIconButton(
-      label: 'Modifier le lieu',
+      label: context.l10n.placeEdit,
       onTap: _edit,
       size: 102.w,
       radius: 30.r,
@@ -1755,7 +1750,7 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
   /// restaurant.
   Widget _buildSuggestButton() {
     return SquareIconButton(
-      label: 'Proposer une modification',
+      label: context.l10n.placeSuggest,
       onTap: _openSuggestSheet,
       size: 102.w,
       radius: 30.r,
@@ -1776,10 +1771,10 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
   List<Widget> _buildHeaderActions(Restaurant r) => [
         if (_isLoggedIn) ...[
           SquareIconButton(
-            label: _isSaved ? 'Retirer des sauvegardés' : 'Sauvegarder',
+            label: _isSaved ? context.l10n.savedRemoveShort : context.l10n.commonSaveAction,
             onTap: _toggleSaved,
             onLongPress: _openAddToSelection,
-            longPressHint: 'Ajouter à une sélection',
+            longPressHint: context.l10n.listAddTo,
             size: 102.w,
             radius: 30.r,
             backgroundColor: Colors.white,
@@ -1795,7 +1790,7 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
         Builder(
           // Its own context: the share popover points at the button
           builder: (buttonContext) => SquareIconButton(
-            label: 'Partager',
+            label: context.l10n.commonShare,
             onTap: () => shareRestaurant(buttonContext, r, summary: _summary),
             size: 102.w,
             radius: 30.r,
@@ -1811,7 +1806,7 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
         if (r.hasStorefront) ...[
           SizedBox(width: 24.w),
           SquareIconButton(
-            label: 'Itinéraire',
+            label: context.l10n.placeDirections,
             onTap: _openItinerary,
             size: 102.w,
             radius: 30.r,
@@ -1841,8 +1836,8 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
     final style = TextStyle(fontSize: 40.sp, color: Colors.grey[600]);
     return TapArea(
       label:
-          'Prix par personne : ${RestaurantPriceRanges.label(summary.priceRange!)}',
-      hint: 'Voir toutes les réponses',
+          context.l10n.pricePerPersonSpoken(RestaurantPriceRanges.label(summary.priceRange!)),
+      hint: context.l10n.priceSeeAll,
       behavior: HitTestBehavior.opaque,
       onTap: () => _showPriceRanges(summary),
       child: Row(
@@ -1883,11 +1878,11 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
             Semantics(
               container: true,
               header: true,
-              child: Text('Prix par personne', style: AppTextStyles.baloo22),
+              child: Text(context.l10n.pricePerPerson, style: AppTextStyles.baloo22),
             ),
             SizedBox(height: 12.h),
             Text(
-              total == 1 ? 'D\'après 1 avis' : 'D\'après $total avis',
+              context.l10n.priceFrom(total),
               style:
                   AppTextStyles.bodyRegular13.copyWith(color: Colors.grey[600]),
             ),
@@ -1947,11 +1942,11 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
     final todayStop = r.todayStop(DateTime.now());
     final location = r.stops.length > 1
         ? todayStop != null
-            ? 'Aujourd\'hui : ${[
-                todayStop.title,
-                todayStop.city
-              ].whereType<String>().toSet().join(', ')}'
-            : '${r.stops.length} emplacements'
+            ? context.l10n.stopToday([todayStop.title, todayStop.city]
+                .whereType<String>()
+                .toSet()
+                .join(', '))
+            : context.l10n.stopsCount(r.stops.length)
         : r.hasStorefront
             ? [r.address, r.city].whereType<String>().join(', ')
             : r.city ?? '';
@@ -2052,7 +2047,7 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
                     OpeningStatusLine(restaurant: r),
                     if (!r.validated) ...[
                       SizedBox(height: 12.h),
-                      Text('En attente de validation',
+                      Text(context.l10n.placePending,
                           style: AppTextStyles.bodyMedium13
                               .copyWith(color: kAccentYellow)),
                       if (r.contacted) ...[
@@ -2115,9 +2110,9 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage>
               TabBar(
                 controller: _tabController,
                 tabs: [
-                  const Tab(text: 'Infos'),
-                  const Tab(text: 'Photos'),
-                  Tab(text: reviewCount > 0 ? 'Avis ($reviewCount)' : 'Avis'),
+                  Tab(text: context.l10n.placeTabInfo),
+                  Tab(text: context.l10n.placeTabPhotos),
+                  Tab(text: reviewCount > 0 ? context.l10n.reviewsTabCount(reviewCount) : context.l10n.reviewsTab),
                 ],
               ),
               Expanded(

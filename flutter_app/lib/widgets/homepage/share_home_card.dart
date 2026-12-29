@@ -1,6 +1,7 @@
 import 'package:figma_squircle/figma_squircle.dart';
 import 'package:flutter/material.dart';
 import 'package:vegan_app/helpers/time_counter/time_counter.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import 'package:vegan_app/models/seasonal_theme.dart';
 import 'package:vegan_app/themes/app_colors.dart';
 import 'package:vegan_app/themes/app_shapes.dart';
@@ -45,17 +46,17 @@ class ShareHomeCard extends StatelessWidget {
           else ...[
             _buildHeading(),
             const SizedBox(height: 10),
-            const Wrap(
+            Wrap(
               alignment: WrapAlignment.center,
               spacing: 6,
               runSpacing: 6,
               children: [
-                _FeatureChip('🌱 Voir son impact'),
-                _FeatureChip('📷 Scanner les produits'),
-                _FeatureChip('💸 Des réductions'),
-                _FeatureChip('🤝 Communautaire'),
-                _FeatureChip('❤️ Gratuit'),
-                _FeatureChip('💻 Open source'),
+                _FeatureChip(l10n.shareImpact),
+                _FeatureChip(l10n.shareScan),
+                _FeatureChip(l10n.shareDiscounts),
+                _FeatureChip(l10n.shareCommunity),
+                _FeatureChip(l10n.shareFree),
+                _FeatureChip(l10n.shareOpenSource),
               ],
             ),
           ],
@@ -69,7 +70,7 @@ class ShareHomeCard extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Text('Vous connaissez ', style: AppTextStyles.baloo22),
+        Text(l10n.shareDoYouKnow, style: AppTextStyles.baloo22),
         Image.asset('lib/assets/app_icon.png', width: 20, height: 20),
         const SizedBox(width: 4),
         Text('321 Vegan', style: brandStyle),
@@ -243,7 +244,7 @@ class _CounterCard extends StatelessWidget {
 
   const _CounterCard({required this.targetDate});
 
-  static const _units = ['ans', 'mois', 'jours', 'heures', 'min'];
+  static List<String> get _units => [l10n.unitYears, l10n.unitMonths, l10n.unitDays, l10n.unitHours, l10n.unitMinutes];
 
   @override
   Widget build(BuildContext context) {
@@ -274,7 +275,7 @@ class _CounterCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            'Vous êtes végane depuis',
+            l10n.shareVeganSince,
             textAlign: TextAlign.center,
             style: AppTextStyles.baloo22,
           ),

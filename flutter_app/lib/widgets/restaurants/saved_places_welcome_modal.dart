@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../themes/app_text_styles.dart';
 import '../shared/app_button.dart';
 import '../shared/bottom_sheet_shell.dart';
@@ -13,26 +14,21 @@ class _Step {
   const _Step({required this.image, required this.title, required this.text});
 }
 
-const _steps = [
+List<_Step> get _steps => [
   _Step(
     image: 'lib/assets/images/characters/cow-ok.webp',
-    title: 'Vos lieux sauvegardés',
-    text: 'Sauvegardez un lieu depuis sa fiche pour le retrouver ici. '
-        'Enregistrez autant de lieux que vous souhaitez !',
+    title: l10n.savedIntro1,
+    text: l10n.savedIntro1Text,
   ),
   _Step(
     image: 'lib/assets/images/characters/avocado.webp',
-    title: 'Vos sélections',
-    text: 'Rassemblez vos adresses préférées dans une sélection, avec un mot '
-        'pour chacune et une image de couverture. Envoyez-la à vos proches '
-        'par e-mail ou avec leur code ami.',
+    title: l10n.savedIntro2,
+    text: l10n.savedIntro2Text,
   ),
   _Step(
     image: 'lib/assets/images/characters/tomatoes.webp',
-    title: 'Coups de 🖤 de la communauté',
-    text: 'Rendez une sélection publique pour la partager avec tout le '
-        'monde. Découvrez celles des autres et abonnez-vous à vos '
-        'préférées.',
+    title: l10n.publicListsTitle,
+    text: l10n.savedIntro3Text,
   ),
 ];
 
@@ -122,7 +118,7 @@ class _SavedPlacesWelcomeModalState extends State<SavedPlacesWelcomeModal> {
           SizedBox(
             width: double.infinity,
             child: AppButton(
-              label: _isLast ? "C'est parti !" : 'Suivant',
+              label: _isLast ? l10n.registerButton : l10n.commonNext,
               backgroundColor: primary,
               onPressed: _next,
             ),

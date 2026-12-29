@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../models/subscription.dart';
 import 'api_service.dart';
 import 'auth_service.dart';
@@ -180,12 +181,12 @@ class SubscriptionService {
   }
 
   static String getProductDisplayName(String productId) {
-    if (productId.contains('tier2')) return 'Grand soutien';
-    if (productId.contains('tier1')) return 'Soutien';
+    if (productId.contains('tier2')) return l10n.planBig;
+    if (productId.contains('tier1')) return l10n.planMedium;
     // Legacy
-    if (productId.contains('yearly')) return 'Annuel';
-    if (productId.contains('monthly')) return 'Mensuel';
-    return 'Petit soutien';
+    if (productId.contains('yearly')) return l10n.planYearly;
+    if (productId.contains('monthly')) return l10n.planMonthly;
+    return l10n.planSmall;
   }
 
   static Future<bool> buyProduct(ProductDetails product) async {

@@ -444,6 +444,7 @@ class _VeganuaryPageState extends State<VeganuaryPage>
 
   Widget _buildHeader() {
     final week = _week;
+    final discordUrl = VeganuaryWeek.discordUrlOf(_weeks!);
     return Row(
       children: [
         if (week.illustration != null) ...[
@@ -454,14 +455,15 @@ class _VeganuaryPageState extends State<VeganuaryPage>
         Expanded(child: VeganuaryWeekTitle(week: week)),
         SizedBox(width: 30.w),
         // Questions, other vegans: the course's Discord server
-        SquareIconButton.action(
-          label: 'Rejoindre le Discord du parcours',
-          onTap: () =>
-              openExternalUrl(context, Uri.parse(VeganuaryService.discordUrl)),
-          shadows: const [],
-          child: Image.asset(VeganuaryService.discordLogo, width: 96.w),
-        ),
-        SizedBox(width: 24.w),
+        if (discordUrl != null) ...[
+          SquareIconButton.action(
+            label: 'Rejoindre le Discord du parcours',
+            onTap: () => openExternalUrl(context, discordUrl),
+            shadows: const [],
+            child: Image.asset(VeganuaryService.discordLogo, width: 96.w),
+          ),
+          SizedBox(width: 24.w),
+        ],
         SquareIconButton.action(
           label: 'Voir les semaines du parcours',
           onTap: _openWeeks,

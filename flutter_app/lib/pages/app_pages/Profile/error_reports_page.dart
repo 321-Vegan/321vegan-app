@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
 import 'package:vegan_app/helpers/preference_helper.dart';
+import 'package:vegan_app/services/language_service.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import 'package:vegan_app/models/error_report.dart';
 import 'package:vegan_app/services/api_service.dart';
 import 'package:vegan_app/services/auth_service.dart';
@@ -107,7 +109,7 @@ class _ErrorReportsPageState extends State<ErrorReportsPage> {
         backgroundColor: Colors.transparent,
         appBar: AppBar(
           title: Text(
-            'Mes signalements',
+            context.l10n.reportsTitle,
             style: AppTextStyles.baloo22,
           ),
           centerTitle: true,
@@ -143,7 +145,7 @@ class _ErrorReportsPageState extends State<ErrorReportsPage> {
             ),
             SizedBox(height: 36.h),
             Text(
-              'Aucun signalement',
+              context.l10n.reportsEmpty,
               style: TextStyle(
                 fontFamily: 'Baloo2',
                 fontSize: 52.sp,
@@ -155,7 +157,7 @@ class _ErrorReportsPageState extends State<ErrorReportsPage> {
             ),
             SizedBox(height: 12.h),
             Text(
-              'Signalez une erreur depuis la fiche d\'un produit pour la voir apparaître ici.',
+              context.l10n.reportsEmptyDetail,
               style: TextStyle(fontSize: 40.sp, color: Colors.grey[600]),
               textAlign: TextAlign.center,
             ),
@@ -182,7 +184,7 @@ class _ErrorReportsPageState extends State<ErrorReportsPage> {
             ),
             SizedBox(height: 36.h),
             Text(
-              'Impossible de charger vos signalements',
+              context.l10n.reportsFailed,
               style: TextStyle(
                 fontFamily: 'Baloo2',
                 fontSize: 52.sp,
@@ -194,7 +196,7 @@ class _ErrorReportsPageState extends State<ErrorReportsPage> {
             ),
             SizedBox(height: 12.h),
             Text(
-              'Vérifiez votre connexion et réessayez.',
+              context.l10n.commonCheckConnection,
               style: TextStyle(fontSize: 40.sp, color: Colors.grey[600]),
               textAlign: TextAlign.center,
             ),
@@ -211,7 +213,7 @@ class _ErrorReportsPageState extends State<ErrorReportsPage> {
                   shape: squircleBorder(radius: 42.r),
                 ),
                 child: Text(
-                  'Réessayer',
+                  context.l10n.commonRetry,
                   style: TextStyle(fontSize: 42.sp, fontWeight: FontWeight.bold),
                 ),
               ),
@@ -250,7 +252,7 @@ class _ErrorReportsPageState extends State<ErrorReportsPage> {
         items.add(Padding(
           padding: EdgeInsets.only(top: lastDay == null ? 0 : 12.h, bottom: 16.h),
           child: Text(
-            DateFormat('d MMMM y', 'fr_FR').format(day),
+            DateFormat('d MMMM y', LanguageService.formatLocale).format(day),
             style: AppTextStyles.baloo22
           ),
         ));
@@ -273,20 +275,21 @@ class _ErrorReportsPageState extends State<ErrorReportsPage> {
     final time = DateFormat('HH:mm').format(date);
     switch (today.difference(day).inDays) {
       case 0:
-        return 'Aujourd\'hui à $time';
+        return context.l10n.todayAt(time);
       case 1:
-        return 'Hier à $time';
+        return context.l10n.yesterdayAt(time);
       default:
-        return '${DateFormat.yMMMd('fr_FR').format(date)} à $time';
+        return context.l10n.dateAt(
+            DateFormat.yMMMd(LanguageService.formatLocale).format(date), time);
     }
   }
 
   Widget _buildReportCard(ErrorReport report) {
     final statusColor = report.handled ? kSemanticSuccess : kAccentYellow;
     final statusBackground = report.handled ? kPrimaryTag : kSecondaryTag;
-    final statusLabel = report.handled ? 'Traitée' : 'En cours';
+    final statusLabel = report.handled ? context.l10n.reportsHandled : context.l10n.reportsOngoing;
     final nickname = AuthService.currentUser?.nickname;
-    final userName = nickname != null && nickname.isNotEmpty ? nickname : 'Vous';
+    final userName = nickname != null && nickname.isNotEmpty ? nickname : context.l10n.reportsYou;
 
     return Container(
       padding: EdgeInsets.all(30.w),
@@ -354,7 +357,7 @@ class _ErrorReportsPageState extends State<ErrorReportsPage> {
             SizedBox(height: 20.h),
             _messageRow(
               avatar: _staffAvatar(context),
-              name: "L'équipe 321 Vegan",
+              name: context.l10n.reportsTeam,
               time: report.createdAt,
               message: report.response!,
             ),

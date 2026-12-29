@@ -3,6 +3,7 @@ import 'package:figma_squircle/figma_squircle.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import 'package:vegan_app/models/category_tree.dart';
 import 'package:vegan_app/models/product_category.dart';
 import 'package:vegan_app/models/product_of_interest.dart';
@@ -223,7 +224,7 @@ class _MapFilterPageState extends State<MapFilterPage> {
           ),
           SizedBox(width: 12.w),
           TapArea(
-            label: 'Retirer ${product.name}',
+            label: context.l10n.filterRemove(product.name),
             onTap: () => setState(() => _selected.remove(product.ean)),
             child: Icon(Icons.close, size: 64.sp, color: kAccentYellow),
           ),
@@ -299,7 +300,7 @@ class _MapFilterPageState extends State<MapFilterPage> {
                           ),
                           child: Text(
                             '★',
-                            semanticsLabel: 'Sponsorisé',
+                            semanticsLabel: context.l10n.filterSponsored,
                             style: TextStyle(
                               fontSize: 40.sp,
                               color: Colors.white,
@@ -357,7 +358,7 @@ class _MapFilterPageState extends State<MapFilterPage> {
         backgroundColor: Colors.transparent,
         appBar: AppBar(
           title: Text(
-            'Filtrer par produit',
+            context.l10n.filterByProduct,
             style: AppTextStyles.baloo22.copyWith(fontWeight: const FontWeight(500)),
           ),
           centerTitle: true,
@@ -389,7 +390,7 @@ class _MapFilterPageState extends State<MapFilterPage> {
                     onChanged: (v) => setState(() => _search = v),
                     style: AppTextStyles.bodyRegular15,
                     decoration: InputDecoration(
-                      hintText: 'Nom du produit ou marque…',
+                      hintText: context.l10n.filterProductHint,
                       hintStyle: AppTextStyles.bodyRegular15
                           .copyWith(color: Colors.grey[500]),
                       prefixIcon: Padding(
@@ -406,7 +407,7 @@ class _MapFilterPageState extends State<MapFilterPage> {
                           minWidth: 60.sp, minHeight: 60.sp),
                       suffixIcon: _search.isNotEmpty
                           ? IconButton(
-                              tooltip: 'Effacer la recherche',
+                              tooltip: context.l10n.searchClear,
                               icon: Icon(Icons.clear, size: 36.sp),
                               onPressed: () {
                                 _searchController.clear();
@@ -434,7 +435,7 @@ class _MapFilterPageState extends State<MapFilterPage> {
                     itemBuilder: (_, i) {
                       if (i == 0) {
                         return _buildCategoryChip(
-                          label: 'Tout',
+                          label: context.l10n.filterAll,
                           isSelected: _selectedCategory == null,
                           onTap: () =>
                               setState(() => _selectedCategory = null),
@@ -462,7 +463,7 @@ class _MapFilterPageState extends State<MapFilterPage> {
                     children: [
                       Expanded(
                         child: Text(
-                          'Filtres (${_selected.length})',
+                          context.l10n.filterCount(_selected.length),
                           overflow: TextOverflow.ellipsis,
                           style: AppTextStyles.baloo22,
                         ),
@@ -478,7 +479,7 @@ class _MapFilterPageState extends State<MapFilterPage> {
                             shape: squircleBorder(radius: 42.r),
                           ),
                           child: Text(
-                            'Tout supprimer',
+                            context.l10n.filterClear,
                             style: AppTextStyles.bodyBold11
                                 .copyWith(color: Colors.white),
                           ),
@@ -525,7 +526,7 @@ class _MapFilterPageState extends State<MapFilterPage> {
                         child: Padding(
                           padding: EdgeInsets.all(40.w),
                           child: Text(
-                            'Aucun produit trouvé',
+                            context.l10n.filterNone,
                             style: TextStyle(
                               fontSize: 38.sp,
                               color: Colors.grey[400],
@@ -535,7 +536,7 @@ class _MapFilterPageState extends State<MapFilterPage> {
                       ),
                     if (sponsored.isNotEmpty) ...[
                       Text(
-                        'Produits mis en avant',
+                        context.l10n.filterFeatured,
                         style: TextStyle(
                           fontSize: 40.sp,
                           fontWeight: FontWeight.w600,
@@ -556,7 +557,7 @@ class _MapFilterPageState extends State<MapFilterPage> {
                     if (regular.isNotEmpty) ...[
                       if (sponsored.isNotEmpty) ...[
                         Text(
-                          'Tous les produits',
+                          context.l10n.filterAllProducts,
                           style: TextStyle(
                             fontSize: 40.sp,
                             fontWeight: FontWeight.w600,
@@ -595,8 +596,8 @@ class _MapFilterPageState extends State<MapFilterPage> {
                     ),
                     child: Text(
                       _selected.isEmpty
-                          ? 'Voir tous les commerces'
-                          : 'Appliquer · ${_selected.length} produit${_selected.length > 1 ? 's' : ''}',
+                          ? context.l10n.filterShowAll
+                          : context.l10n.filterApply(_selected.length),
                       style: TextStyle(
                         fontSize: 42.sp,
                         fontWeight: FontWeight.bold,

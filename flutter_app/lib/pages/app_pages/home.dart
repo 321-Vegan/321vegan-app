@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:vegan_app/helpers/announcements.dart';
 import 'package:vegan_app/helpers/preference_helper.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import 'package:vegan_app/widgets/shared/app_bottom_nav.dart';
 import 'package:vegan_app/helpers/vegan_savings.dart';
 import 'package:vegan_app/pages/app_pages/Scan/scan.dart';
@@ -12,9 +13,9 @@ import 'package:vegan_app/pages/app_pages/map.dart';
 import 'package:vegan_app/pages/app_pages/Veganuary/veganuary_page.dart';
 import 'package:vegan_app/services/veganuary_launch.dart';
 import 'package:vegan_app/widgets/veganuary/veganuary_teaser.dart';
+import 'package:vegan_app/widgets/veganuary/veganuary_translation_notice.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:confetti/confetti.dart';
-import 'package:intl/date_symbol_data_local.dart';
 import 'package:vegan_app/services/analytics_service.dart';
 import 'package:vegan_app/services/anniversary_service.dart';
 import 'package:vegan_app/services/app_notification_service.dart';
@@ -73,7 +74,6 @@ class MyHomePageState extends State<MyHomePage>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    initializeDateFormatting('fr_FR', null);
 
     _tabController = TabController(
       initialIndex: _dashboardTabIndex,
@@ -141,6 +141,7 @@ class MyHomePageState extends State<MyHomePage>
       _dashboardTabIndex => 'Accueil',
       _scanTabIndex => 'Scan',
       _mapTabIndex => 'Carte',
+      _ when VeganuaryLaunch.awaitsTranslation => 'Parcours (non traduit)',
       _ => VeganuaryLaunch.isOpen.value ? 'Parcours' : 'Parcours (teaser)',
     });
   }
@@ -309,8 +310,8 @@ class MyHomePageState extends State<MyHomePage>
     final restaurant = await RestaurantApiService.getRestaurant(id);
     if (!mounted) return;
     if (restaurant == null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Ce restaurant n\'est plus disponible.'),
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(context.l10n.restaurantGone),
         backgroundColor: kSemanticError,
       ));
       return;
@@ -426,11 +427,15 @@ class MyHomePageState extends State<MyHomePage>
               DashboardPage(key: _dashboardKey),
               ScanPage(onLoginSuccess: _onLoginSuccess),
               MapPage(onLoginSuccess: _onLoginSuccess),
-              // A teaser until the course opens
-              ValueListenableBuilder<bool>(
-                valueListenable: VeganuaryLaunch.isOpen,
-                builder: (_, open, __) =>
-                    open ? const VeganuaryPage() : const VeganuaryTeaser(),
+              // A teaser until the course opens; in English, a word about
+              // its content being in French
+              ListenableBuilder(
+                listenable: VeganuaryLaunch.changes,
+                builder: (_, __) => VeganuaryLaunch.awaitsTranslation
+                    ? const VeganuaryTranslationNotice()
+                    : VeganuaryLaunch.isOpen.value
+                        ? const VeganuaryPage()
+                        : const VeganuaryTeaser(),
               ),
             ],
           ),
@@ -450,24 +455,24 @@ class MyHomePageState extends State<MyHomePage>
       ),
       bottomNavigationBar: AppBottomNav(
         currentIndex: _tabController.index,
-        items: const [
+        items: [
           AppBottomNavItem(
             iconAsset: 'lib/assets/images/icons/home-off.webp',
             activeIconAsset: 'lib/assets/images/icons/home-on.webp',
-            label: 'Accueil',
+            label: context.l10n.tabHome,
           ),
           AppBottomNavItem(
             iconAsset: 'lib/assets/images/icons/scan.webp',
-            label: 'Scan',
+            label: context.l10n.tabScan,
           ),
           AppBottomNavItem(
             iconAsset: 'lib/assets/images/icons/map-off.webp',
             activeIconAsset: 'lib/assets/images/icons/map-on.webp',
-            label: 'Carte',
+            label: context.l10n.tabMap,
           ),
           AppBottomNavItem(
             icon: FontAwesomeIcons.seedling,
-            label: '321... Vegan !',
+            label: context.l10n.tabCourse,
           ),
         ],
         onTap: (int value) {

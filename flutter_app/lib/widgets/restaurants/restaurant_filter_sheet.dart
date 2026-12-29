@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../models/restaurants/restaurant.dart';
 import '../../themes/app_colors.dart';
 import '../../themes/app_text_styles.dart';
@@ -109,19 +110,19 @@ class _RestaurantFilterSheetState extends State<_RestaurantFilterSheet> {
               Semantics(
                 container: true,
                 header: true,
-                child: Text('Filtrer les lieux', style: AppTextStyles.baloo22),
+                child: Text(context.l10n.filterPlaces, style: AppTextStyles.baloo22),
               ),
               SizedBox(height: 36.h),
-              _switch('100 % végane uniquement', _fullyVeganOnly,
+              _switch(context.l10n.filterFullyVegan, _fullyVeganOnly,
                   (v) => setState(() => _fullyVeganOnly = v)),
-              _switch('Ouvert maintenant', _openNow,
+              _switch(context.l10n.filterOpen, _openNow,
                   (v) => setState(() => _openNow = v)),
-              _switch('Sans supplément lait végétal', _noSurcharge,
+              _switch(context.l10n.filterMilk, _noSurcharge,
                   (v) => setState(() => _noSurcharge = v)),
-              _switch('Options sans gluten', _glutenFree,
+              _switch(context.l10n.placeGlutenFree, _glutenFree,
                   (v) => setState(() => _glutenFree = v)),
               SizedBox(height: 24.h),
-              Text('Sur place, à emporter, livraison',
+              Text(context.l10n.filterService,
                   style: AppTextStyles.bodyBold15),
               SizedBox(height: 18.h),
               Wrap(
@@ -133,7 +134,7 @@ class _RestaurantFilterSheetState extends State<_RestaurantFilterSheet> {
                 ],
               ),
               SizedBox(height: 36.h),
-              Text('Type de lieu', style: AppTextStyles.bodyBold15),
+              Text(context.l10n.placeType, style: AppTextStyles.bodyBold15),
               SizedBox(height: 18.h),
               Wrap(
                 spacing: 18.w,
@@ -150,7 +151,7 @@ class _RestaurantFilterSheetState extends State<_RestaurantFilterSheet> {
                 children: [
                   Expanded(
                     child: AppButton(
-                      label: 'Réinitialiser',
+                      label: context.l10n.filterReset,
                       backgroundColor: Colors.white,
                       foregroundColor: Colors.grey[700]!,
                       borderColor: kBorderDefault,
@@ -161,7 +162,7 @@ class _RestaurantFilterSheetState extends State<_RestaurantFilterSheet> {
                   SizedBox(width: 20.w),
                   Expanded(
                     child: AppButton(
-                      label: 'Appliquer',
+                      label: context.l10n.filterApplyButton,
                       backgroundColor: Theme.of(context).colorScheme.primary,
                       onPressed: () => Navigator.of(context).pop(
                         RestaurantMapFilters(

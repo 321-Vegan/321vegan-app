@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:http/http.dart' as http;
 import 'package:latlong2/latlong.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import 'package:vegan_app/services/api_service.dart';
 import 'package:vegan_app/themes/app_colors.dart';
 import 'package:vegan_app/themes/app_text_styles.dart';
@@ -33,11 +34,11 @@ class _CreateShopSheetState extends State<CreateShopSheet> {
   bool _isSubmitting = false;
   String _shopType = 'supermarket';
 
-  static const _shopTypes = [
-    ('supermarket', 'Supermarché'),
-    ('convenience', 'Épicerie'),
-    ('vegan', 'Boutique vegan'),
-    ('other', 'Autre'),
+  static List<(String, String)> get _shopTypes => [
+    ('supermarket', l10n.shopSupermarket),
+    ('convenience', l10n.tagGrocery),
+    ('vegan', l10n.shopVegan),
+    ('other', l10n.commonOther),
   ];
 
   String _labelForType(String type) =>
@@ -105,7 +106,7 @@ class _CreateShopSheetState extends State<CreateShopSheet> {
             Semantics(
               container: true,
               header: true,
-              child: Text('Type de magasin', style: AppTextStyles.baloo22),
+              child: Text(context.l10n.shopType, style: AppTextStyles.baloo22),
             ),
             SizedBox(height: 24.h),
             for (final type in _shopTypes)
@@ -156,15 +157,15 @@ class _CreateShopSheetState extends State<CreateShopSheet> {
     if (success) {
       navigator.pop(true);
       messenger.showSnackBar(
-        const SnackBar(
-          content: Text('Magasin ajouté avec succès !'),
+        SnackBar(
+          content: Text(context.l10n.shopAdded),
           backgroundColor: kSemanticSuccess,
         ),
       );
     } else {
       messenger.showSnackBar(
-        const SnackBar(
-          content: Text('Erreur lors de l\'ajout du magasin'),
+        SnackBar(
+          content: Text(context.l10n.shopAddFailed),
           backgroundColor: kSemanticError,
         ),
       );
@@ -192,10 +193,10 @@ class _CreateShopSheetState extends State<CreateShopSheet> {
                     Semantics(
                       container: true,
                       header: true,
-                      child: Text('Ajouter un magasin', style: AppTextStyles.baloo22),
+                      child: Text(context.l10n.mapAddShop, style: AppTextStyles.baloo22),
                     ),
                     IconButton(
-                      tooltip: 'Fermer',
+                      tooltip: context.l10n.commonClose,
                       onPressed: _isSubmitting ? null : () => Navigator.of(context).pop(),
                       icon: const Icon(Icons.close),
                       iconSize: 64.sp,
@@ -205,46 +206,44 @@ class _CreateShopSheetState extends State<CreateShopSheet> {
                 SizedBox(height: 8.h),
                 Text(
                   _isLoadingAddress
-                      ? 'Chargement de l\'adresse…'
-                      : 'Coordonnées : $lat, $lon',
+                      ? context.l10n.shopAddressLoading
+                      : context.l10n.shopPosition(lat, lon),
                   style: TextStyle(fontSize: 42.sp, color: Colors.grey[600]),
                 ),
                 SizedBox(height: 36.h),
-                const InfoBox(
-                  text: 'Les magasins sont créés automatiquement quand vous '
-                      'scannez un produit sur place. S\'il n\'a pas été créé '
-                      'suite à une erreur, ajoutez-le ici manuellement.',
+                InfoBox(
+                  text: context.l10n.shopAddTip,
                 ),
                 SizedBox(height: 36.h),
                 AppTextField(
                   controller: _nameController,
-                  hintText: 'Nom du magasin',
+                  hintText: context.l10n.shopName,
                   textCapitalization: TextCapitalization.words,
                   validator: (v) =>
-                      (v == null || v.trim().isEmpty) ? 'Champ requis' : null,
+                      (v == null || v.trim().isEmpty) ? context.l10n.formRequired : null,
                 ),
                 SizedBox(height: 24.h),
                 AppTextField(
                   controller: _addressController,
-                  hintText: 'Addresse',
+                  hintText: context.l10n.formAddress,
                   textCapitalization: TextCapitalization.sentences,
                 ),
                 SizedBox(height: 24.h),
                 AppTextField(
                   controller: _cityController,
-                  hintText: 'Ville',
+                  hintText: context.l10n.formCity,
                   textCapitalization: TextCapitalization.words,
                 ),
                 SizedBox(height: 24.h),
                 AppTextField(
                   controller: _countryController,
-                  hintText: 'Pays',
+                  hintText: context.l10n.formCountry,
                   textCapitalization: TextCapitalization.words,
                 ),
                 SizedBox(height: 24.h),
                 AppTextField(
                   controller: _shopTypeController,
-                  labelText: 'Type de magasin',
+                  labelText: context.l10n.shopType,
                   readOnly: true,
                   onTap: _isSubmitting ? null : _showShopTypePicker,
                   suffixIcon: Icon(Icons.keyboard_arrow_down, color: Colors.grey[500]),
@@ -254,7 +253,7 @@ class _CreateShopSheetState extends State<CreateShopSheet> {
                   children: [
                     Expanded(
                       child: AppButton(
-                        label: 'Annuler',
+                        label: context.l10n.commonCancel,
                         backgroundColor: kAccentYellow,
                         onPressed: _isSubmitting ? null : () => Navigator.of(context).pop(),
                       ),
@@ -262,7 +261,7 @@ class _CreateShopSheetState extends State<CreateShopSheet> {
                     SizedBox(width: 20.w),
                     Expanded(
                       child: AppButton(
-                        label: 'Ajouter',
+                        label: context.l10n.commonAdd,
                         backgroundColor: primary,
                         isLoading: _isSubmitting,
                         onPressed: _submit,

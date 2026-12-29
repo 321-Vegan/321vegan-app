@@ -2,6 +2,7 @@ import 'dart:io' show File;
 import 'package:flutter/material.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:vegan_app/helpers/preference_helper.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import 'package:vegan_app/services/api_service.dart';
 import 'package:vegan_app/services/auth_service.dart';
 import 'package:vegan_app/services/badge_service.dart';
@@ -17,7 +18,7 @@ class ProductHelper {
       if (!context.mounted) return false;
       _showSnackbar(
         context,
-        'Pas de connexion internet. Veuillez réessayer plus tard.',
+        context.l10n.commonNoConnection,
         Colors.orange,
       );
       return false;
@@ -73,7 +74,7 @@ class ProductHelper {
         if (!context.mounted) return false;
         _showSnackbar(
           context,
-          'Le produit a bien été envoyé. Nous allons vérifier et l\'ajouter à la base de données.',
+          context.l10n.sendProductSent,
           kSemanticSuccess,
         );
 
@@ -95,7 +96,7 @@ class ProductHelper {
         if (!context.mounted) return false;
         _showSnackbar(
           context,
-          'Une erreur est survenue lors de l\'ajout du produit. Veuillez réessayer.',
+          context.l10n.sendProductFailed,
           kSemanticError,
         );
         return false;
@@ -104,7 +105,7 @@ class ProductHelper {
       if (!context.mounted) return false;
       _showSnackbar(
         context,
-        'Une erreur est survenue lors de l\'ajout du produit. Veuillez réessayer.',
+        context.l10n.sendProductFailed,
         kSemanticError,
       );
       return false;

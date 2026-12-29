@@ -92,7 +92,7 @@ class VeganuaryReminderService {
   static Future<void> reschedule() async {
     try {
       await _cancelAll();
-      if (!await isEnabled()) return;
+      if (VeganuaryLaunch.awaitsTranslation || !await isEnabled()) return;
       if (!await _notificationService.areNotificationsEnabled()) return;
 
       final prefs = await SharedPreferences.getInstance();
@@ -192,7 +192,9 @@ class VeganuaryReminderService {
   static Future<void> rescheduleOpeningReminder() async {
     try {
       await _notificationService.cancelNotification(_openingNotificationId);
-      if (!await isOpeningReminderSet()) return;
+      if (VeganuaryLaunch.awaitsTranslation || !await isOpeningReminderSet()) {
+        return;
+      }
       final opensAt = VeganuaryLaunch.opensAt;
       var date = tz.TZDateTime(
           tz.local, opensAt.year, opensAt.month, opensAt.day, _hour);

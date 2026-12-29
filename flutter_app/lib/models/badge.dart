@@ -1,3 +1,6 @@
+import 'package:vegan_app/services/language_service.dart';
+import 'package:intl/intl.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import 'veganuary/veganuary_rat.dart';
 
 class Badge {
@@ -48,7 +51,7 @@ class Badge {
   /// For screen readers, as the grid only shows an image:
   /// "Légende, verrouillé. 500 produits envoyés".
   String spokenLabel({required bool isUnlocked}) =>
-      '${spokenName ?? name}, ${isUnlocked ? 'débloqué' : 'verrouillé'}. '
+      '${isUnlocked ? l10n.unlockedSpoken(spokenName ?? name) : l10n.lockedSpoken(spokenName ?? name)}. '
       '$description';
 
   /// Its image: the course's one evolves with the weeks done.
@@ -105,14 +108,14 @@ class Badge {
         final years = DateTime.now().difference(veganSince).inDays / 365;
         final current = years >= requirement
             ? '$requirement'
-            : years.toStringAsFixed(1).replaceAll('.', ',');
-        return '$current / $requirement an${requirement > 1 ? 's' : ''}';
+            : NumberFormat('0.0', LanguageService.formatLocale).format(years);
+        return l10n.badgeProgressYears(current, requirement);
       case BadgeType.supporter:
         return null;
       case BadgeType.errorReport:
         return '$errorSolved / $requirement';
       case BadgeType.veganuaryCourse:
-        return '$courseWeeks / ${VeganuaryRat.stages} semaines';
+        return l10n.badgeProgressWeeks(courseWeeks, VeganuaryRat.stages);
     }
   }
 
@@ -120,26 +123,26 @@ class Badge {
     switch (type) {
       case BadgeType.productsSent:
         if (requirement == 1) {
-          return 'Envoyer votre premier produit';
+          return l10n.badgeNeedFirstProduct;
         }
-        return 'Envoyer $requirement produits';
+        return l10n.badgeNeedProducts(requirement);
       case BadgeType.veganYears:
         if (requirement == 1) {
-          return 'Être vegan depuis 1 an';
+          return l10n.badgeNeedYear;
         }
-        return 'Être vegan depuis $requirement ans';
+        return l10n.badgeNeedYears(requirement);
       case BadgeType.supporter:
         if (requirement == 1) {
-          return 'Soutenir le projet';
+          return l10n.badgeNeedSupport;
         }
-        return 'Soutien de niveau $requirement';
+        return l10n.badgeNeedSupportLevel(requirement);
       case BadgeType.errorReport:
         if (requirement == 1) {
-          return 'Signaler une erreur';
+          return l10n.badgeNeedReport;
         }
-        return 'Signaler $requirement erreurs';
+        return l10n.badgeNeedReports(requirement);
       case BadgeType.veganuaryCourse:
-        return 'Terminer une semaine du Parcours 321 Vegan';
+        return l10n.badgeNeedCourse;
     }
   }
 }
@@ -157,113 +160,114 @@ enum BadgeType {
 // Predefined badges
 class Badges {
   // Using partner logos as temporary badge icons
-  static const List<Badge> all = [
-    // Supporter badges
-    Badge(
-      id: 'supporter_1',
-      name: 'Soutien',
-      description: 'Soutenir le projet d\'une façon ou d\'une autre',
-      iconPath: 'lib/assets/badges/soutien.webp',
-      type: BadgeType.supporter,
-      requirement: 1,
-    ),
-    // Vegan years badges
-    Badge(
-      id: 'vegan_1_year',
-      name: '1 an',
-      description: 'Vegan depuis 1 an',
-      iconPath: 'lib/assets/badges/1an.webp',
-      type: BadgeType.veganYears,
-      requirement: 1,
-    ),
-    Badge(
-      id: 'vegan_2_years',
-      name: '2 ans',
-      description: 'Vegan depuis 2 ans',
-      iconPath: 'lib/assets/badges/2ans.webp',
-      type: BadgeType.veganYears,
-      requirement: 2,
-    ),
-    Badge(
-      id: 'vegan_5_years',
-      name: '5 ans',
-      description: 'Vegan depuis 5 ans',
-      iconPath: 'lib/assets/badges/5ans.webp',
-      type: BadgeType.veganYears,
-      requirement: 5,
-    ),
-    Badge(
-      id: 'vegan_10_years',
-      name: '10 ans',
-      description: 'Vegan depuis 10 ans',
-      iconPath: 'lib/assets/badges/10ans.webp',
-      type: BadgeType.veganYears,
-      requirement: 10,
-    ),
+  /// A getter: the names are in the app's current language.
+  static List<Badge> get all => [
+        // Supporter badges
+        Badge(
+          id: 'supporter_1',
+          name: l10n.badgeSupport,
+          description: l10n.badgeSupportDetail,
+          iconPath: 'lib/assets/badges/soutien.webp',
+          type: BadgeType.supporter,
+          requirement: 1,
+        ),
+        // Vegan years badges
+        Badge(
+          id: 'vegan_1_year',
+          name: l10n.badgeYears(1),
+          description: l10n.badgeYearsDetail(1),
+          iconPath: 'lib/assets/badges/1an.webp',
+          type: BadgeType.veganYears,
+          requirement: 1,
+        ),
+        Badge(
+          id: 'vegan_2_years',
+          name: l10n.badgeYears(2),
+          description: l10n.badgeYearsDetail(2),
+          iconPath: 'lib/assets/badges/2ans.webp',
+          type: BadgeType.veganYears,
+          requirement: 2,
+        ),
+        Badge(
+          id: 'vegan_5_years',
+          name: l10n.badgeYears(5),
+          description: l10n.badgeYearsDetail(5),
+          iconPath: 'lib/assets/badges/5ans.webp',
+          type: BadgeType.veganYears,
+          requirement: 5,
+        ),
+        Badge(
+          id: 'vegan_10_years',
+          name: l10n.badgeYears(10),
+          description: l10n.badgeYearsDetail(10),
+          iconPath: 'lib/assets/badges/10ans.webp',
+          type: BadgeType.veganYears,
+          requirement: 10,
+        ),
 
-    // Products sent badges
-    Badge(
-      id: 'first_product',
-      name: 'Premier pas',
-      description: 'Premier produit envoyé',
-      iconPath: 'lib/assets/badges/1product.webp',
-      type: BadgeType.productsSent,
-      requirement: 1,
-    ),
-    Badge(
-      id: 'products_10',
-      name: 'Débutant·e',
-      spokenName: 'Débutante ou débutant',
-      description: '10 produits envoyés',
-      iconPath: 'lib/assets/badges/10products.webp',
-      type: BadgeType.productsSent,
-      requirement: 10,
-    ),
-    Badge(
-      id: 'products_50',
-      name: 'Actif·ve',
-      spokenName: 'Active ou actif',
-      description: '50 produits envoyés',
-      iconPath: 'lib/assets/badges/50products.webp',
-      type: BadgeType.productsSent,
-      requirement: 50,
-    ),
-    Badge(
-      id: 'products_100',
-      name: 'Expert·e',
-      spokenName: 'Experte ou expert',
-      description: '100 produits envoyés',
-      iconPath: 'lib/assets/badges/100products.webp',
-      type: BadgeType.productsSent,
-      requirement: 100,
-    ),
-    Badge(
-      id: 'products_500',
-      name: 'Légende',
-      description: '500 produits envoyés',
-      iconPath: 'lib/assets/badges/500products.webp',
-      type: BadgeType.productsSent,
-      requirement: 500,
-    ),
+        // Products sent badges
+        Badge(
+          id: 'first_product',
+          name: l10n.badgeFirstProduct,
+          description: l10n.badgeFirstProductDetail,
+          iconPath: 'lib/assets/badges/1product.webp',
+          type: BadgeType.productsSent,
+          requirement: 1,
+        ),
+        Badge(
+          id: 'products_10',
+          name: l10n.badgeBeginner,
+          spokenName: l10n.badgeBeginnerSpoken,
+          description: l10n.badgeProductsDetail(10),
+          iconPath: 'lib/assets/badges/10products.webp',
+          type: BadgeType.productsSent,
+          requirement: 10,
+        ),
+        Badge(
+          id: 'products_50',
+          name: l10n.badgeActive,
+          spokenName: l10n.badgeActiveSpoken,
+          description: l10n.badgeProductsDetail(50),
+          iconPath: 'lib/assets/badges/50products.webp',
+          type: BadgeType.productsSent,
+          requirement: 50,
+        ),
+        Badge(
+          id: 'products_100',
+          name: l10n.badgeExpert,
+          spokenName: l10n.badgeExpertSpoken,
+          description: l10n.badgeProductsDetail(100),
+          iconPath: 'lib/assets/badges/100products.webp',
+          type: BadgeType.productsSent,
+          requirement: 100,
+        ),
+        Badge(
+          id: 'products_500',
+          name: l10n.badgeLegend,
+          description: l10n.badgeProductsDetail(500),
+          iconPath: 'lib/assets/badges/500products.webp',
+          type: BadgeType.productsSent,
+          requirement: 500,
+        ),
 
-    // Error report badges
-    Badge(
-      id: 'error_report_1',
-      name: 'Sherlock',
-      description: 'Une erreur ou info envoyée !',
-      iconPath: 'lib/assets/badges/sherlock.webp',
-      type: BadgeType.errorReport,
-      requirement: 1,
-    ),
+        // Error report badges
+        Badge(
+          id: 'error_report_1',
+          name: 'Sherlock',
+          description: l10n.badgeSherlockDetail,
+          iconPath: 'lib/assets/badges/sherlock.webp',
+          type: BadgeType.errorReport,
+          requirement: 1,
+        ),
 
-    // The Parcours 321 Vegan: its rat, dressed up a little more each week
-    Badge(
-      id: 'veganuary_course',
-      name: 'Parcours 321 Vegan',
-      description: 'Le rat du parcours, plus élégant chaque semaine',
-      iconPath: 'lib/assets/images/rat/rat-1.webp',
-      type: BadgeType.veganuaryCourse,
-      requirement: 1,
-    ),
-  ];
+        // The Parcours 321 Vegan: its rat, dressed up a little more each week
+        Badge(
+          id: 'veganuary_course',
+          name: l10n.courseName,
+          description: l10n.badgeCourseDetail,
+          iconPath: 'lib/assets/images/rat/rat-1.webp',
+          type: BadgeType.veganuaryCourse,
+          requirement: 1,
+        ),
+      ];
 }

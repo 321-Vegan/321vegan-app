@@ -1,4 +1,5 @@
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import 'restaurant.dart';
 
 /// Status of a selection sent to the user, mirrors the API share status.
@@ -123,19 +124,19 @@ class RestaurantSelection {
 
   /// "3 lieux"
   String get countLabel => switch (restaurantIds.length) {
-        0 => 'Aucun lieu',
-        1 => '1 lieu',
-        final n => '$n lieux',
+        0 => l10n.placesNone,
+        1 => l10n.placesCount(1),
+        final n => l10n.placesCount(n),
       };
 
   /// Under the title: who made it for a recipient. "De Camille · 3 lieux",
   /// "3 lieux" (the owner's [acceptedCount] is shown beside, as an icon).
   String get subtitle =>
-      isOwner ? countLabel : 'De $ownerNickname · $countLabel';
+      isOwner ? countLabel : l10n.listBy(ownerNickname, countLabel);
 
   /// Who made it, even for the owner (e.g. among the public selections).
   /// "De Camille · 3 lieux"
-  String get subtitleWithOwner => 'De $ownerNickname · $countLabel';
+  String get subtitleWithOwner => l10n.listBy(ownerNickname, countLabel);
 
   factory RestaurantSelection.fromJson(Map<String, dynamic> json) =>
       RestaurantSelection(

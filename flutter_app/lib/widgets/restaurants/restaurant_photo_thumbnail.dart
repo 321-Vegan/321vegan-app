@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../models/restaurants/restaurant.dart';
 import '../../themes/app_colors.dart';
 import '../shared/photo_tile.dart';
@@ -35,7 +36,7 @@ class RestaurantPhotoThumbnail extends StatelessWidget {
     return PhotoTile(
       image: CachedNetworkImageProvider(photo.url),
       size: size,
-      semanticLabel: 'Photo ${index + 1} sur ${photos.length}',
+      semanticLabel: context.l10n.photoNumberOf(index + 1, photos.length),
       radius: 24.r,
       onTap: onTap ?? () => PhotoViewerPage.open(context, photos, index),
       overlays: [
@@ -49,7 +50,7 @@ class RestaurantPhotoThumbnail extends StatelessWidget {
                 color: Colors.black.withValues(alpha: 0.6),
                 shape: const StadiumBorder(),
               ),
-              child: Text('En attente',
+              child: Text(context.l10n.contribPending,
                   style: TextStyle(fontSize: 30.sp, color: Colors.white)),
             ),
           ),
@@ -58,7 +59,7 @@ class RestaurantPhotoThumbnail extends StatelessWidget {
             right: 6,
             bottom: 6,
             child: Semantics(
-              label: 'Avis : $rating sur 5',
+              label: context.l10n.photoReviewSpoken(rating.toString()),
               child: ExcludeSemantics(
                 child: Container(
                   padding:

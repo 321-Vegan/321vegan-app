@@ -10,6 +10,7 @@ import '../../themes/app_shapes.dart';
 import '../../themes/app_text_styles.dart';
 import '../shared/app_button.dart';
 import '../shared/app_card.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 
 class ShopConfirmationModal extends StatefulWidget {
   final String shopName;
@@ -88,7 +89,7 @@ class _ShopConfirmationModalState extends State<ShopConfirmationModal>
               const Icon(Icons.check_circle, color: Colors.white),
               SizedBox(width: 12.w),
               Text(
-                'Merci !',
+                context.l10n.shopThanks,
                 style: AppTextStyles.bodyBold15.copyWith(color: Colors.white),
               ),
             ],
@@ -182,6 +183,9 @@ class _ShopConfirmationModalState extends State<ShopConfirmationModal>
   }
 
   Widget _buildConfirmationContent(String decodedShopName, Color primary) {
+    // What is before and after the shop's name, in bold
+    const mark = '\u0001';
+    final question = context.l10n.shopQuestion(mark).split(mark);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -227,7 +231,7 @@ class _ShopConfirmationModalState extends State<ShopConfirmationModal>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Confirmation du magasin',
+                    context.l10n.shopTitle,
                     style: AppTextStyles.baloo22.copyWith(color: kSemanticSuccess),
                   ),
 
@@ -249,14 +253,13 @@ class _ShopConfirmationModalState extends State<ShopConfirmationModal>
                         height: 1.4,
                       ),
                       children: [
-                        const TextSpan(
-                            text: 'Avez-vous trouvé ce produit à '),
+                        TextSpan(text: question.first),
                         TextSpan(
                           text: decodedShopName,
                           style:
                               AppTextStyles.bodyBold15.copyWith(color: kSemanticSuccess),
                         ),
-                        const TextSpan(text: ' ?'),
+                        TextSpan(text: question.last),
                       ],
                     ),
                   ),
@@ -272,7 +275,7 @@ class _ShopConfirmationModalState extends State<ShopConfirmationModal>
           children: [
             Expanded(
               child: AppButton(
-                label: 'Non',
+                label: context.l10n.commonNo,
                 backgroundColor: Colors.white,
                 foregroundColor: Colors.grey[700]!,
                 borderColor: kBorderDefault,
@@ -284,7 +287,7 @@ class _ShopConfirmationModalState extends State<ShopConfirmationModal>
 
             Expanded(
               child: AppButton(
-                label: 'Oui',
+                label: context.l10n.commonYes,
                 backgroundColor: primary,
                 onPressed: _handleYes,
               ),
@@ -341,14 +344,14 @@ class _ShopConfirmationModalState extends State<ShopConfirmationModal>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Autres magasins à proximité',
+                    context.l10n.shopOthersTitle,
                     style: AppTextStyles.baloo22,
                   ),
 
                   SizedBox(height: 8.h),
 
                   Text(
-                    'Étiez-vous dans l\'un de ces magasins ?',
+                    context.l10n.shopOthersQuestion,
                     style: AppTextStyles.bodyRegular13
                         .copyWith(color: Colors.grey[600]),
                   ),
@@ -368,7 +371,8 @@ class _ShopConfirmationModalState extends State<ShopConfirmationModal>
             separatorBuilder: (_, __) => SizedBox(height: 8.h),
             itemBuilder: (context, index) {
               final shop = widget.nearbyShops[index];
-              final name = shop['name'] as String? ?? 'Magasin inconnu';
+              final name = shop['name'] as String? ??
+                  context.l10n.shopUnknown;
               final address = shop['address'] as String?;
               final city = shop['city'] as String?;
               final subtitle = [address, city]
@@ -430,7 +434,7 @@ class _ShopConfirmationModalState extends State<ShopConfirmationModal>
         SizedBox(
           width: double.infinity,
           child: AppButton(
-            label: 'Aucun de ceux-ci',
+            label: context.l10n.shopNone,
             backgroundColor: Colors.white,
             foregroundColor: Colors.grey[700]!,
             borderColor: kBorderDefault,

@@ -1,22 +1,24 @@
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:vegan_app/helpers/week_days.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 
 /// Kinds of place, mirrors the API tags (app/models/restaurant.py).
 class RestaurantTags {
   RestaurantTags._();
 
-  static const all = [
-    ('restaurant', 'Restaurant'),
-    ('cafe', 'Café'),
-    ('bakery', 'Boulangerie'),
-    ('food_truck', 'Food truck'),
-    ('fast_food', 'Fast food'),
-    ('ice_cream', 'Glacier'),
-    ('bar', 'Bar'),
-    ('caterer', 'Traiteur'),
-    ('grocery', 'Épicerie'),
-    ('hotel', 'Hôtel'),
-    ('guesthouse', 'Chambre d\'hôtes'),
-    ('hostel', 'Auberge de jeunesse'),
+  static List<(String, String)> get all => [
+    ('restaurant', l10n.placeRestaurant),
+    ('cafe', l10n.tagCafe),
+    ('bakery', l10n.tagBakery),
+    ('food_truck', l10n.tagFoodTruck),
+    ('fast_food', l10n.tagFastFood),
+    ('ice_cream', l10n.tagIceCream),
+    ('bar', l10n.tagBar),
+    ('caterer', l10n.tagCaterer),
+    ('grocery', l10n.tagGrocery),
+    ('hotel', l10n.tagHotel),
+    ('guesthouse', l10n.tagGuesthouse),
+    ('hostel', l10n.tagHostel),
   ];
 
   static const caterer = 'caterer';
@@ -38,10 +40,10 @@ class RestaurantServiceOptions {
   static const takeaway = 'takeaway';
   static const delivery = 'delivery';
 
-  static const all = [
-    (dineIn, 'Sur place'),
-    (takeaway, 'À emporter'),
-    (delivery, 'Livraison'),
+  static List<(String, String)> get all => [
+    (dineIn, l10n.serviceDineIn),
+    (takeaway, l10n.serviceTakeaway),
+    (delivery, l10n.serviceDelivery),
   ];
 
   static String label(String value) =>
@@ -56,10 +58,10 @@ class EntranceAccess {
   static const rampOnRequest = 'ramp_on_request';
   static const notAccessible = 'not_accessible';
 
-  static const all = [
-    (stepFree, 'De plain-pied'),
-    (rampOnRequest, 'Rampe sur demande'),
-    (notAccessible, 'Non accessible'),
+  static List<(String, String)> get all => [
+    (stepFree, l10n.accessStepFree),
+    (rampOnRequest, l10n.accessRamp),
+    (notAccessible, l10n.accessNone),
   ];
 
   static String label(String value) =>
@@ -79,22 +81,6 @@ class OperatingStatus {
   static const open = 'OPEN';
   static const temporarilyClosed = 'TEMPORARILY_CLOSED';
   static const permanentlyClosed = 'PERMANENTLY_CLOSED';
-}
-
-const _dayNames = [
-  'lundi',
-  'mardi',
-  'mercredi',
-  'jeudi',
-  'vendredi',
-  'samedi',
-  'dimanche',
-];
-
-/// Day name (0 = monday), capitalized when [capitalize].
-String dayName(int day, {bool capitalize = false}) {
-  final name = _dayNames[day % 7];
-  return capitalize ? '${name[0].toUpperCase()}${name.substring(1)}' : name;
 }
 
 /// One opening slot of a week day. [close] before [open] means the slot
@@ -178,7 +164,7 @@ class OpeningState {
           slot.day == yesterday &&
           minutes < slot.closeMinutes;
       if (openToday || openSinceYesterday) {
-        return OpeningState(isOpen: true, detail: 'ferme à ${slot.close}');
+        return OpeningState(isOpen: true, detail: l10n.openCloses(slot.close));
       }
     }
 
@@ -192,13 +178,13 @@ class OpeningState {
       if (candidates.isEmpty) continue;
       final open = candidates.first.open;
       final when = switch (offset) {
-        0 => 'ouvre à $open',
-        1 => 'ouvre demain à $open',
-        _ => 'ouvre ${dayName(day)} à $open',
+        0 => l10n.openOpens(open),
+        1 => l10n.openOpensTomorrow(open),
+        _ => l10n.openOpensDay(dayName(day), open),
       };
       return OpeningState(isOpen: false, detail: when);
     }
-    return const OpeningState(isOpen: false, detail: 'fermé');
+    return OpeningState(isOpen: false, detail: l10n.openClosed);
   }
 }
 
@@ -226,7 +212,7 @@ class RestaurantStop {
   });
 
   /// The label, else the address, else the city.
-  String get title => label ?? address ?? city ?? 'Emplacement';
+  String get title => label ?? address ?? city ?? l10n.stopName;
 
   /// "Mardi, jeudi", in week order; null when its days vary.
   String? get daysLabel {

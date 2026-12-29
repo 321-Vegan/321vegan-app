@@ -7,6 +7,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:vegan_app/services/language_service.dart';
+import 'package:intl/intl.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../models/restaurants/restaurant.dart';
 import '../../services/auth_service.dart';
 import '../../services/geocoding_service.dart';
@@ -446,30 +449,28 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
           ? AppDialog(
               image: 'lib/assets/images/characters/cow-mby.webp',
               title: _isEdit
-                  ? 'Abandonner les modifications ?'
-                  : 'Abandonner la proposition ?',
+                  ? context.l10n.placeLeaveEdit
+                  : context.l10n.placeLeaveSuggestion,
               message: _isEdit
-                  ? 'Vos modifications ne seront pas enregistrées.'
-                  : 'Vos modifications ne seront pas envoyées.',
+                  ? context.l10n.placeLeaveEditDetail
+                  : context.l10n.placeLeaveSuggestionDetail,
               primaryLabel:
-                  _isEdit ? 'Continuer à modifier' : 'Continuer la proposition',
+                  _isEdit ? context.l10n.placeKeepEditing : context.l10n.placeKeepSuggesting,
               onPrimary: () => Navigator.of(ctx).pop(false),
-              secondaryLabel: 'Abandonner',
+              secondaryLabel: context.l10n.placeDiscard,
               onSecondary: () => Navigator.of(ctx).pop(true),
             )
           : AppDialog(
               image: 'lib/assets/images/characters/cow-mby.webp',
-              title: 'Quitter la création ?',
-              message: 'Gardez-la en brouillon sur ce téléphone pour la '
-                  'reprendre plus tard, depuis « Ajouter un lieu » ou vos '
-                  'contributions.',
-              primaryLabel: 'Enregistrer le brouillon',
+              title: context.l10n.placeLeaveNew,
+              message: context.l10n.placeLeaveNewDetail,
+              primaryLabel: context.l10n.placeDraftSave,
               onPrimary: () async {
                 await _saveDraft();
                 _draftFromAutosave = false;
                 if (ctx.mounted) Navigator.of(ctx).pop(true);
               },
-              secondaryLabel: 'Quitter sans enregistrer',
+              secondaryLabel: context.l10n.placeLeaveNoSave,
               onSecondary: () async {
                 // Saved in the background only: not wanted after all
                 final draftId = _draftId;
@@ -520,7 +521,8 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
       _ => _MilkPrice.cowCostsMore,
     };
     if (surcharge != null && surcharge != 0) {
-      _surcharge.text = surcharge.abs().toStringAsFixed(2).replaceAll('.', ',');
+      _surcharge.text = NumberFormat('0.00', LanguageService.formatLocale)
+          .format(surcharge.abs());
     }
     _position = widget.mapCenter;
     _positionFromPin = true;
@@ -632,53 +634,52 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
       filled.add(label);
     }
 
-    text(_name, info.name, 'nom');
+    text(_name, info.name, context.l10n.fieldName);
     if (_tags.isEmpty && info.tags.isNotEmpty) {
       _tags.addAll(info.tags);
-      filled.add('type');
+      filled.add(context.l10n.fieldType);
     }
     if (_veganStatus == null && info.veganStatus != null) {
       _veganStatus = info.veganStatus;
-      filled.add('statut végane');
+      filled.add(context.l10n.fieldStatus);
     }
     if (!_hasGlutenFreeOptions && info.glutenFree) {
       _hasGlutenFreeOptions = true;
-      filled.add('sans gluten');
+      filled.add(context.l10n.fieldGlutenFree);
     }
     if (_serviceOptions.isEmpty && info.serviceOptions.isNotEmpty) {
       _serviceOptions.addAll(info.serviceOptions);
-      filled.add('sur place / à emporter / livraison');
+      filled.add(context.l10n.osmService);
     }
     if (_entranceAccess == null && info.entranceAccess != null) {
       _entranceAccess = info.entranceAccess;
-      filled.add('entrée');
+      filled.add(context.l10n.osmEntrance);
     }
     if (_hasToilets == null && info.hasToilets != null) {
       _hasToilets = info.hasToilets;
-      filled.add('toilettes');
+      filled.add(context.l10n.fieldToilets);
     }
     if (_hasAccessibleToilets == null && info.hasAccessibleToilets != null) {
       _hasAccessibleToilets = info.hasAccessibleToilets;
-      filled.add('toilettes PMR');
+      filled.add(context.l10n.osmAccessibleToilets);
     }
     final hours = info.openingHours;
     if (_hours.isEmpty && hours != null) {
       _hours = hours;
       _hoursUnknown = false;
-      filled.add('horaires');
+      filled.add(context.l10n.fieldHours);
     }
     // Same characters as the phone field accepts
     text(_phone, info.phone?.replaceAll(RegExp(r'[^0-9+ .()-]'), ''),
-        'téléphone');
-    text(_website, info.website, 'site');
+        context.l10n.fieldPhone);
+    text(_website, info.website, context.l10n.fieldSite);
     text(_facebook, info.facebook, 'Facebook');
     text(_instagram, info.instagram, 'Instagram');
-    text(_menuUrl, info.menuUrl, 'menu');
+    text(_menuUrl, info.menuUrl, context.l10n.fieldMenu);
 
     _osmNotice = filled.isEmpty
         ? null
-        : 'Pré-rempli depuis OpenStreetMap (${filled.join(', ')}) : '
-            'vérifiez ces infos.';
+        : context.l10n.osmFilled(filled.join(', '));
   }
 
   /// Places the restaurant with the pin, then fills the address from it.
@@ -712,35 +713,32 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
 
   /// Checks what the form fields can't, returns the first problem.
   String? _check() {
-    if (_tags.isEmpty) return 'Choisissez au moins un type de lieu.';
-    if (_veganStatus == null) return 'Indiquez si le lieu est 100 % végane.';
+    if (_tags.isEmpty) return context.l10n.placeNeedType;
+    if (_veganStatus == null) return context.l10n.placeNeedStatus;
     if (_withStops && _stops.isEmpty) {
-      return 'Ajoutez au moins un emplacement du food truck.';
+      return context.l10n.placeNeedStop;
     }
     if (_hoursRequired && _hours.isEmpty) {
-      return 'Ajoutez les horaires d\'ouverture.';
+      return context.l10n.placeNeedHours;
     }
     // Dine-in, hidden and not sent without storefront, doesn't count
     if (!_isSuggestion &&
         _serviceOptions.every((option) =>
             !_withStorefront && option == RestaurantServiceOptions.dineIn)) {
-      return 'Indiquez si on peut manger sur place, à emporter ou se faire '
-          'livrer.';
+      return context.l10n.placeNeedService;
     }
     if (_contactRequired &&
         [_phone, _website, _facebook, _instagram]
             .every((c) => _text(c) == null)) {
       return _withStorefront
-          ? 'Indiquez au moins un contact (téléphone, site, Facebook ou '
-              'Instagram).'
-          : 'Sans boutique, indiquez au moins un moyen de commander '
-              '(téléphone, site, Facebook ou Instagram).';
+          ? context.l10n.placeNeedContact
+          : context.l10n.placeNeedOrder;
     }
     if (_asksMilkPrice &&
         (_milkPrice == _MilkPrice.plantCostsMore ||
             _milkPrice == _MilkPrice.cowCostsMore) &&
         _surchargeAmount() == null) {
-      return 'Indiquez le montant du supplément (entre 0,01 et 5 €).';
+      return context.l10n.placeNeedMilk;
     }
     return null;
   }
@@ -895,14 +893,14 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
     final changes = _changes();
     final featuredChanged = _featuredChanged;
     if (changes.isEmpty && _photosToRemove.isEmpty && !featuredChanged) {
-      setState(() => _error = 'Vous n\'avez rien modifié.');
+      setState(() => _error = context.l10n.placeNothingChanged);
       return;
     }
 
     setState(() {
       _isSubmitting = true;
       _error = null;
-      _progress = 'Envoi de la proposition…';
+      _progress = context.l10n.placeSendingSuggestion;
       _suggestions = [];
     });
     final result = await RestaurantApiService.createSuggestion(
@@ -921,7 +919,7 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
       _isSubmitting = false;
       _progress = null;
       _error = result.error ??
-          'L\'envoi a échoué. Vérifiez votre connexion et réessayez !';
+          context.l10n.commonSendFailed;
     });
   }
 
@@ -937,14 +935,14 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
         _photosToRemove.isEmpty &&
         !featuredChanged &&
         newPhotos.isEmpty) {
-      setState(() => _error = 'Vous n\'avez rien modifié.');
+      setState(() => _error = context.l10n.placeNothingChanged);
       return;
     }
 
     setState(() {
       _isSubmitting = true;
       _error = null;
-      _progress = 'Enregistrement…';
+      _progress = context.l10n.commonSaving;
       _suggestions = [];
     });
     if (changes.isNotEmpty) {
@@ -956,8 +954,7 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
           _isSubmitting = false;
           _progress = null;
           _error = result.error ??
-              'L\'enregistrement a échoué. Vérifiez votre connexion et '
-                  'réessayez !';
+              context.l10n.commonSaveFailed;
         });
         return;
       }
@@ -1025,12 +1022,10 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
       context: context,
       builder: (ctx) => AppDialog(
         image: 'lib/assets/images/characters/cow-mby.webp',
-        title: 'Déjà sur la carte ?',
+        title: context.l10n.placeSameTitle,
         message: nearby.length > 1
-            ? 'Ces lieux sont déjà référencés à cette adresse. Touchez-en un '
-                'pour vérifier.'
-            : 'Ce lieu est déjà référencé à cette adresse. Touchez-le pour '
-                'vérifier.',
+            ? context.l10n.placeSameSeveral
+            : context.l10n.placeSameOne,
         content: Column(
           children: [
             for (final restaurant in nearby.take(5))
@@ -1062,7 +1057,7 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
                                   overflow: TextOverflow.ellipsis,
                                   style: AppTextStyles.bodyBold15),
                               if (!restaurant.validated)
-                                Text('En attente de validation',
+                                Text(context.l10n.placePending,
                                     style: AppTextStyles.bodyRegular13
                                         .copyWith(color: kAccentYellow)),
                             ],
@@ -1076,10 +1071,10 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
               ),
           ],
         ),
-        primaryLabel: 'C\'est le même lieu',
+        primaryLabel: context.l10n.placeSameYes,
         primaryColor: kAccentYellow,
         onPrimary: () => Navigator.of(ctx).pop(false),
-        secondaryLabel: 'Continuer, c\'est un autre lieu',
+        secondaryLabel: context.l10n.placeSameNo,
         secondaryColor: kSemanticSuccess,
         onSecondary: () => Navigator.of(ctx).pop(true),
       ),
@@ -1095,7 +1090,7 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
     final form = _formKey.currentState;
     final problem = _check();
     if (form == null || !form.validate() || problem != null) {
-      setState(() => _error = problem ?? 'Vérifiez les champs en rouge.');
+      setState(() => _error = problem ?? context.l10n.placeCheckFields);
       return;
     }
     if (!await TermsGate.ensureAccepted(context) || !mounted) return;
@@ -1105,7 +1100,7 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
     setState(() {
       _isSubmitting = true;
       _error = null;
-      _progress = 'Recherche de la position…';
+      _progress = context.l10n.placeLocating;
       _suggestions = [];
     });
 
@@ -1116,9 +1111,8 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
         _isSubmitting = false;
         _progress = null;
         _error = _withStorefront
-            ? 'Adresse introuvable : choisissez une suggestion ou placez le '
-                'lieu sur la carte.'
-            : 'Ville introuvable : vérifiez la ville et le pays.';
+            ? context.l10n.placeNoAddress
+            : context.l10n.placeNoCity;
       });
       return;
     }
@@ -1133,7 +1127,7 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
       return;
     }
     if (!mounted) return;
-    setState(() => _progress = 'Envoi du restaurant…');
+    setState(() => _progress = context.l10n.placeSending);
 
     final result =
         await RestaurantApiService.createRestaurant(_payload(position));
@@ -1145,7 +1139,7 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
         _isSubmitting = false;
         _progress = null;
         _error = result.error ??
-            'L\'envoi a échoué. Vérifiez votre connexion et réessayez !';
+            context.l10n.commonSendFailed;
       });
       return;
     }
@@ -1164,7 +1158,7 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
     for (var i = 0; i < photos.length; i++) {
       if (mounted) {
         setState(
-            () => _progress = 'Envoi des photos ${i + 1}/${photos.length}…');
+            () => _progress = context.l10n.placeSendingPhotos(i + 1, photos.length));
       }
       final (kind, file) = photos[i];
       final result = await RestaurantApiService.uploadRestaurantPhoto(
@@ -1192,10 +1186,8 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
         barrierDismissible: false,
         builder: (ctx) => AppDialog(
           image: 'lib/assets/images/characters/cow-not.webp',
-          title: 'Photos non envoyées',
-          message: 'Le lieu est bien enregistré, mais ${failed.length} '
-              'photo${failed.length > 1 ? 's n\'ont' : ' n\'a'} pas pu être '
-              'envoyée${failed.length > 1 ? 's' : ''}.',
+          title: context.l10n.placePhotosFailedTitle,
+          message: context.l10n.placePhotosFailed(failed.length),
           content: reasons.isEmpty
               ? null
               : InfoBox(
@@ -1204,9 +1196,9 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
                   color: kSemanticError,
                   backgroundColor: kSemanticError.withValues(alpha: 0.08),
                 ),
-          primaryLabel: 'Réessayer',
+          primaryLabel: context.l10n.commonRetry,
           onPrimary: () => Navigator.of(ctx).pop(true),
-          secondaryLabel: 'Terminer sans ces photos',
+          secondaryLabel: context.l10n.placeWithoutPhotos,
           onSecondary: () => Navigator.of(ctx).pop(false),
         ),
       );
@@ -1265,10 +1257,10 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
         spacing: 18.w,
         runSpacing: 18.h,
         children: [
-          for (final (choice, label) in const [
-            (null, 'Je ne sais pas'),
-            (true, 'Oui'),
-            (false, 'Non'),
+          for (final (choice, label) in [
+            (null, context.l10n.commonDontKnow),
+            (true, context.l10n.commonYes),
+            (false, context.l10n.commonNo),
           ])
             _choiceChip(
                 label, value == choice, () => setState(() => onChanged(choice)),
@@ -1314,7 +1306,7 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
                 return PhotoTile(
                   image: CachedNetworkImageProvider(photo.url),
                   size: size,
-                  semanticLabel: 'Photo ${index + 1}',
+                  semanticLabel: context.l10n.photoNumber(index + 1),
                   outline: marked ? kSemanticError : null,
                   opacity: marked ? 0.4 : 1,
                   onTap: _isSubmitting
@@ -1338,7 +1330,7 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
                           children: [
                             Icon(Icons.delete_outline,
                                 size: 72.sp, color: kSemanticError),
-                            Text('À retirer',
+                            Text(context.l10n.photoToRemove,
                                 style: AppTextStyles.bodyBold13
                                     .copyWith(color: kSemanticError)),
                           ],
@@ -1353,14 +1345,8 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
           SizedBox(height: 18.h),
           Text(
             _isEdit
-                ? '$count photo${count > 1 ? 's' : ''} '
-                    '${count > 1 ? 'seront supprimées' : 'sera supprimée'} à '
-                    'l\'enregistrement. Touchez une photo à nouveau pour la '
-                    'garder.'
-                : '$count photo${count > 1 ? 's' : ''} '
-                    '${count > 1 ? 'seront retirées' : 'sera retirée'} après '
-                    'validation de votre proposition. Touchez une photo à '
-                    'nouveau pour la garder.',
+                ? context.l10n.placePhotosDelete(count)
+                : context.l10n.placePhotosRemove(count),
             style: AppTextStyles.bodyRegular13.copyWith(color: kSemanticError),
           ),
         ],
@@ -1381,7 +1367,7 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
             image: CachedNetworkImageProvider(photo.url),
             size: size,
             featured: photo.id == _featuredId,
-            semanticLabel: 'Photo ${index + 1}',
+            semanticLabel: context.l10n.photoNumber(index + 1),
             onTap: _isSubmitting
                 ? null
                 : () => setState(() => _proposedFeaturedId = photo.id),
@@ -1442,10 +1428,10 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
     final primary = Theme.of(context).colorScheme.primary;
     final hasPosition = _position != null;
     final label = !hasPosition
-        ? 'La position sera trouvée à partir de l\'adresse'
+        ? context.l10n.pinFromAddress
         : _positionFromPin
-            ? 'Position placée sur la carte'
-            : 'Position trouvée depuis l\'adresse';
+            ? context.l10n.pinPlaced
+            : context.l10n.pinFound;
     return Row(
       children: [
         Icon(
@@ -1462,7 +1448,7 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
         TextButton.icon(
           onPressed: _isSubmitting ? null : _pickOnMap,
           icon: const Icon(Icons.map_outlined),
-          label: Text(hasPosition ? 'Ajuster' : 'Placer sur la carte'),
+          label: Text(hasPosition ? context.l10n.pinAdjust : context.l10n.pinPlace),
         ),
       ],
     );
@@ -1531,7 +1517,7 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
                           style: AppTextStyles.bodyRegular13
                               .copyWith(color: Colors.grey[600])),
                     Text(
-                        [stop.daysLabel ?? 'Jours variables', stop.note]
+                        [stop.daysLabel ?? context.l10n.stopVaries, stop.note]
                             .whereType<String>()
                             .join(' · '),
                         style: AppTextStyles.bodyRegular13
@@ -1540,7 +1526,7 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
                 ),
               ),
               IconButton(
-                tooltip: 'Retirer l\'emplacement',
+                tooltip: context.l10n.stopRemove,
                 onPressed: _isSubmitting
                     ? null
                     : () =>
@@ -1560,13 +1546,13 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
     if (phone.isEmpty) return null;
     final digits = phone.replaceAll(RegExp(r'[^0-9]'), '').length;
     if (digits < 6 || digits > 20 || phone.lastIndexOf('+') > 0) {
-      return 'Numéro de téléphone invalide';
+      return context.l10n.formPhoneInvalid;
     }
     return null;
   }
 
   String? _required(String? value) =>
-      (value == null || value.trim().isEmpty) ? 'Champ requis' : null;
+      (value == null || value.trim().isEmpty) ? context.l10n.formRequired : null;
 
   @override
   Widget build(BuildContext context) {
@@ -1593,10 +1579,10 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
           appBar: AppBar(
             title: Text(
                 _isEdit
-                    ? 'Modifier le lieu'
+                    ? context.l10n.placeEdit
                     : _isSuggestion
-                        ? 'Proposer une modification'
-                        : 'Ajouter un lieu',
+                        ? context.l10n.placeSuggest
+                        : context.l10n.placeAdd,
                 style: AppTextStyles.baloo22
                     .copyWith(fontWeight: const FontWeight(500))),
             centerTitle: true,
@@ -1619,16 +1605,10 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
                         SizedBox(height: 12.h),
                         InfoBox(
                           text: _isEdit
-                              ? 'Le lieu est encore en attente de validation : '
-                                  'vos modifications sont enregistrées '
-                                  'directement.'
+                              ? context.l10n.placeEditIntro
                               : _isSuggestion
-                                  ? 'Corrigez ce qui a changé : la proposition sera '
-                                      'vérifiée par l\'équipe avant d\'être appliquée.'
-                                  : 'Seuls les lieux 100 % véganes ou proposant plusieurs '
-                                      'options véganes bien identifiées (notées vegan sur le '
-                                      'menu) sont référencés. Pas de grandes chaînes (O\'Tacos, BK, ...). Le lieu sera visible pour '
-                                      'tout le monde après validation.',
+                                  ? context.l10n.placeSuggestIntro
+                                  : context.l10n.placeAddIntro,
                           symbol: _hasOriginal ? 'i' : '!',
                           color: _hasOriginal ? kAccentYellow : kSemanticError,
                           backgroundColor: _hasOriginal
@@ -1637,18 +1617,14 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
                         ),
                         if (!_hasOriginal) ...[
                           SizedBox(height: 24.h),
-                          const InfoBox(
-                            text: 'Remplissez un maximum d\'infos : '
-                                'c\'est la fiche que tout le monde verra. '
-                                'Une fois le lieu validé, vous pourrez encore '
-                                'la compléter depuis sa fiche (photos, '
-                                'horaires, infos…). Merci beaucoup !',
+                          InfoBox(
+                            text: context.l10n.placeAddTip,
                           ),
                         ],
-                        _section('Le lieu', [
+                        _section(context.l10n.placeSectionPlace, [
                           AppTextField(
                             controller: _name,
-                            hintText: 'Nom',
+                            hintText: context.l10n.formName,
                             isRequired: true,
                             textCapitalization: TextCapitalization.words,
                             validator: _required,
@@ -1663,8 +1639,8 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
                                 AppTextField(
                                   controller: _address,
                                   hintText: _withStorefront
-                                      ? 'Adresse ou nom du lieu (ex : Le Kitchen, Lyon)'
-                                      : 'Adresse (non publiée)',
+                                      ? context.l10n.placeAddressHint
+                                      : context.l10n.placeAddressPrivate,
                                   isRequired: _withStorefront,
                                   textCapitalization:
                                       TextCapitalization.sentences,
@@ -1678,7 +1654,7 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
                                 _gap(),
                                 AppTextField(
                                   controller: _city,
-                                  hintText: 'Ville',
+                                  hintText: context.l10n.formCity,
                                   isRequired: true,
                                   textCapitalization: TextCapitalization.words,
                                   validator: _required,
@@ -1690,7 +1666,7 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
                           _gap(),
                           AppTextField(
                             controller: _country,
-                            hintText: 'Pays',
+                            hintText: context.l10n.formCountry,
                             isRequired: true,
                             textCapitalization: TextCapitalization.words,
                             validator: _required,
@@ -1714,8 +1690,8 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
                           AppTextField(
                             controller: _description,
                             hintText: _isSuggestion
-                                ? 'Description'
-                                : 'Description (ambiance, spécialités... une petite description sympa du lieu !)',
+                                ? context.l10n.formDescription
+                                : context.l10n.placeDescriptionHint,
                             // Not to block a suggestion on a restaurant
                             // that has none
                             isRequired: !_isSuggestion,
@@ -1727,7 +1703,7 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
                             enabled: !_isSubmitting,
                           ),
                         ]),
-                        _section('Type de lieu', isRequired: true, [
+                        _section(context.l10n.placeType, isRequired: true, [
                           Wrap(
                             spacing: 18.w,
                             runSpacing: 18.h,
@@ -1756,11 +1732,10 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
                                   onChanged: _isSubmitting
                                       ? null
                                       : (v) => setState(() => _hasStops = v),
-                                  title: Text('Change de lieu selon les jours',
+                                  title: Text(context.l10n.stopMoves,
                                       style: AppTextStyles.bodyMedium15),
                                   subtitle: Text(
-                                    'Ajoutez chaque emplacement où il s\'installe, '
-                                    'avec ses jours et horaires.',
+                                    context.l10n.stopMovesDetail,
                                     style: AppTextStyles.bodyRegular13
                                         .copyWith(color: Colors.grey[600]),
                                   ),
@@ -1773,7 +1748,7 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
                                     children: [
                                       SizedBox(height: 12.h),
                                       Text(
-                                          'Le premier est sa position principale.',
+                                          context.l10n.stopFirst,
                                           style: AppTextStyles.bodyRegular13
                                               .copyWith(
                                                   color: Colors.grey[600])),
@@ -1789,14 +1764,14 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
                                                 : () => _editStop(),
                                             icon: const Icon(Icons
                                                 .add_location_alt_outlined),
-                                            label: const Text(
-                                                'Ajouter un emplacement'),
+                                            label: Text(
+                                                context.l10n.stopAdd),
                                           ),
                                         ),
                                       _gap(),
                                       AppTextField(
                                         controller: _hoursNote,
-                                        hintText: 'Précision sur les horaires',
+                                        hintText: context.l10n.hoursNote,
                                         enabled: !_isSubmitting,
                                       ),
                                     ],
@@ -1818,12 +1793,10 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
                                       ? null
                                       : (v) =>
                                           setState(() => _hasStorefront = !v),
-                                  title: Text('Sans boutique',
+                                  title: Text(context.l10n.placeNoShop,
                                       style: AppTextStyles.bodyMedium15),
                                   subtitle: Text(
-                                    'Livraison ou événements uniquement : le pin sera '
-                                    'placé au centre de la ville, l\'adresse ne sera '
-                                    'pas publiée.',
+                                    context.l10n.placeNoShopDetail,
                                     style: AppTextStyles.bodyRegular13
                                         .copyWith(color: Colors.grey[600]),
                                   ),
@@ -1833,7 +1806,7 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
                                   child: AppTextField(
                                     controller: _serviceArea,
                                     hintText:
-                                        'Zone servie (ex : Lyon et 30 km autour)',
+                                        context.l10n.placeArea,
                                     isRequired: true,
                                     validator: _required,
                                     enabled: !_isSubmitting,
@@ -1844,9 +1817,9 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
                           ),
                         ]),
                         _section(
-                          'Sur place, à emporter, livraison ?',
+                          context.l10n.placeService,
                           isRequired: !_isSuggestion,
-                          subtitle: 'Plusieurs choix possibles',
+                          subtitle: context.l10n.commonSeveralChoices,
                           [
                             Wrap(
                               spacing: 18.w,
@@ -1869,19 +1842,19 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
                             ),
                           ],
                         ),
-                        _section('Végane ?', isRequired: true, [
+                        _section(context.l10n.placeVegan, isRequired: true, [
                           Wrap(
                             spacing: 18.w,
                             runSpacing: 18.h,
                             children: [
                               _choiceChip(
-                                '100 % végane',
+                                context.l10n.placeFullyVegan,
                                 _veganStatus == VeganStatus.fullyVegan,
                                 () => setState(() =>
                                     _veganStatus = VeganStatus.fullyVegan),
                               ),
                               _choiceChip(
-                                'Options véganes',
+                                context.l10n.placeVeganOptions,
                                 _veganStatus == VeganStatus.veganOptions,
                                 () => setState(() =>
                                     _veganStatus = VeganStatus.veganOptions),
@@ -1896,9 +1869,7 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
                               children: [
                                 _gap(),
                                 InfoBox(
-                                  text: 'Seuls les lieux dont les plats '
-                                      'véganes sont indiqués comme tels sur '
-                                      'le menu seront acceptés.',
+                                  text: context.l10n.placeVeganOptionsTip,
                                   symbol: '!',
                                   color: kSemanticError,
                                   backgroundColor:
@@ -1908,8 +1879,7 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
                                 AppTextField(
                                   controller: _veganOptions,
                                   hintText:
-                                      'Quelles options, et comment elles sont '
-                                      'signalées sur la carte',
+                                      context.l10n.placeVeganOptionsHint,
                                   isRequired: true,
                                   textCapitalization:
                                       TextCapitalization.sentences,
@@ -1935,11 +1905,10 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
                                       ? null
                                       : (v) => setState(
                                           () => _hasGlutenFreeOptions = v),
-                                  title: Text('Options sans gluten',
+                                  title: Text(context.l10n.placeGlutenFree,
                                       style: AppTextStyles.bodyMedium15),
                                   subtitle: Text(
-                                    'Au moins une option végane est aussi sans '
-                                    'gluten.',
+                                    context.l10n.placeGlutenFreeDetail,
                                     style: AppTextStyles.bodyRegular13
                                         .copyWith(color: Colors.grey[600]),
                                   ),
@@ -1956,7 +1925,7 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
                                 AppTextField(
                                   controller: _menuUrl,
                                   hintText:
-                                      'Lien vers le menu en ligne (facultatif)',
+                                      context.l10n.placeMenuLink,
                                   keyboardType: TextInputType.url,
                                   enabled: !_isSubmitting,
                                 ),
@@ -1968,15 +1937,14 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
                           visible: !_withStops,
                           child: _section(
                             _withStorefront
-                                ? 'Horaires'
-                                : 'Horaires de commande',
+                                ? context.l10n.placeHours
+                                : context.l10n.placeOrderHours,
                             isRequired: _hoursRequired,
                             subtitle: RestaurantTags.accommodations
                                     .any(_tags.contains)
-                                ? 'Pour un hébergement : les horaires du restaurant, '
-                                    'ou à défaut du petit-déjeuner.'
+                                ? context.l10n.placeHoursHotel
                                 : _isCaterer && !_isSuggestion
-                                    ? 'Facultatif pour un traiteur'
+                                    ? context.l10n.placeHoursCaterer
                                     : null,
                             [
                               if (_isSuggestion)
@@ -1987,7 +1955,7 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
                                       ? null
                                       : (v) => setState(
                                           () => _hoursUnknown = v ?? false),
-                                  title: Text('Je ne connais pas les horaires',
+                                  title: Text(context.l10n.placeHoursUnknown,
                                       style: AppTextStyles.bodyRegular15),
                                 ),
                               AnimatedReveal(
@@ -2006,7 +1974,7 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
                                     AppTextField(
                                       controller: _hoursNote,
                                       hintText:
-                                          'Précision (ex : fermé les jours fériés)',
+                                          context.l10n.placeHoursHint,
                                       enabled: !_isSubmitting,
                                     ),
                                   ],
@@ -2018,25 +1986,25 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
                         AnimatedReveal(
                           visible: _asksMilkPrice,
                           child: _section(
-                            'Supplément lait végétal',
+                            context.l10n.placeMilk,
                             subtitle:
-                                'Pour les boissons chaudes, s\'il y en a.',
+                                context.l10n.placeMilkDetail,
                             [
                               Wrap(
                                 spacing: 18.w,
                                 runSpacing: 18.h,
                                 children: [
-                                  for (final (price, label) in const [
-                                    (_MilkPrice.unknown, 'Je ne sais pas'),
-                                    (_MilkPrice.noHotDrinks, 'Pas concerné'),
-                                    (_MilkPrice.same, 'Même prix'),
+                                  for (final (price, label) in [
+                                    (_MilkPrice.unknown, context.l10n.commonDontKnow),
+                                    (_MilkPrice.noHotDrinks, context.l10n.placeMilkNone),
+                                    (_MilkPrice.same, context.l10n.placeMilkSame),
                                     (
                                       _MilkPrice.plantCostsMore,
-                                      'Végétal plus cher'
+                                      context.l10n.placeMilkMore
                                     ),
                                     (
                                       _MilkPrice.cowCostsMore,
-                                      'Végétal moins cher'
+                                      context.l10n.placeMilkLess
                                     ),
                                   ])
                                     _choiceChip(
@@ -2082,7 +2050,7 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
                                     AppTextField(
                                       controller: _surcharge,
                                       hintText:
-                                          'Différence de prix en € (ex : 0,50)',
+                                          context.l10n.placeMilkHint,
                                       isRequired: true,
                                       keyboardType:
                                           const TextInputType.numberWithOptions(
@@ -2099,16 +2067,16 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
                           key: _accessibilityKey,
                           visible: _withStorefront,
                           child: _section(
-                            'Accessibilité PMR',
-                            subtitle: 'Pour les personnes à mobilité réduite',
+                            context.l10n.placeAccess,
+                            subtitle: context.l10n.placeAccessDetail,
                             [
-                              _questionLabel('Entrée'),
+                              _questionLabel(context.l10n.placeEntrance),
                               Wrap(
                                 spacing: 18.w,
                                 runSpacing: 18.h,
                                 children: [
                                   for (final (value, label) in [
-                                    (null, 'Je ne sais pas'),
+                                    (null, context.l10n.commonDontKnow),
                                     ...EntranceAccess.all,
                                   ])
                                     _choiceChip(
@@ -2122,7 +2090,7 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
                               ),
                               _gap(),
                               _questionLabel(
-                                  'Des toilettes pour les clients ?'),
+                                  context.l10n.placeToiletsQuestion),
                               _yesNoChips(_hasToilets, (v) {
                                 _hasToilets = v;
                                 // No toilets, so none fit for wheelchairs
@@ -2135,7 +2103,7 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
                                       CrossAxisAlignment.stretch,
                                   children: [
                                     _gap(),
-                                    _questionLabel('Toilettes adaptées PMR ?'),
+                                    _questionLabel(context.l10n.placeAccessibleToiletsQuestion),
                                     _yesNoChips(_hasAccessibleToilets, (v) {
                                       _hasAccessibleToilets = v;
                                       if (v == true) _hasToilets = true;
@@ -2146,8 +2114,7 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
                               _gap(),
                               AppTextField(
                                 controller: _accessibilityNote,
-                                hintText: 'Remarque (ex : porte étroite, une '
-                                    'marche pour les toilettes, bouton accès)',
+                                hintText: context.l10n.placeAccessHint,
                                 textCapitalization:
                                     TextCapitalization.sentences,
                                 minLines: 1,
@@ -2159,17 +2126,17 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
                           ),
                         ),
                         _section(
-                          'Contact',
+                          context.l10n.placeContact,
                           isRequired: _contactRequired,
                           subtitle: !_withStorefront
-                              ? 'Au moins un moyen de commander'
+                              ? context.l10n.placeContactOrder
                               : _contactRequired
-                                  ? 'Au moins un contact'
-                                  : 'Facultatif',
+                                  ? context.l10n.placeContactOne
+                                  : context.l10n.commonOptional,
                           [
                             AppTextField(
                               controller: _phone,
-                              hintText: 'Téléphone',
+                              hintText: context.l10n.formPhone,
                               keyboardType: TextInputType.phone,
                               // Digits and the usual separators, nothing else
                               // (the phone keyboard alone lets letters through)
@@ -2183,21 +2150,21 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
                             _gap(),
                             AppTextField(
                               controller: _website,
-                              hintText: 'Site web',
+                              hintText: context.l10n.formWebsite,
                               keyboardType: TextInputType.url,
                               enabled: !_isSubmitting,
                             ),
                             _gap(),
                             AppTextField(
                               controller: _facebook,
-                              hintText: 'Facebook (lien ou nom de la page)',
+                              hintText: context.l10n.formFacebook,
                               keyboardType: TextInputType.url,
                               enabled: !_isSubmitting,
                             ),
                             _gap(),
                             AppTextField(
                               controller: _instagram,
-                              hintText: 'Instagram (ex. @govegan)',
+                              hintText: context.l10n.formInstagram,
                               enabled: !_isSubmitting,
                             ),
                           ],
@@ -2205,27 +2172,21 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
                         if (_isSuggestion) ...[
                           if (_removablePhotos.isNotEmpty)
                             _section(
-                              'Photos à retirer',
-                              subtitle: 'Touchez les photos qui ne sont plus à '
-                                  'jour (ancien menu...) pour les marquer. '
-                                  'Elles seront retirées à l\'envoi, après '
-                                  'validation. Pour en ajouter, passez par '
-                                  'l\'onglet Photos.',
+                              context.l10n.placePhotosToRemove,
+                              subtitle: context.l10n.placePhotosToRemoveDetail,
                               [_buildRemovablePhotos()],
                             ),
                           if (_removablePhotos.length > 1)
                             _section(
-                              'Photo principale',
-                              subtitle: 'Celle affichée en haut de la fiche '
-                                  '(★). Touchez-en une autre pour la proposer.',
+                              context.l10n.placeMainPhoto,
+                              subtitle: context.l10n.placeMainPhotoSuggest,
                               [_buildFeaturedPicker()],
                             ),
-                          _section('Commentaire', subtitle: 'Facultatif', [
+                          _section(context.l10n.placeComment, subtitle: context.l10n.commonOptional, [
                             AppTextField(
                               controller: _comment,
                               hintText:
-                                  'Ex : horaires d\'hiver affichés sur la '
-                                  'porte',
+                                  context.l10n.placeCommentHint,
                               textCapitalization: TextCapitalization.sentences,
                               minLines: 2,
                               maxLines: 5,
@@ -2236,28 +2197,24 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
                         ] else ...[
                           if (_isEdit && _removablePhotos.isNotEmpty)
                             _section(
-                              'Vos photos',
-                              subtitle: 'Touchez les photos à supprimer pour '
-                                  'les marquer.',
+                              context.l10n.placeYourPhotos,
+                              subtitle: context.l10n.placeYourPhotosDetail,
                               [_buildRemovablePhotos()],
                             ),
                           if (_isEdit && _keptPhotos.length > 1)
                             _section(
-                              'Photo principale',
-                              subtitle: 'Celle affichée en haut de la fiche '
-                                  '(★). Touchez-en une autre pour la choisir.',
+                              context.l10n.placeMainPhoto,
+                              subtitle: context.l10n.placeMainPhotoChoose,
                               [_buildFeaturedPicker()],
                             ),
                           if (!_hasNoMenu)
                             _section(
                               _isEdit
-                                  ? 'Ajouter des photos du menu'
-                                  : 'Photos du menu',
+                                  ? context.l10n.placeAddMenuPhotos
+                                  : context.l10n.placeMenuPhotos,
                               subtitle: _veganStatus == VeganStatus.veganOptions
-                                  ? 'Fortement conseillé : elles prouvent l\'option '
-                                      'végane à la validation. Pas de captures '
-                                      'd\'écran.'
-                                  : 'Facultatif mais très apprécié. Pas de captures d\'écran.',
+                                  ? context.l10n.placeMenuPhotosNeeded
+                                  : context.l10n.placeMenuPhotosDetail,
                               [
                                 PickedPhotosRow(
                                   photos: _menuPhotos,
@@ -2274,15 +2231,11 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
                             final picksMain = !_isEdit || _keptPhotos.isEmpty;
                             return _section(
                               _isEdit
-                                  ? 'Ajouter des photos du lieu et des plats'
-                                  : 'Photos du lieu et des plats',
+                                  ? context.l10n.placeAddPlacePhotos
+                                  : context.l10n.placePlacePhotos,
                               subtitle: picksMain && _placePhotos.length > 1
-                                  ? 'Facultatif. Touchez une photo pour en faire '
-                                      'la photo principale (★). Pas de captures '
-                                      'd\'écran.'
-                                  : 'Facultatif mais très recommandé (merci 💚). '
-                                      'Vos propres photos, pas de captures '
-                                      'd\'écran.',
+                                  ? context.l10n.placePlacePhotosDetail
+                                  : context.l10n.placePlacePhotosNew,
                               [
                                 PickedPhotosRow(
                                   photos: _placePhotos,
@@ -2325,10 +2278,10 @@ class _CreateRestaurantPageState extends State<CreateRestaurantPage>
                         listenable: _requiredFields,
                         builder: (context, _) => AppButton(
                           label: _isEdit
-                              ? 'Enregistrer'
+                              ? context.l10n.commonSave
                               : _isSuggestion
-                                  ? 'Envoyer la proposition'
-                                  : 'Envoyer',
+                                  ? context.l10n.placeSendSuggestion
+                                  : context.l10n.commonSend,
                           backgroundColor: primary,
                           isLoading: _isSubmitting,
                           onPressed: _requiredFilled ? _submit : null,

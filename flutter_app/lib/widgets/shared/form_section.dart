@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../themes/app_colors.dart';
 import '../../themes/app_spacing.dart';
 import '../../themes/app_text_styles.dart';
@@ -34,10 +35,10 @@ class FormSection extends StatelessWidget {
               TextSpan(children: [
                 TextSpan(text: title),
                 if (isRequired)
-                  const TextSpan(
+                  TextSpan(
                     text: ' *',
-                    semanticsLabel: ', obligatoire',
-                    style: TextStyle(color: kSemanticError),
+                    semanticsLabel: context.l10n.formRequiredSpoken,
+                    style: const TextStyle(color: kSemanticError),
                   ),
               ]),
               style: AppTextStyles.baloo22,

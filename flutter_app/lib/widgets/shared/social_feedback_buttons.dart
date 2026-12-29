@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'dart:io' show Platform;
+import '../../l10n/l10n.dart';
 import '../../themes/app_colors.dart';
 import '../../themes/app_shapes.dart';
 
@@ -46,7 +47,7 @@ class SocialFeedbackButtons extends StatelessWidget {
               SizedBox(width: 16.w),
               Flexible(
                 child: Text(
-                  'Suivez-nous sur Instagram',
+                  context.l10n.settingsInstagram,
                   style: TextStyle(
                     fontSize: 44.sp,
                     fontWeight: FontWeight.w600,
@@ -78,7 +79,7 @@ class SocialFeedbackButtons extends StatelessWidget {
               SizedBox(width: 16.w),
               Flexible(
                 child: Text(
-                  'Notez l\'application',
+                  context.l10n.settingsRate,
                   style: TextStyle(
                     fontSize: 44.sp,
                     fontWeight: FontWeight.w600,
@@ -122,8 +123,8 @@ class SocialFeedbackButtons extends StatelessWidget {
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Impossible d\'ouvrir Instagram'),
+          SnackBar(
+            content: Text(context.l10n.settingsInstagramFailed),
             backgroundColor: kSemanticError,
           ),
         );
@@ -153,8 +154,8 @@ class SocialFeedbackButtons extends StatelessWidget {
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Impossible d\'ouvrir le store'),
+          SnackBar(
+            content: Text(context.l10n.settingsRateFailed),
             backgroundColor: kSemanticError,
           ),
         );

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../models/restaurants/restaurant.dart';
 import '../../models/restaurants/restaurant_review.dart';
 import '../../services/restaurant_api_service.dart';
@@ -22,7 +23,7 @@ class AuthorRatingPill extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: onTap != null,
-      label: 'Note de l\'auteur : $rating sur 5',
+      label: context.l10n.authorRatingSpoken(rating.toString()),
       child: GestureDetector(
         onTap: onTap,
         child: Container(
@@ -90,7 +91,7 @@ class _AuthorReviewSheetState extends State<_AuthorReviewSheet> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(author == null ? 'Votre avis' : 'L\'avis de $author',
+                Text(author == null ? context.l10n.authorYours : context.l10n.authorReview(author),
                     style: AppTextStyles.baloo22),
                 Text(widget.restaurant.name,
                     maxLines: 1,
@@ -115,7 +116,7 @@ class _AuthorReviewSheetState extends State<_AuthorReviewSheet> {
                   padding: EdgeInsets.symmetric(vertical: 60.h),
                   child: Center(
                     child: Text(
-                      'Impossible de charger l\'avis, réessayez.',
+                      context.l10n.authorReviewFailed,
                       style: AppTextStyles.bodyRegular15
                           .copyWith(color: kSemanticError),
                     ),

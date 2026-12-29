@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../models/restaurants/restaurant.dart';
 import '../../themes/app_colors.dart';
 import '../../themes/app_shapes.dart';
@@ -97,14 +98,14 @@ class RestaurantPin extends StatelessWidget {
           {double? rating, bool dimmed = false}) =>
       [
         restaurant.name,
-        restaurant.isFullyVegan ? '100 % végane' : 'options véganes',
-        if (rating != null) 'noté ${formatRatingAverage(rating)} sur 5',
+        restaurant.isFullyVegan ? l10n.placeFullyVegan : l10n.pinOptions,
+        if (rating != null) l10n.pinRating(formatRatingAverage(rating)),
         if (restaurant.isPermanentlyClosed)
-          'fermé définitivement'
+          l10n.pinClosedForGood
         else if (restaurant.isClosedNow)
-          'fermé',
-        if (!restaurant.validated) 'en attente de validation',
-        if (dimmed) "pas à cet endroit aujourd'hui",
+          l10n.openClosed,
+        if (!restaurant.validated) l10n.pinPending,
+        if (dimmed) l10n.pinNotToday,
       ].join(', ');
 
   @override

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../models/restaurants/restaurant.dart';
 import '../../services/geocoding_service.dart';
 import '../../themes/app_colors.dart';
@@ -159,18 +160,15 @@ class _StopEditorPageState extends State<StopEditorPage> {
   Future<void> _save() async {
     final hours = _daysVary ? <OpeningSlot>[] : _hours;
     if (!_daysVary && hours.isEmpty) {
-      setState(() => _error = 'Ajoutez ses horaires ici, ou cochez « Jours '
-          'variables ».');
+      setState(() => _error = context.l10n.stopNeedHours);
       return;
     }
     if (OpeningSlot.anyOverlap([...widget.otherSlots, ...hours])) {
-      setState(() => _error = 'Ces horaires chevauchent ceux d\'un autre '
-          'emplacement.');
+      setState(() => _error = context.l10n.stopOverlap);
       return;
     }
     if (_position == null && _addressQuery.isEmpty) {
-      setState(() => _error = 'Indiquez l\'adresse ou placez l\'emplacement '
-          'sur la carte.');
+      setState(() => _error = context.l10n.stopNeedAddress);
       return;
     }
     setState(() {
@@ -183,8 +181,7 @@ class _StopEditorPageState extends State<StopEditorPage> {
     if (position == null) {
       setState(() {
         _isSaving = false;
-        _error = 'Adresse introuvable : choisissez une suggestion ou placez '
-            'l\'emplacement sur la carte.';
+        _error = context.l10n.stopNoAddress;
       });
       return;
     }
@@ -236,10 +233,10 @@ class _StopEditorPageState extends State<StopEditorPage> {
     final primary = Theme.of(context).colorScheme.primary;
     final hasPosition = _position != null;
     final label = !hasPosition
-        ? 'La position sera trouvée à partir de l\'adresse'
+        ? context.l10n.pinFromAddress
         : _positionFromPin
-            ? 'Position placée sur la carte'
-            : 'Position trouvée depuis l\'adresse';
+            ? context.l10n.pinPlaced
+            : context.l10n.pinFound;
     return Row(
       children: [
         Icon(
@@ -256,7 +253,7 @@ class _StopEditorPageState extends State<StopEditorPage> {
         TextButton.icon(
           onPressed: _isSaving ? null : _pickOnMap,
           icon: const Icon(Icons.map_outlined),
-          label: Text(hasPosition ? 'Ajuster' : 'Placer sur la carte'),
+          label: Text(hasPosition ? context.l10n.pinAdjust : context.l10n.pinPlace),
         ),
       ],
     );
@@ -270,7 +267,7 @@ class _StopEditorPageState extends State<StopEditorPage> {
         backgroundColor: Colors.transparent,
         appBar: AppBar(
           title: Text(
-              widget.stop == null ? 'Nouvel emplacement' : 'Emplacement',
+              widget.stop == null ? context.l10n.stopNew : context.l10n.stopName,
               style: AppTextStyles.baloo22
                   .copyWith(fontWeight: const FontWeight(500))),
           centerTitle: true,
@@ -287,10 +284,10 @@ class _StopEditorPageState extends State<StopEditorPage> {
                   padding: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 0,
                       AppSpacing.pageHorizontal, 48.h),
                   children: [
-                    _section('Où ?', [
+                    _section(context.l10n.stopWhereTitle, [
                       AppTextField(
                         controller: _label,
-                        hintText: 'Nom du lieu (ex : Marché de Wazemmes)',
+                        hintText: context.l10n.stopNameHint,
                         textCapitalization: TextCapitalization.sentences,
                         maxLength: 100,
                         enabled: !_isSaving,
@@ -298,7 +295,7 @@ class _StopEditorPageState extends State<StopEditorPage> {
                       _gap(),
                       AppTextField(
                         controller: _address,
-                        hintText: 'Adresse',
+                        hintText: context.l10n.formAddress,
                         textCapitalization: TextCapitalization.sentences,
                         enabled: !_isSaving,
                         suffixIcon: Icon(Icons.search, color: Colors.grey[500]),
@@ -307,7 +304,7 @@ class _StopEditorPageState extends State<StopEditorPage> {
                       _gap(),
                       AppTextField(
                         controller: _city,
-                        hintText: 'Ville',
+                        hintText: context.l10n.formCity,
                         textCapitalization: TextCapitalization.words,
                         enabled: !_isSaving,
                       ),
@@ -315,9 +312,8 @@ class _StopEditorPageState extends State<StopEditorPage> {
                       _buildPositionRow(),
                     ]),
                     _section(
-                      'Quand ?',
-                      subtitle: 'Les jours et horaires où il est à cet '
-                          'emplacement.',
+                      context.l10n.stopWhen,
+                      subtitle: context.l10n.stopWhenDetail,
                       [
                         CheckboxListTile(
                           contentPadding: EdgeInsets.zero,
@@ -325,10 +321,10 @@ class _StopEditorPageState extends State<StopEditorPage> {
                           onChanged: _isSaving
                               ? null
                               : (v) => setState(() => _daysVary = v ?? false),
-                          title: Text('Jours variables',
+                          title: Text(context.l10n.stopVaries,
                               style: AppTextStyles.bodyRegular15),
                           subtitle: Text(
-                            'Il y vient régulièrement, mais pas à jour fixe.',
+                            context.l10n.stopVariesDetail,
                             style: AppTextStyles.bodyRegular13
                                 .copyWith(color: Colors.grey[600]),
                           ),
@@ -346,8 +342,8 @@ class _StopEditorPageState extends State<StopEditorPage> {
                         AppTextField(
                           controller: _note,
                           hintText: _daysVary
-                              ? 'Quand y vient-il ? (ex : un samedi sur deux)'
-                              : 'Précision (facultatif, ex : sauf en août)',
+                              ? context.l10n.stopVariesHint
+                              : context.l10n.stopNote,
                           textCapitalization: TextCapitalization.sentences,
                           maxLength: 200,
                           enabled: !_isSaving,
@@ -368,7 +364,7 @@ class _StopEditorPageState extends State<StopEditorPage> {
                       SizedBox(height: 18.h),
                     ],
                     AppButton(
-                      label: 'Valider l\'emplacement',
+                      label: context.l10n.stopConfirm,
                       backgroundColor: primary,
                       isLoading: _isSaving,
                       onPressed: _save,

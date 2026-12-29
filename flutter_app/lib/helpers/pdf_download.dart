@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 
 import '../themes/app_colors.dart';
 import '../widgets/shared/icon_snack_bar.dart';
@@ -42,9 +43,9 @@ void _showSaved(BuildContext context, String uri) {
     ..hideCurrentSnackBar()
     ..showSnackBar(iconSnackBar(
       icon: Icons.download_done,
-      message: 'PDF enregistré dans Téléchargements',
+      message: l10n.pdfSaved,
       color: kSemanticSuccess,
-      actionLabel: 'Ouvrir',
+      actionLabel: l10n.commonOpen,
       duration: const Duration(seconds: 6),
       onAction: () async {
         messenger.hideCurrentSnackBar();
@@ -52,8 +53,8 @@ void _showSaved(BuildContext context, String uri) {
                 'openUri', {'uri': uri, 'mimeType': 'application/pdf'}) ??
             false;
         if (!opened) {
-          messenger.showSnackBar(const SnackBar(
-            content: Text('Aucune application pour ouvrir le PDF.'),
+          messenger.showSnackBar(SnackBar(
+            content: Text(l10n.pdfNoApp),
           ));
         }
       },

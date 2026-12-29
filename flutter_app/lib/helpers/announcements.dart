@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:vegan_app/helpers/preference_helper.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import 'package:vegan_app/pages/app_pages/home.dart';
 import 'package:vegan_app/services/subscription_service.dart';
 import 'package:vegan_app/services/veganuary_launch.dart';
@@ -12,19 +13,17 @@ import 'package:vegan_app/widgets/shared/announcement_sheet.dart';
 List<Announcement> appAnnouncements({MyHomePageState? home}) => [
       Announcement(
         id: 'map_places',
-        badge: 'Nouveau',
-        title: 'Les lieux véganes sont sur la carte !',
-        message: 'Restaurants, cafés, boulangeries, glaciers… trouvez où '
-            'manger végane près de chez vous ou en voyage.',
+        badge: l10n.newsNew,
+        title: l10n.newsPlacesTitle,
+        message: l10n.newsPlacesMessage,
         image: 'lib/assets/images/characters/avocado.webp',
-        features: const [
-          'Lieux 100 % véganes et lieux avec options véganes bien identifiés',
-          'Notes, avis et photos de la communauté',
-          'Sauvegardez vos lieux préférés et partagez-les',
+        features: [
+          l10n.newsPlacesFeature1,
+          l10n.newsPlacesFeature2,
+          l10n.newsPlacesFeature3,
         ],
-        note: 'Sur la carte, passez sur « Lieux » en bas de l\'écran. Un lieu '
-            'manque ? Ajoutez-le avec le bouton +.',
-        primaryLabel: 'Voir les lieux',
+        note: l10n.newsPlacesNote,
+        primaryLabel: l10n.newsPlacesButton,
         onPrimary: home == null
             ? null
             : () async {
@@ -34,25 +33,23 @@ List<Announcement> appAnnouncements({MyHomePageState? home}) => [
       ),
       Announcement(
         id: 'veganuary_course',
-        badge: VeganuaryLaunch.isOpen.value ? 'Nouveau' : 'Bientôt',
-        title: 'Le Parcours 321 Vegan',
+        badge: VeganuaryLaunch.isOpen.value ? l10n.newsNew : l10n.newsSoon,
+        title: l10n.newsCourseTitle,
         message: VeganuaryLaunch.isOpen.value
-            ? "31 jours pour trouver les réponses aux questions qu'on se pose "
-                'sur le véganisme.'
-            : 'Dès le ${VeganuaryLaunch.opensAtLabel}, 31 jours pour trouver '
-                "les réponses aux questions qu'on se pose sur le véganisme.",
+            ? l10n.newsCourseMessage
+            : l10n.newsCourseMessageSoon(VeganuaryLaunch.opensAtText),
         image: 'lib/assets/images/characters/watermelon.webp',
-        features: const [
-          'Chaque jour, une info et une idée reçue démontée',
-          'Des recettes à tester, à garder en PDF',
-          'Un certificat à la fin des 31 jours',
+        features: [
+          l10n.newsCourseFeature1,
+          l10n.newsCourseFeature2,
+          l10n.newsCourseFeature3,
         ],
         note: VeganuaryLaunch.isOpen.value
             ? null
-            : "Activez le rappel sur la page du parcours pour être "
-                "prévenu·e dès l'ouverture.",
-        primaryLabel: VeganuaryLaunch.isOpen.value ? 'Commencer' : 'Découvrir',
+            : l10n.newsCourseNote,
+        primaryLabel: VeganuaryLaunch.isOpen.value ? l10n.newsCourseStart : l10n.newsCourseDiscover,
         onPrimary: home?.goToVeganuaryTab,
+        shouldShow: () async => !VeganuaryLaunch.awaitsTranslation,
       ),
     ];
 

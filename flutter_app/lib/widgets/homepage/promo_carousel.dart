@@ -3,6 +3,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:vegan_app/l10n/l10n.dart';
+import 'package:vegan_app/services/language_service.dart';
 import 'package:vegan_app/widgets/b12/b12_reminder_settings_modal.dart';
 import '../../models/seasonal_theme.dart';
 import '../../pages/app_pages/Partners/partners_page.dart';
@@ -33,7 +35,8 @@ class PromoSlide {
   /// takes precedence over [page] and [url].
   final void Function(BuildContext context)? onTap;
 
-  final String buttonLabel;
+  /// "Voir plus" when null.
+  final String? buttonLabel;
 
   /// Falls back to a generic icon-in-circle placeholder when null.
   final String? image;
@@ -42,14 +45,14 @@ class PromoSlide {
   /// the slide is dropped (e.g. the B12 slide once a reminder is set up).
   final Future<bool> Function()? hidden;
 
-  const PromoSlide({
+  PromoSlide({
     required this.title,
     required this.subtitle,
     this.url,
     this.page,
     this.pageIsBottomSheet = false,
     this.onTap,
-    this.buttonLabel = 'Voir plus',
+    this.buttonLabel,
     this.image,
     this.hidden,
   });
@@ -58,36 +61,37 @@ class PromoSlide {
 /// Static content until the real news source is wired. A getter: read when
 /// the carousel mounts, for the course's state at that time.
 List<PromoSlide> get _promoSlides => [
-  const PromoSlide(
-    title: 'Parcours 321 Vegan',
-    subtitle: '31 jours de contenus sur le véganisme. RDV le premier janvier !',
+  PromoSlide(
+    title: l10n.courseName,
+    subtitle: l10n.promoCourse,
+    hidden: () async => VeganuaryLaunch.awaitsTranslation,
     image: 'lib/assets/images/characters/avocado.webp',
   ),
   PromoSlide(
-    title: 'Nouvelle carte',
-    subtitle: 'Avec les restaurants !',
+    title: l10n.promoMapTitle,
+    subtitle: l10n.promoMap,
     image: 'lib/assets/images/stat-cards/co2.webp',
     onTap: (context) => MyHomePage.of(context)?.goToMapTab(),
-    buttonLabel: 'Voir la carte',
+    buttonLabel: l10n.promoMapButton,
   ),
   PromoSlide(
-      title: 'Partenaires',
-      subtitle: 'Profitez de nouvelles réductions !',
+      title: l10n.partnersTitle,
+      subtitle: l10n.promoPartners,
       image: 'lib/assets/images/characters/tomatoes.webp',
       page: () => const PartnersPage(),
-      buttonLabel: "Je veux voir !"),
+      buttonLabel: l10n.promoPartnersButton),
   PromoSlide(
-    title: 'Rappel B12',
-    subtitle: 'Configurez un rappel pour votre B12.',
+    title: l10n.promoB12Title,
+    subtitle: l10n.promoB12,
     page: () => const B12ReminderSettingsModal(),
     pageIsBottomSheet: true,
     image: 'lib/assets/images/characters/avocado.webp',
-    buttonLabel: "Configurer maintenant",
+    buttonLabel: l10n.promoB12Button,
     hidden: () async => (await B12ReminderService.getSettings()).enabled,
   ),
-  const PromoSlide(
-    title: 'Merci !',
-    subtitle: 'L\'appli grandit et vous êtes de plus en plus nombreux·ses.',
+  PromoSlide(
+    title: l10n.shopThanks,
+    subtitle: l10n.promoThanks,
     image: 'lib/assets/images/characters/radish.webp',
   ),
 ];
@@ -122,6 +126,7 @@ class _PromoCarouselState extends State<PromoCarousel> {
   void initState() {
     super.initState();
     _resolveSlides();
+    LanguageService.locale.addListener(_resolveSlides);
   }
 
   Future<void> _resolveSlides() async {
@@ -159,6 +164,7 @@ class _PromoCarouselState extends State<PromoCarousel> {
   @override
   void dispose() {
     // _autoScrollTimer?.cancel();
+    LanguageService.locale.removeListener(_resolveSlides);
     _controller.dispose();
     super.dispose();
   }
@@ -255,8 +261,8 @@ class _PromoCard extends StatelessWidget {
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Impossible d\'ouvrir le lien'),
+        SnackBar(
+          content: Text(l10n.linkFailed),
           backgroundColor: kSemanticError,
         ),
       );
@@ -322,7 +328,7 @@ class _PromoCard extends StatelessWidget {
                       shape: const StadiumBorder(),
                     ),
                     child: Text(
-                      slide.buttonLabel,
+                      slide.buttonLabel ?? l10n.commonSeeMore,
                       style: TextStyle(
                           fontSize: 40.sp, fontWeight: FontWeight.w600),
                     ),

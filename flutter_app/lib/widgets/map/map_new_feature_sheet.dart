@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../themes/app_colors.dart';
 import '../../themes/app_text_styles.dart';
 import '../shared/app_button.dart';
@@ -10,27 +11,26 @@ import '../shared/tap_area.dart';
 /// What [MapNewFeatureSheet] pops with, for the map to carry it out.
 enum MapNewFeatureAction { addPlace, openSelections }
 
-const _ways = [
+List<(IconData, String, MapNewFeatureAction?)> get _ways => [
   (
     Icons.add_location_alt_outlined,
-    'Ajoutez les lieux que vous connaissez',
+    l10n.mapNew1,
     null
   ),
   (
     Icons.add_a_photo_outlined,
-    'Partagez des photos du lieu et des plats',
+    l10n.mapNew2,
     null
   ),
   (
     Icons.edit_outlined,
-    'Proposez une modification depuis la fiche d\'un lieu',
+    l10n.mapNew3,
     null
   ),
-  (Icons.star_border, 'Mettez des avis sur les restaurants', null),
+  (Icons.star_border, l10n.mapNew4, null),
   (
     Icons.bookmark_border,
-    'Créez des sélections publiques pour partager vos lieux préférés avec '
-        'la communauté',
+    l10n.mapNew5,
     MapNewFeatureAction.openSelections,
   ),
 ];
@@ -60,16 +60,14 @@ class MapNewFeatureSheet extends StatelessWidget {
             SizedBox(height: 36.h),
             Center(
               child: Text(
-                'Une carte toute neuve !',
+                context.l10n.mapNewTitle,
                 style: AppTextStyles.baloo26,
                 textAlign: TextAlign.center,
               ),
             ),
             SizedBox(height: 24.h),
             Text(
-              'La carte des restaurants vient d\'arriver : il y a encore peu '
-              'de lieux et d\'informations. Elle va grandir grâce à vous, '
-              'toute contribution est la bienvenue !',
+              context.l10n.mapNewMessage,
               textAlign: TextAlign.center,
               style:
                   AppTextStyles.bodyRegular15.copyWith(color: Colors.grey[600]),
@@ -105,16 +103,14 @@ class MapNewFeatureSheet extends StatelessWidget {
               SizedBox(height: 30.h),
             ],
             SizedBox(height: 18.h),
-            const InfoBox(
-              text: 'Plus vous renseignez d\'infos en créant un lieu '
-                  '(horaires, contact, photos, options…), plus vous nous '
-                  'aidez !',
+            InfoBox(
+              text: context.l10n.mapNewTip,
             ),
             SizedBox(height: 48.h),
             SizedBox(
               width: double.infinity,
               child: AppButton(
-                label: 'Ajouter un lieu',
+                label: context.l10n.placeAdd,
                 icon: Icons.add_location_alt_outlined,
                 backgroundColor: primary,
                 onPressed: () =>
@@ -125,7 +121,7 @@ class MapNewFeatureSheet extends StatelessWidget {
             SizedBox(
               width: double.infinity,
               child: AppButton(
-                label: 'Compris',
+                label: context.l10n.commonUnderstood,
                 backgroundColor: Colors.white,
                 foregroundColor: Colors.grey[700]!,
                 borderColor: kBorderDefault,

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../helpers/theme_helper.dart';
 import '../../models/seasonal_theme.dart';
 import '../../services/analytics_service.dart';
@@ -90,17 +91,17 @@ class SeasonalThemeSheet extends StatelessWidget {
   const SeasonalThemeSheet({super.key, required this.theme});
 
   String get _title => switch (theme.season) {
-        Season.spring => 'Le printemps est là !',
-        Season.summer => "L'été est là !",
-        Season.autumn => "L'automne est là !",
-        _ => "L'hiver est là !",
+        Season.spring => l10n.seasonSpring,
+        Season.summer => l10n.seasonSummer,
+        Season.autumn => l10n.seasonAutumn,
+        _ => l10n.seasonWinter,
       };
 
   String get _particles => switch (theme.season) {
-        Season.spring => 'des fleurs qui virevoltent',
-        Season.summer => 'des fruits qui flottent',
-        Season.autumn => 'des feuilles qui tombent',
-        _ => 'de la neige qui tombe',
+        Season.spring => l10n.seasonSpringDetail,
+        Season.summer => l10n.seasonSummerDetail,
+        Season.autumn => l10n.seasonAutumnDetail,
+        _ => l10n.seasonWinterDetail,
       };
 
   String _drawing(String name) =>
@@ -144,9 +145,7 @@ class SeasonalThemeSheet extends StatelessWidget {
               ),
               SizedBox(height: 16.h),
               Text(
-                "Passez l'app aux couleurs de la saison avec le thème "
-                '${theme.name} : $_particles et des dessins de saison sur '
-                "l'accueil.",
+                context.l10n.seasonMessage(theme.label(context.l10n), _particles),
                 style: AppTextStyles.bodyRegular15.copyWith(
                   color: Colors.grey[700],
                   height: 1.4,
@@ -162,7 +161,7 @@ class SeasonalThemeSheet extends StatelessWidget {
                     SizedBox(width: 12.w),
                     Flexible(
                       child: Text(
-                        "Inclus dans l'abonnement, qui fait vivre 321 Vegan",
+                        context.l10n.seasonPremium,
                         style: AppTextStyles.bodyMedium13
                             .copyWith(color: Colors.grey[700]),
                       ),
@@ -175,7 +174,7 @@ class SeasonalThemeSheet extends StatelessWidget {
                 children: [
                   Expanded(
                     child: AppButton(
-                      label: 'Plus tard',
+                      label: context.l10n.commonLater,
                       backgroundColor: Colors.white,
                       foregroundColor: Colors.grey[700]!,
                       borderColor: kBorderDefault,
@@ -187,8 +186,8 @@ class SeasonalThemeSheet extends StatelessWidget {
                     flex: 2,
                     child: AppButton(
                       label: isSubscribed
-                          ? 'Passer au thème ${theme.name}'
-                          : 'Voir le thème ${theme.name}',
+                          ? context.l10n.seasonApply(theme.label(context.l10n))
+                          : context.l10n.seasonSee(theme.label(context.l10n)),
                       backgroundColor: theme.primaryColor,
                       onPressed: () => Navigator.of(context).pop(true),
                     ),

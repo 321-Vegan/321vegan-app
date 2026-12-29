@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../helpers/time_counter/time_counter.dart';
 import '../../themes/app_colors.dart';
 import '../../themes/app_shapes.dart';
@@ -49,7 +50,7 @@ class _VeganCounterState extends State<VeganCounter> {
     super.dispose();
   }
 
-  static const _units = ['ans', 'mois', 'jours', 'heures', 'min'];
+  static List<String> get _units => [l10n.unitYears, l10n.unitMonths, l10n.unitDays, l10n.unitHours, l10n.unitMinutes];
 
   @override
   Widget build(BuildContext context) {
@@ -63,7 +64,7 @@ class _VeganCounterState extends State<VeganCounter> {
 
     // One sentence for screen readers, instead of the digits one by one
     return Semantics(
-      label: 'Végane depuis ${_breakdown.spoken}',
+      label: l10n.homeVeganForSpoken(_breakdown.spoken),
       excludeSemantics: true,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,

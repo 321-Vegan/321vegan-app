@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../models/badge.dart' as app_badge;
 import '../models/user.dart';
 import '../widgets/badges/badge_unlock_modal.dart';
@@ -121,7 +122,7 @@ class BadgeService {
       builder: (context) => BadgeUnlockModal(
         badges: [badge],
         courseWeeks: weeksDone,
-        title: weeksDone > 1 ? 'Votre badge évolue !' : null,
+        title: weeksDone > 1 ? context.l10n.badgeEvolves : null,
       ),
     );
   }

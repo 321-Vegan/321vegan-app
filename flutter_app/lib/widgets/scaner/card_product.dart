@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:vegan_app/helpers/helper.dart';
+import 'package:vegan_app/helpers/problem_labels.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import 'package:vegan_app/models/scan_result.dart';
+import 'package:vegan_app/services/language_service.dart';
 import 'package:vegan_app/themes/app_colors.dart';
 import 'package:vegan_app/widgets/scaner/scan_result_card.dart';
 
@@ -19,12 +22,9 @@ class RejectedProductInfoCard extends StatelessWidget {
     final brand = productInfo.brand;
 
     return ScanResultCard(
-      name: Helper.truncate(
-        productInfo.name.isNotEmpty ? productInfo.name : 'Produit inconnu',
-        45,
-      ),
+      name: Helper.truncate(productInfo.name, 45),
       brand: (() {
-        if (brand.isEmpty) return 'Marque inconnue';
+        if (brand.isEmpty) return '';
         var formatted = '${brand[0].toUpperCase()}${brand.substring(1)}';
         if (formatted.length > 30) formatted = '${formatted.substring(0, 30)}...';
         return formatted;
@@ -37,10 +37,12 @@ class RejectedProductInfoCard extends StatelessWidget {
         color: kSemanticError,
         colorBlendMode: BlendMode.srcIn,
       ),
-      statusLabel: 'Non-végane',
-      statusDetail: reason,
+      statusLabel: context.l10n.statusNotVegan,
+      statusDetail: reason == null
+          ? null
+          : problemLabel(reason, english: LanguageService.isEnglish),
       brandAnswer: productInfo.brandAnswer,
-      spokenNotes: ScanResultCard.warningsOf(productInfo),
+      spokenNotes: ScanResultCard.warningsOf(context.l10n, productInfo),
     );
   }
 }

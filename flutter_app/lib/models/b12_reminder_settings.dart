@@ -1,3 +1,7 @@
+import 'package:vegan_app/services/language_service.dart';
+import 'package:vegan_app/helpers/week_days.dart';
+import 'package:vegan_app/l10n/l10n.dart';
+
 enum ReminderFrequency {
   daily,
   weekly,
@@ -53,9 +57,8 @@ class B12ReminderSettings {
       hour: json['hour'] ?? 9,
       minute: json['minute'] ?? 0,
       dayOfWeek: json['dayOfWeek'],
-      daysOfWeek: (json['daysOfWeek'] as List<dynamic>?)
-          ?.map((e) => e as int)
-          .toList(),
+      daysOfWeek:
+          (json['daysOfWeek'] as List<dynamic>?)?.map((e) => e as int).toList(),
       biweeklyStartDate: json['biweeklyStartDate'] != null
           ? DateTime.fromMillisecondsSinceEpoch(json['biweeklyStartDate'])
           : null,
@@ -65,54 +68,36 @@ class B12ReminderSettings {
 
   // Get a user-friendly description of the reminder
   String getDescription() {
-    if (!enabled) return 'Désactivé';
+    if (!enabled) return l10n.b12Off;
 
     final timeStr =
         '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
 
     switch (frequency) {
       case ReminderFrequency.daily:
-        return 'Tous les jours à $timeStr';
+        return l10n.b12SummaryDaily(timeStr);
       case ReminderFrequency.weekly:
         final dayName = _getDayName(dayOfWeek ?? 1);
-        return 'Chaque $dayName à $timeStr';
+        return l10n.b12SummaryWeekly(dayName, timeStr);
       case ReminderFrequency.twiceWeekly:
         if (daysOfWeek != null && daysOfWeek!.length == 2) {
           final sorted = List<int>.from(daysOfWeek!)..sort();
           final day1 = _getDayName(sorted[0]);
           final day2 = _getDayName(sorted[1]);
-          return 'Chaque $day1 et $day2 à $timeStr';
+          return l10n.b12SummaryTwice(day1, day2, timeStr);
         }
-        return 'Deux fois par semaine à $timeStr';
+        return l10n.b12SummaryTwiceNoDay(timeStr);
       case ReminderFrequency.biweekly:
         final dayName = _getDayName(dayOfWeek ?? 1);
-        return 'Toutes les deux semaines le $dayName à $timeStr';
+        return l10n.b12SummaryBiweekly(dayName, timeStr);
       case ReminderFrequency.monthly:
         final day = dayOfMonth ?? 1;
-        return 'Le ${day == 1 ? '1er' : '$day'} de chaque mois à $timeStr';
+        return l10n.b12SummaryMonthly(
+            day == 1 && !LanguageService.isEnglish ? '1er' : '$day', timeStr);
     }
   }
 
-  String _getDayName(int day) {
-    switch (day) {
-      case 1:
-        return 'lundi';
-      case 2:
-        return 'mardi';
-      case 3:
-        return 'mercredi';
-      case 4:
-        return 'jeudi';
-      case 5:
-        return 'vendredi';
-      case 6:
-        return 'samedi';
-      case 7:
-        return 'dimanche';
-      default:
-        return 'lundi';
-    }
-  }
+  String _getDayName(int day) => dayName(day - 1);
 
   B12ReminderSettings copyWith({
     bool? enabled,

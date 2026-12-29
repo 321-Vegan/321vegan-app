@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:upgrader/upgrader.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../helpers/theme_helper.dart';
 import '../../models/seasonal_theme.dart';
 import '../../themes/app_shapes.dart';
@@ -60,7 +61,7 @@ class _CustomUpgradeAlertState extends UpgradeAlertState {
         canPop: onCanPop(),
         child: _UpdateDialog(
           key: key,
-          message: message,
+          version: widget.upgrader.currentAppStoreVersion,
           releaseNotes: releaseNotes,
           showLater: canLater,
           onUpdate: () => onUserUpdated(ctx, !isBlocked),
@@ -72,7 +73,7 @@ class _CustomUpgradeAlertState extends UpgradeAlertState {
 }
 
 class _UpdateDialog extends StatelessWidget {
-  final String message;
+  final String? version;
   final String? releaseNotes;
   final bool showLater;
   final VoidCallback onUpdate;
@@ -80,21 +81,15 @@ class _UpdateDialog extends StatelessWidget {
 
   const _UpdateDialog({
     super.key,
-    required this.message,
+    required this.version,
     required this.releaseNotes,
     required this.showLater,
     required this.onUpdate,
     required this.onLater,
   });
 
-  String? _extractVersion() {
-    final match = RegExp(r'La version (\d[\d.]+\d)').firstMatch(message);
-    return match?.group(1);
-  }
-
   @override
   Widget build(BuildContext context) {
-    final version = _extractVersion();
     final hasNotes = releaseNotes != null && releaseNotes!.isNotEmpty;
     final primary = Theme.of(context).colorScheme.primary;
     final season = ThemeHelper.getCurrentSeason();
@@ -121,7 +116,7 @@ class _UpdateDialog extends StatelessWidget {
             ),
             SizedBox(height: 24.h),
             Text(
-              'Mise à jour disponible !',
+              context.l10n.updateTitle,
               style: AppTextStyles.baloo22,
               textAlign: TextAlign.center,
             ),
@@ -154,9 +149,9 @@ class _UpdateDialog extends StatelessWidget {
               ),
               SizedBox(height: 12.h),
             ],
-            const InfoBox(
+            InfoBox(
               text:
-                  'Mettre à jour l\'application permet d\'avoir des données à jour, les correctifs de bugs et les nouvelles fonctionnalités !',
+                  context.l10n.updateMessage,
             ),
             SizedBox(height: 32.h),
             // Full-width primary CTA + text link, not two pills side by
@@ -164,7 +159,7 @@ class _UpdateDialog extends StatelessWidget {
             SizedBox(
               width: double.infinity,
               child: AppButton(
-                label: 'Mettre à jour',
+                label: context.l10n.updateButton,
                 backgroundColor: primary,
                 onPressed: onUpdate,
               ),
@@ -174,7 +169,7 @@ class _UpdateDialog extends StatelessWidget {
               TextButton(
                 onPressed: onLater,
                 child: Text(
-                  'Plus tard',
+                  context.l10n.commonLater,
                   style: AppTextStyles.bodyMedium15.copyWith(color: Colors.grey[600]),
                 ),
               ),

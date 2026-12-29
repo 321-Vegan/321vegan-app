@@ -1,6 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/helpers/week_days.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../models/restaurants/restaurant.dart';
 import '../../themes/app_colors.dart';
 import '../../themes/app_text_styles.dart';
@@ -103,14 +105,14 @@ class _OpeningSlotSheetState extends State<_OpeningSlotSheet> {
   /// What prevents saving, in words, or null.
   String? get _problem {
     if (_services.any((service) => service.sameTime)) {
-      return 'L\'ouverture et la fermeture doivent être différentes.';
+      return context.l10n.slotSame;
     }
     final slots = [
       for (final service in _entered)
         OpeningSlot(day: 0, open: service.open, close: service.close),
     ];
     if (OpeningSlot.anyOverlap(slots)) {
-      return 'Les services se chevauchent.';
+      return context.l10n.slotOverlap;
     }
     return null;
   }
@@ -172,7 +174,7 @@ class _OpeningSlotSheetState extends State<_OpeningSlotSheet> {
                   style: AppTextStyles.baloo22),
               SizedBox(height: 8.h),
               Text(
-                'Choisissez l\'heure d\'ouverture et de fermeture.',
+                context.l10n.slotMessage,
                 style: AppTextStyles.bodyRegular15
                     .copyWith(color: Colors.grey[600]),
               ),
@@ -182,12 +184,12 @@ class _OpeningSlotSheetState extends State<_OpeningSlotSheet> {
                   Row(
                     children: [
                       Expanded(
-                        child: Text('Service ${index + 1}',
+                        child: Text(context.l10n.slotNumber(index + 1),
                             style: AppTextStyles.bodyBold15),
                       ),
                       if (index > 0)
                         IconButton(
-                          tooltip: 'Retirer ce service',
+                          tooltip: context.l10n.slotRemove,
                           onPressed: () =>
                               setState(() => _services.remove(service)),
                           icon: Icon(Icons.close,
@@ -197,11 +199,11 @@ class _OpeningSlotSheetState extends State<_OpeningSlotSheet> {
                   ),
                 Row(
                   children: [
-                    _wheel('Ouverture', service.open,
+                    _wheel(context.l10n.slotOpening, service.open,
                         (time) => setState(() => service.open = time),
                         key: ValueKey('open${service.id}')),
                     SizedBox(width: 24.w),
-                    _wheel('Fermeture', service.close,
+                    _wheel(context.l10n.slotClosing, service.close,
                         (time) => setState(() => service.close = time),
                         key: ValueKey('close${service.id}')),
                   ],
@@ -210,7 +212,7 @@ class _OpeningSlotSheetState extends State<_OpeningSlotSheet> {
                 Center(
                   child: Text(
                     service.endsNextDay
-                        ? 'Ferme après minuit, le lendemain.'
+                        ? context.l10n.slotMidnight
                         : '${_format(service.open)} – ${_format(service.close)}',
                     style: AppTextStyles.bodyMedium13
                         .copyWith(color: Colors.grey[600]),
@@ -224,7 +226,7 @@ class _OpeningSlotSheetState extends State<_OpeningSlotSheet> {
                     child: TextButton.icon(
                       onPressed: _addService,
                       icon: const Icon(Icons.add),
-                      label: const Text('Ajouter un service'),
+                      label: Text(context.l10n.slotAdd),
                     ),
                   ),
                 ),
@@ -239,7 +241,7 @@ class _OpeningSlotSheetState extends State<_OpeningSlotSheet> {
                 ),
               if (widget.allowOtherDays) ...[
                 SizedBox(height: 36.h),
-                Text('Mêmes horaires autres jours',
+                Text(context.l10n.slotOtherDays,
                     style: AppTextStyles.bodyBold15),
                 SizedBox(height: 18.h),
                 Wrap(
@@ -248,7 +250,7 @@ class _OpeningSlotSheetState extends State<_OpeningSlotSheet> {
                   children: [
                     for (var day = 0; day < 7; day++)
                       _chip(
-                        dayName(day, capitalize: true).substring(0, 3),
+                        shortDayName(day),
                         _days.contains(day),
                         // The day the slot was added from always keeps it
                         day == widget.day
@@ -265,8 +267,8 @@ class _OpeningSlotSheetState extends State<_OpeningSlotSheet> {
                 width: double.infinity,
                 child: AppButton(
                   label: _days.length > 1
-                      ? 'Ajouter à ${_days.length} jours'
-                      : 'Enregistrer',
+                      ? context.l10n.slotAddDays(_days.length)
+                      : context.l10n.commonSave,
                   backgroundColor: Theme.of(context).colorScheme.primary,
                   onPressed: _problem != null
                       ? null

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:vegan_app/helpers/preference_helper.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import 'package:vegan_app/models/product_of_interest.dart';
 import 'package:vegan_app/models/shops/shop.dart';
 import 'package:vegan_app/services/api_service.dart';
@@ -110,7 +111,7 @@ class _ReportSeenProductSheetState extends State<_ReportSeenProductSheet> {
       _buildProductImage(),
       SizedBox(height: 36.h),
       Text(
-        'Vous avez vu ce produit ici ?',
+        context.l10n.seenTitle,
         style: AppTextStyles.baloo22,
         textAlign: TextAlign.center,
       ),
@@ -122,20 +123,18 @@ class _ReportSeenProductSheetState extends State<_ReportSeenProductSheet> {
       ),
       SizedBox(height: 6.h),
       Text(
-        'chez ${widget.shop.name}',
+        context.l10n.seenAt(widget.shop.name),
         style: AppTextStyles.bodyRegular13.copyWith(color: Colors.grey[600]),
         textAlign: TextAlign.center,
       ),
       SizedBox(height: 48.h),
-      const InfoBox(
-        text: "Sans scan, votre signalement compte moins qu'un scan dans la "
-            "probabilité de présence, et le produit n'est pas ajouté à votre "
-            'Vegandex.',
+      InfoBox(
+        text: context.l10n.seenNotice,
       ),
       if (_failed) ...[
         SizedBox(height: 30.h),
         Text(
-          "L'envoi a échoué. Vérifiez votre connexion et réessayez !",
+          context.l10n.commonSendFailed,
           style: AppTextStyles.bodyMedium13.copyWith(color: kSemanticError),
           textAlign: TextAlign.center,
         ),
@@ -144,7 +143,7 @@ class _ReportSeenProductSheetState extends State<_ReportSeenProductSheet> {
       SizedBox(
         width: double.infinity,
         child: AppButton(
-          label: "Oui, je l'ai vu ici",
+          label: context.l10n.seenYes,
           icon: Icons.visibility_outlined,
           backgroundColor: primary,
           isLoading: _isSending,
@@ -155,7 +154,7 @@ class _ReportSeenProductSheetState extends State<_ReportSeenProductSheet> {
       TextButton(
         onPressed: _isSending ? null : () => Navigator.of(context).pop(),
         child: Text(
-          'Annuler',
+          context.l10n.commonCancel,
           style: AppTextStyles.bodyMedium15.copyWith(color: Colors.grey[600]),
         ),
       ),
@@ -167,15 +166,13 @@ class _ReportSeenProductSheetState extends State<_ReportSeenProductSheet> {
       Icon(Icons.check_circle, size: 160.sp, color: kSemanticSuccess),
       SizedBox(height: 36.h),
       Text(
-        'Merci !',
+        context.l10n.shopThanks,
         style: AppTextStyles.baloo22,
         textAlign: TextAlign.center,
       ),
       SizedBox(height: 18.h),
       Text(
-        'Le produit apparaît maintenant dans la liste de ce magasin, marqué '
-        "« Vu sans scan ». Scannez-le la prochaine fois pour l'ajouter à "
-        'votre Vegandex.',
+        context.l10n.seenDone,
         style: AppTextStyles.bodyRegular15
             .copyWith(color: Colors.grey[600], height: 1.4),
         textAlign: TextAlign.center,
@@ -184,7 +181,7 @@ class _ReportSeenProductSheetState extends State<_ReportSeenProductSheet> {
       SizedBox(
         width: double.infinity,
         child: AppButton(
-          label: 'Fermer',
+          label: context.l10n.commonClose,
           backgroundColor: primary,
           onPressed: () => Navigator.of(context).pop(),
         ),

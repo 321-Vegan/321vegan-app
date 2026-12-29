@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import 'package:vegan_app/models/scan_result.dart';
 import 'package:vegan_app/themes/app_colors.dart';
 import 'package:vegan_app/themes/app_text_styles.dart';
@@ -24,30 +25,30 @@ class UnknownProductInfoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ScanResultCard(
-      name: productInfo.name.isNotEmpty ? productInfo.name : 'Produit inconnu',
-      brand:
-          productInfo.brand.isNotEmpty ? productInfo.brand : 'Marque inconnue',
+      name: productInfo.name,
+      brand: productInfo.brand,
       accentColor: kAccentYellow,
       statusIcon: ScanResultCard.circleIcon(
         Icons.send,
         kAccentYellow,
       ),
-      statusLabel:
-          _alreadySubmitted ? 'Informations manquantes' : 'Produit non-référencé',
-      spokenNotes: ScanResultCard.warningsOf(productInfo),
+      statusLabel: _alreadySubmitted
+          ? context.l10n.statusMissingInfo
+          : context.l10n.statusNotListed,
+      spokenNotes: ScanResultCard.warningsOf(context.l10n, productInfo),
       extraRows: [
         Text(
           _alreadySubmitted
-              ? "Ce produit nous a déjà été envoyé mais il nous manque des "
-                  "informations pour le traiter."
-              : "Ce produit n'est pas encore dans notre base de données.",
+              ? context.l10n.statusMissingInfoDetail
+              : context.l10n.statusNotListedDetail,
           style: AppTextStyles.bodyRegular13.copyWith(color: Colors.grey[600]),
         ),
         SizedBox(
           width: double.infinity,
           child: AppButton(
-            label:
-                _alreadySubmitted ? 'Envoyer des infos' : 'Envoyer le produit',
+            label: _alreadySubmitted
+                ? context.l10n.statusMissingInfoButton
+                : context.l10n.statusNotListedButton,
             backgroundColor: kAccentYellow,
             onPressed: onSendInfo,
           ),

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:dio/dio.dart' as dio_pkg;
 import 'package:http/http.dart' as http;
+import 'package:vegan_app/l10n/l10n.dart';
 import '../models/validator_product.dart';
 import 'auth_service.dart';
 import 'dio_client.dart';
@@ -123,7 +124,7 @@ class ValidatorService {
     final data = response!.data;
     final detail = data is Map<String, dynamic> ? data['detail'] : null;
     if (detail is Map<String, dynamic>) return ProductLock.fromJson(detail);
-    return const ProductLock(lockedBy: 'un·e autre contributeur·ice');
+    return ProductLock(lockedBy: l10n.checkSomeone);
   }
 
   // PUT /products/{id} — set state=WAITING_PUBLISH + validation fields.

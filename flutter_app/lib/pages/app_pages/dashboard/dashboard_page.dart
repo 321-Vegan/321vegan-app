@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../../helpers/announcements.dart';
 import '../../../helpers/preference_helper.dart';
 import '../../../helpers/vegan_savings.dart';
@@ -208,10 +209,10 @@ class DashboardPageState extends State<DashboardPage> {
     if (!mounted) return;
     setState(() => _b12TakenToday = true);
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Bien reçu !'),
+      SnackBar(
+        content: Text(context.l10n.b12Recorded),
         backgroundColor: kSemanticSuccess,
-        duration: Duration(seconds: 2),
+        duration: const Duration(seconds: 2),
       ),
     );
   }
@@ -363,7 +364,7 @@ class DashboardPageState extends State<DashboardPage> {
                       Semantics(
                         container: true,
                         button: true,
-                        hint: 'Modifier la date',
+                        hint: context.l10n.homeEditDate,
                         child: GestureDetector(
                           behavior: HitTestBehavior.opaque,
                           onTap: _pickDate,
@@ -440,7 +441,7 @@ class DashboardPageState extends State<DashboardPage> {
   }
 
   Widget _buildHeader(BuildContext context) {
-    final name = _user?.nickname ?? 'Bienvenue';
+    final name = _user?.nickname ?? context.l10n.homeWelcome;
     final notifCount = ProfileNotificationService.total;
 
     return Row(
@@ -449,7 +450,7 @@ class DashboardPageState extends State<DashboardPage> {
           child: Semantics(
             container: true,
             button: true,
-            hint: 'Ouvrir les paramètres',
+            hint: context.l10n.homeOpenSettings,
             child: GestureDetector(
               onTap: _openSettings,
               child: Row(
@@ -485,7 +486,7 @@ class DashboardPageState extends State<DashboardPage> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
-                                'B12 prise',
+                                context.l10n.homeB12Taken,
                                 style: TextStyle(
                                   fontSize: 40.sp,
                                   fontWeight: FontWeight.w600,
@@ -524,9 +525,9 @@ class DashboardPageState extends State<DashboardPage> {
         ),
         _buildIconButton(
           label: switch (notifCount) {
-            0 => 'Notifications',
-            1 => 'Notifications, 1 non lue',
-            _ => 'Notifications, $notifCount non lues',
+            0 => context.l10n.homeNotifications,
+            1 => context.l10n.homeNotificationsUnread(1),
+            _ => context.l10n.homeNotificationsUnread(notifCount),
           },
           icon: Icons.notifications_none_rounded,
           badgeCount: notifCount,
@@ -534,7 +535,7 @@ class DashboardPageState extends State<DashboardPage> {
         ),
         SizedBox(width: 30.w),
         _buildIconButton(
-            label: 'Paramètres',
+            label: context.l10n.commonSettings,
             icon: Icons.settings_outlined,
             onTap: _openSettings),
       ],
@@ -642,7 +643,7 @@ class DashboardPageState extends State<DashboardPage> {
               container: true,
               header: true,
               child: Text(
-                'Végane depuis',
+                context.l10n.settingsVeganSince,
                 style: AppTextStyles.baloo22,
               ),
             ),
@@ -650,13 +651,13 @@ class DashboardPageState extends State<DashboardPage> {
         ),
         if (daysSince == null)
           AppButton(
-            label: 'Démarrer',
+            label: context.l10n.homeStart,
             backgroundColor: Theme.of(context).colorScheme.primary,
             onPressed: _launchCounter,
           )
         else
           IconButton(
-            tooltip: 'Partager mon compteur',
+            tooltip: context.l10n.homeShare,
             onPressed: () => showShareHomeDialog(
               context,
               targetDate: _targetDate!,
@@ -704,9 +705,9 @@ class DashboardPageState extends State<DashboardPage> {
                       container: true,
                       header: true,
                       child:
-                          Text('Contributions', style: AppTextStyles.baloo22),
+                          Text(context.l10n.settingsContributions, style: AppTextStyles.baloo22),
                     ),
-                    Text('Merci pour votre aide précieuse !',
+                    Text(context.l10n.homeThanks,
                         style: AppTextStyles.bodyRegular15
                             .copyWith(color: Colors.grey[600])),
                   ],
@@ -720,14 +721,14 @@ class DashboardPageState extends State<DashboardPage> {
               Expanded(
                 child: _contributorStat(
                   nbProductsModified,
-                  'Produit${nbProductsModified > 1 ? 's' : ''}',
+                  context.l10n.homeProducts(nbProductsModified),
                 ),
               ),
               SizedBox(width: AppSpacing.item),
               Expanded(
                 child: _contributorStat(
                   nbCheckings,
-                  'Contact${nbCheckings > 1 ? 's' : ''}',
+                  context.l10n.homeContacts(nbCheckings),
                 ),
               ),
             ],
@@ -736,7 +737,7 @@ class DashboardPageState extends State<DashboardPage> {
           SizedBox(
             width: double.infinity,
             child: AppButton(
-              label: 'Valider des produits',
+              label: context.l10n.homeReview,
               backgroundColor: Theme.of(context).colorScheme.primary,
               onPressed: () async {
                 if (!await TermsGate.ensureAccepted(context) ||

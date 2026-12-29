@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import 'package:vegan_app/themes/app_shapes.dart';
 import 'package:vegan_app/themes/app_text_styles.dart';
 
@@ -43,11 +44,12 @@ class ScoreBadges extends StatelessWidget {
   };
 
   /// The two scores for screen readers: "Nutri-Score A, Green-Score B".
-  static String semanticsLabel(String? nutriscoreGrade, String? ecoscoreGrade) {
+  static String semanticsLabel(
+      AppLocalizations l10n, String? nutriscoreGrade, String? ecoscoreGrade) {
     String score(String name, String? grade, Map<String, String> assets) =>
         assets.containsKey(grade)
             ? '$name ${grade!.toUpperCase().replaceAll('-PLUS', ' plus')}'
-            : '$name inconnu';
+            : l10n.scoresUnknownSpoken(name);
     return '${score('Nutri-Score', nutriscoreGrade, _nutriAssets)}, '
         '${score('Green-Score', ecoscoreGrade, _ecoAssets)}';
   }
@@ -55,7 +57,7 @@ class ScoreBadges extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: semanticsLabel(nutriscoreGrade, ecoscoreGrade),
+      label: semanticsLabel(context.l10n, nutriscoreGrade, ecoscoreGrade),
       excludeSemantics: true,
       child: _buildBadges(),
     );
@@ -64,12 +66,12 @@ class ScoreBadges extends StatelessWidget {
   Widget _buildBadges() {
     final first = _ScoreImage(
       assetPath: nutriscoreGrade != null ? _nutriAssets[nutriscoreGrade] : null,
-      label: 'Nutriscore',
+      label: 'Nutri-Score',
       scale: scale,
     );
     final second = _ScoreImage(
       assetPath: ecoscoreGrade != null ? _ecoAssets[ecoscoreGrade] : null,
-      label: 'Green-score',
+      label: 'Green-Score',
       scale: scale,
     );
     if (direction == Axis.vertical) {
@@ -167,7 +169,7 @@ class ScoresSource extends StatelessWidget {
         child: Padding(
           padding: EdgeInsets.only(top: 8.h),
           child: Text(
-            'Source :\nOpen Food Facts',
+            context.l10n.scoresSource,
             textAlign: switch (alignment) {
               CrossAxisAlignment.start => TextAlign.start,
               CrossAxisAlignment.end => TextAlign.end,

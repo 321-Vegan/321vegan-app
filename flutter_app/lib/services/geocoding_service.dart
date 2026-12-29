@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'language_service.dart';
 
 /// A geocoded place returned by Nominatim (OpenStreetMap). The address parts
 /// are only filled when asked for (`addressDetails`). When the result is a
@@ -79,13 +80,18 @@ class PlaceResult {
 /// backed by OpenStreetMap's Nominatim.
 class GeocodingService {
   static const String _baseUrl = 'https://nominatim.openstreetmap.org';
-  static const Map<String, String> _headers = {
-    'User-Agent': 'fr.321vegan.app',
-    'Accept-Language': 'fr',
-  };
 
+  /// The names of the cities and countries come in [language].
+  static Map<String, String> _headers([String language = 'fr']) => {
+        'User-Agent': 'fr.321vegan.app',
+        'Accept-Language': language,
+      };
+
+  /// In French whatever the app's language: the forms save the city and the
+  /// country in the database. [inAppLanguage] for what is only displayed.
   static Future<List<PlaceResult>> search(
     String query, {
+    bool inAppLanguage = false,
     bool addressDetails = false,
     bool extraTags = false,
   }) async {
@@ -101,7 +107,9 @@ class GeocodingService {
         if (extraTags) 'extratags': '1',
       });
 
-      final response = await http.get(url, headers: _headers);
+      final response = await http.get(url,
+          headers: _headers(
+              inAppLanguage ? LanguageService.current.languageCode : 'fr'));
 
       if (response.statusCode >= 200 && response.statusCode < 300) {
         final List<dynamic> data = json.decode(utf8.decode(response.bodyBytes));
@@ -123,7 +131,7 @@ class GeocodingService {
         'lon': '$longitude',
         'format': 'json',
       });
-      final response = await http.get(url, headers: _headers);
+      final response = await http.get(url, headers: _headers());
       if (response.statusCode >= 200 && response.statusCode < 300) {
         final data = json.decode(utf8.decode(response.bodyBytes));
         if (data is Map<String, dynamic> && data['address'] != null) {

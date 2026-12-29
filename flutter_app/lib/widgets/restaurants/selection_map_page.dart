@@ -8,6 +8,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:http_cache_file_store/http_cache_file_store.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../models/restaurants/restaurant_selection.dart';
 import '../../themes/app_colors.dart';
 import '../../themes/app_text_styles.dart';
@@ -188,7 +189,7 @@ class _SelectionMapPageState extends State<SelectionMapPage>
       ),
       badges: [
         if (r.isPermanentlyClosed)
-          const TagChip(label: 'Fermé définitivement', color: kSemanticError)
+          TagChip(label: context.l10n.placeClosedForGood, color: kSemanticError)
         else
           VeganStatusChip(isFullyVegan: r.isFullyVegan),
         if (item.authorRating != null)

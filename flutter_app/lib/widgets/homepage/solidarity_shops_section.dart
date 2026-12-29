@@ -2,6 +2,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../models/partners/partners.dart';
 import '../../models/seasonal_theme.dart';
 import '../../pages/app_pages/Partners/partners_page.dart';
@@ -99,13 +100,13 @@ class _SolidarityShopsSectionState extends State<SolidarityShopsSection> {
             container: true,
             header: true,
             button: true,
-            hint: 'Voir toutes les boutiques',
+            hint: context.l10n.shopsSolidarityAll,
             child: GestureDetector(
               onTap: () => _seeAll(context),
               child: Row(
                 children: [
                   Text(
-                    'Boutiques solidaires',
+                    context.l10n.shopsSolidarity,
                     style: AppTextStyles.baloo22,
                   ),
                   const Spacer(),
@@ -160,8 +161,8 @@ class _ShopCard extends StatelessWidget {
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Impossible d\'ouvrir le lien'),
+        SnackBar(
+          content: Text(context.l10n.linkFailed),
           backgroundColor: kSemanticError,
         ),
       );
@@ -220,7 +221,7 @@ class _ShopCard extends StatelessWidget {
         partner.name,
         partner.discountText,
         if (partner.discountCode.isNotEmpty)
-          'Code promo : ${partner.discountCode}',
+          context.l10n.partnerCode(partner.discountCode),
       ].join('. '),
       onTap: () => _openWebsite(context),
       excludeSemantics: true,

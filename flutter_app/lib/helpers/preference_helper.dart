@@ -2,6 +2,8 @@ import 'dart:convert'; // Import for JSON encoding/decoding
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vegan_app/l10n/l10n.dart';
+import 'package:vegan_app/services/language_service.dart';
 import '../models/product_scores.dart';
 import '../services/auth_service.dart';
 import 'helper.dart';
@@ -23,9 +25,24 @@ const List<String> kAvailableAvatars = [
   'cow-2.png'
 ];
 
+/// The French avatars are named by their file.
+const _englishAvatars = {
+  'lapin': 'rabbit',
+  'ver': 'worm',
+  'poisson': 'fish',
+  'canard': 'duck',
+  'poule': 'hen',
+  'mouton': 'sheep',
+  'cochon': 'pig',
+  'vache': 'cow',
+  'chat': 'cat',
+  'chien': 'dog',
+};
+
 String avatarName(String avatar) {
-  if (avatar == 'cow-2.png') return 'Vache mascotte';
-  final name = avatar.split('.').first;
+  if (avatar == 'cow-2.png') return l10n.avatarMascot;
+  final file = avatar.split('.').first;
+  final name = LanguageService.isEnglish ? _englishAvatars[file] ?? file : file;
   return name.isEmpty ? avatar : name[0].toUpperCase() + name.substring(1);
 }
 

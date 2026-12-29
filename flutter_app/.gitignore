@@ -66,3 +66,6 @@ ios/Runner */
 # Veganuary content: on the API only, not in this open source repository
 # (a local copy, to check with the tests before importing it)
 /lib/assets/veganuary/
+
+# Generated from lib/l10n/*.arb
+/lib/l10n/generated/

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../models/category_tree.dart';
 import '../../models/product_category.dart';
 import '../../themes/app_colors.dart';
@@ -135,8 +136,8 @@ class VegandexCategoryTile extends StatelessWidget {
                 SizedBox(height: 6.h),
                 Text(
                   subCategoryCount > 1
-                      ? '$subCategoryCount sous-catégories'
-                      : '1 sous-catégorie',
+                      ? context.l10n.dexSubCategories(subCategoryCount)
+                      : context.l10n.dexSubCategories(1),
                   style: AppTextStyles.bodyRegular12
                       .copyWith(color: Colors.grey[600]),
                 ),
@@ -157,7 +158,7 @@ class VegandexCategoryTile extends StatelessWidget {
                   SizedBox(width: 18.w),
                   Text(
                     '$collected/$total',
-                    semanticsLabel: '$collected sur $total trouvés',
+                    semanticsLabel: context.l10n.dexFoundSpoken(collected, total),
                     style: AppTextStyles.bodyBold13.copyWith(
                         color: complete ? kSemanticSuccess : kTextPrimary),
                   ),

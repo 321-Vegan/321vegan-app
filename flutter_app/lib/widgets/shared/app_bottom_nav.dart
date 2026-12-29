@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 
 class AppBottomNavItem {
   final IconData? icon;
@@ -135,7 +136,7 @@ class _NavItem extends StatelessWidget {
       selected: isActive,
       label: [
         item.label,
-        if (badgeCount > 0) '$badgeCount à voir',
+        if (badgeCount > 0) context.l10n.navBadgeSpoken(badgeCount),
         position,
       ].join(', '),
       onTap: onTap,

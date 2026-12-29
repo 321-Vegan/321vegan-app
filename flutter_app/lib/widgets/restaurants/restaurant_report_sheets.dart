@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
+import 'package:vegan_app/l10n/l10n.dart';
+import 'package:vegan_app/services/language_service.dart';
 import '../../models/restaurants/restaurant.dart';
 import '../../models/restaurants/restaurant_suggestion.dart';
 import '../../services/restaurant_api_service.dart';
@@ -67,7 +69,7 @@ class _ReportSheetState extends State<_ReportSheet> {
     setState(() {
       _isSending = false;
       _error = result.error ??
-          'L\'envoi a échoué. Vérifiez votre connexion et réessayez !';
+          context.l10n.commonSendFailed;
     });
   }
 
@@ -96,12 +98,12 @@ class _ReportSheetState extends State<_ReportSheet> {
                 SizedBox(height: 36.h),
                 ...widget.fields(context, () => setState(() {})),
                 SizedBox(height: 36.h),
-                Text('Un commentaire ? (facultatif)',
+                Text(context.l10n.reportCommentTitle,
                     style: AppTextStyles.bodyBold15),
                 SizedBox(height: 6.h),
                 AppTextField(
                   controller: _comment,
-                  hintText: 'Ce que vous avez constaté, et quand',
+                  hintText: context.l10n.reportCommentHint,
                   textCapitalization: TextCapitalization.sentences,
                   minLines: 2,
                   maxLines: 4,
@@ -175,7 +177,7 @@ Future<bool> showClosureReportSheet(
   DateTime? from;
   DateTime? until;
   final note = TextEditingController();
-  final date = DateFormat.yMMMd('fr_FR');
+  final date = DateFormat.yMMMd(LanguageService.formatLocale);
 
   Future<DateTime?> pickDate(BuildContext context, DateTime? initial) {
     final now = DateTime.now();
@@ -190,9 +192,9 @@ Future<bool> showClosureReportSheet(
   final sent = await _showReport(
     context,
     _ReportSheet(
-      title: 'Signaler une fermeture',
+      title: context.l10n.closureReport,
       intro: restaurant.name,
-      sendLabel: 'Envoyer',
+      sendLabel: context.l10n.commonSend,
       canSend: () => from == null || until == null || !from!.isAfter(until!),
       fields: (context, refresh) => [
         Wrap(
@@ -200,10 +202,10 @@ Future<bool> showClosureReportSheet(
           runSpacing: 18.h,
           children: [
             for (final (value, label) in [
-              (OperatingStatus.temporarilyClosed, 'Fermé temporairement'),
-              (OperatingStatus.permanentlyClosed, 'Fermé définitivement'),
+              (OperatingStatus.temporarilyClosed, context.l10n.placeClosedNow),
+              (OperatingStatus.permanentlyClosed, context.l10n.placeClosedForGood),
               if (restaurant.operatingStatus != OperatingStatus.open)
-                (OperatingStatus.open, 'De nouveau ouvert'),
+                (OperatingStatus.open, context.l10n.placeOpenAgain),
             ])
               _choice(context, label, status == value, () {
                 status = value;
@@ -222,7 +224,7 @@ Future<bool> showClosureReportSheet(
                     refresh();
                   },
                   child: Text(
-                      from == null ? 'Depuis…' : 'Du ${date.format(from!)}'),
+                      from == null ? context.l10n.closureFromAsk : context.l10n.closureFrom(date.format(from!))),
                 ),
               ),
               SizedBox(width: 18.w),
@@ -233,15 +235,15 @@ Future<bool> showClosureReportSheet(
                     refresh();
                   },
                   child: Text(until == null
-                      ? 'Jusqu\'au…'
-                      : 'Au ${date.format(until!)}'),
+                      ? context.l10n.closureUntilAsk
+                      : context.l10n.closureUntil(date.format(until!))),
                 ),
               ),
             ],
           ),
           if (from != null && until != null && from!.isAfter(until!)) ...[
             SizedBox(height: 12.h),
-            Text('La fin doit être après le début.',
+            Text(context.l10n.closureOrder,
                 style: AppTextStyles.bodyRegular13
                     .copyWith(color: kSemanticError)),
           ],
@@ -250,7 +252,7 @@ Future<bool> showClosureReportSheet(
           SizedBox(height: 24.h),
           AppTextField(
             controller: note,
-            hintText: 'Précision affichée (ex : congés d\'été, travaux)',
+            hintText: context.l10n.closureHint,
             textCapitalization: TextCapitalization.sentences,
           ),
         ],
@@ -286,10 +288,9 @@ Future<bool> showNoVeganOptionReportSheet(
   return _showReport(
     context,
     _ReportSheet(
-      title: 'Fin des options véganes ?',
-      intro: '${restaurant.name} n\'a plus d\'option végane bien identifiée : '
-          'si l\'équipe le confirme, le lieu sera retiré de la carte.',
-      sendLabel: 'Signaler',
+      title: context.l10n.noVeganTitle,
+      intro: context.l10n.noVeganIntro(restaurant.name),
+      sendLabel: context.l10n.commonReport,
       canSend: () => true,
       fields: (_, __) => const [],
       send: (comment) => RestaurantApiService.createSuggestion(
@@ -319,14 +320,13 @@ Future<bool> showDuplicateReportSheet(
   return _showReport(
     context,
     _ReportSheet(
-      title: 'C\'est un doublon',
-      intro: 'Choisissez le lieu qui existe déjà : avis et photos y seront '
-          'regroupés.',
-      sendLabel: 'Signaler',
+      title: context.l10n.duplicateTitle,
+      intro: context.l10n.duplicateIntro,
+      sendLabel: context.l10n.commonReport,
       canSend: () => selected != null,
       fields: (context, refresh) => [
         if (candidates.isEmpty)
-          Text('Aucun lieu proche trouvé.',
+          Text(context.l10n.duplicateNone,
               style:
                   AppTextStyles.bodyRegular15.copyWith(color: Colors.grey[500]))
         else

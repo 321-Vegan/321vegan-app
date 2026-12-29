@@ -4,12 +4,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
 import 'package:vegan_app/helpers/preference_helper.dart';
+import 'package:vegan_app/helpers/problem_labels.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import 'package:vegan_app/models/boycott_data.dart';
 import 'package:vegan_app/models/product_scores.dart';
 import 'package:vegan_app/models/scan_result.dart';
 import 'package:vegan_app/pages/app_pages/Profile/subscription_page.dart';
 import 'package:vegan_app/pages/app_pages/Scan/product_info_helper.dart';
 import 'package:vegan_app/services/api_service.dart';
+import 'package:vegan_app/services/language_service.dart';
 import 'package:vegan_app/services/notification_service.dart';
 import 'package:vegan_app/services/subscription_service.dart';
 import 'package:vegan_app/themes/app_colors.dart';
@@ -95,7 +98,7 @@ class _ScanHistoryPageState extends State<ScanHistoryPage> {
               ),
               SizedBox(height: 28.h),
               Text(
-                'Effacer l\'historique ?',
+                context.l10n.historyClearTitle,
                 style: TextStyle(
                   fontFamily: 'Baloo2',
                   fontSize: 50.sp,
@@ -107,7 +110,7 @@ class _ScanHistoryPageState extends State<ScanHistoryPage> {
               ),
               SizedBox(height: 12.h),
               Text(
-                'Tous les produits scannés seront supprimés de votre historique. Cette action est irréversible.',
+                context.l10n.historyClearMessage,
                 style: TextStyle(
                     fontSize: 38.sp, color: Colors.grey[600], height: 1.4),
                 textAlign: TextAlign.center,
@@ -125,7 +128,7 @@ class _ScanHistoryPageState extends State<ScanHistoryPage> {
                         shape: squircleBorder(radius: 42.r),
                       ),
                       child: Text(
-                        'Annuler',
+                        context.l10n.commonCancel,
                         style: TextStyle(
                             fontSize: 40.sp, fontWeight: FontWeight.w600),
                       ),
@@ -143,7 +146,7 @@ class _ScanHistoryPageState extends State<ScanHistoryPage> {
                         shape: squircleBorder(radius: 42.r),
                       ),
                       child: Text(
-                        'Effacer',
+                        context.l10n.historyClearButton,
                         style: TextStyle(
                             fontSize: 40.sp, fontWeight: FontWeight.w600),
                       ),
@@ -202,7 +205,7 @@ class _ScanHistoryPageState extends State<ScanHistoryPage> {
         backgroundColor: Colors.transparent,
         appBar: AppBar(
           title: Text(
-            'Produits scannés',
+            context.l10n.historyTitle,
             style: AppTextStyles.baloo22,
           ),
           centerTitle: true,
@@ -214,7 +217,7 @@ class _ScanHistoryPageState extends State<ScanHistoryPage> {
               Padding(
                 padding: EdgeInsets.only(right: 24.w),
                 child: SquareIconButton(
-                  label: "Effacer l'historique",
+                  label: context.l10n.historyClear,
                   size: 144.w,
                   radius: 42.r,
                   backgroundColor: Colors.white,
@@ -248,7 +251,7 @@ class _ScanHistoryPageState extends State<ScanHistoryPage> {
             ),
             SizedBox(height: 36.h),
             Text(
-              'Aucun produit à afficher',
+              context.l10n.historyEmptyTitle,
               style: TextStyle(
                 fontFamily: 'Baloo2',
                 fontSize: 52.sp,
@@ -260,7 +263,7 @@ class _ScanHistoryPageState extends State<ScanHistoryPage> {
             ),
             SizedBox(height: 12.h),
             Text(
-              'Scannez des produits pour enrichir cette liste.',
+              context.l10n.historyEmptyMessage,
               style: TextStyle(fontSize: 40.sp, color: Colors.grey[600]),
               textAlign: TextAlign.center,
             ),
@@ -280,7 +283,7 @@ class _ScanHistoryPageState extends State<ScanHistoryPage> {
                   shape: squircleBorder(radius: 42.r),
                 ),
                 child: Text(
-                  'Scanner un produit',
+                  context.l10n.historyScanButton,
                   style:
                       TextStyle(fontSize: 42.sp, fontWeight: FontWeight.bold),
                 ),
@@ -314,7 +317,7 @@ class _ScanHistoryPageState extends State<ScanHistoryPage> {
               Padding(
                 padding: EdgeInsets.only(bottom: 36.h),
                 child: Text(
-                  DateFormat('d MMMM yyyy', 'fr_FR').format(date),
+                  DateFormat('d MMMM yyyy', LanguageService.formatLocale).format(date),
                   style: AppTextStyles.baloo22,
                 ),
               ),
@@ -331,8 +334,8 @@ class _ScanHistoryPageState extends State<ScanHistoryPage> {
                       ? snapshot.data!
                       : ScanResult(
                           code: barcode,
-                          name: 'Erreur',
-                          brand: 'Impossible de charger le produit',
+                          name: context.l10n.historyErrorName,
+                          brand: context.l10n.historyErrorBrand,
                           status: ScanStatus.unknown,
                         );
                   return _buildProductCard(
@@ -377,39 +380,41 @@ class _ScanHistoryPageState extends State<ScanHistoryPage> {
         return (
           icon: Icons.check_circle,
           color: kSemanticSuccess,
-          label: 'Végane'
+          label: context.l10n.statusVegan
         );
       case ScanStatus.notVegan:
-        final reason =
-            (problem != null && problem.isNotEmpty) ? ' : $problem' : '';
+        final reason = (problem != null && problem.isNotEmpty)
+            ? context.l10n.commonDetail(
+                problemLabel(problem, english: LanguageService.isEnglish))
+            : '';
         return (
           icon: Icons.cancel,
           color: kSemanticError,
-          label: 'Non-végane$reason'
+          label: '${context.l10n.statusNotVegan}$reason'
         );
       case ScanStatus.pending:
         return (
           icon: Icons.schedule,
           color: kAccentYellow,
-          label: 'En attente de vérification'
+          label: context.l10n.historyPending
         );
       case ScanStatus.notFound:
         return (
           icon: Icons.help_outline,
           color: Colors.grey,
-          label: 'Introuvable'
+          label: context.l10n.historyNotFound
         );
       case ScanStatus.alreadyScanned:
         return (
           icon: Icons.info_outline,
           color: Colors.grey,
-          label: 'Produit inconnu, déjà signalé'
+          label: context.l10n.historyAlreadyReported
         );
       case ScanStatus.unknown:
         return (
           icon: Icons.help_outline,
           color: Colors.grey,
-          label: 'Statut inconnu'
+          label: context.l10n.historyUnknownStatus
         );
     }
   }
@@ -441,7 +446,7 @@ class _ScanHistoryPageState extends State<ScanHistoryPage> {
     return Semantics(
       container: true,
       button: true,
-      label: 'Débloquer les scores',
+      label: context.l10n.scoresUnlockSpoken,
       onTap: openSubscription,
       excludeSemantics: true,
       child: GestureDetector(
@@ -460,7 +465,7 @@ class _ScanHistoryPageState extends State<ScanHistoryPage> {
                 shape: squircleBorder(radius: 30.r),
               ),
               child: Text(
-                'Débloquer',
+                context.l10n.scoresUnlock,
                 style: TextStyle(
                   fontSize: 36.sp,
                   fontWeight: FontWeight.bold,
@@ -477,6 +482,7 @@ class _ScanHistoryPageState extends State<ScanHistoryPage> {
   Widget _scoreImages(ProductScores scores) {
     return Semantics(
       label: ScoreBadges.semanticsLabel(
+          context.l10n,
           scores.nutriscoreGrade, scores.ecoscoreGrade),
       excludeSemantics: true,
       child: Column(
@@ -514,13 +520,13 @@ class _ScanHistoryPageState extends State<ScanHistoryPage> {
     required ProductScores scores,
     ({double average, int count})? rating,
   }) {
-    final name = product.name.isNotEmpty ? product.name : product.code;
+    final name = product.name.isNotEmpty
+        ? product.name
+        : context.l10n.commonUnknownProduct;
     final brand = product.brand;
     final isEan8 = barcode.length == 8;
     final BoycottMatch? boycottMatch =
-        (brand.isNotEmpty && brand != 'Marque inconnue')
-            ? BoycottData.findBrand(brand)
-            : null;
+        brand.isNotEmpty ? BoycottData.findBrand(brand) : null;
     final isBoycotted = boycottMatch != null && _showBoycott;
     final status = _statusInfo(product.status, product.problem);
 
@@ -549,16 +555,16 @@ class _ScanHistoryPageState extends State<ScanHistoryPage> {
                       overflow: TextOverflow.ellipsis,
                       style: AppTextStyles.baloo17,
                     ),
-                    if (brand.isNotEmpty) ...[
-                      SizedBox(height: 4.h),
-                      Text(
-                        brand,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.bodyMedium15
-                            .copyWith(color: Colors.grey[500]),
-                      ),
-                    ],
+                    SizedBox(height: 4.h),
+                    Text(
+                      brand.isNotEmpty
+                          ? brand
+                          : context.l10n.commonUnknownBrand,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.bodyMedium15
+                          .copyWith(color: Colors.grey[500]),
+                    ),
                     SizedBox(height: 14.h),
                     Row(
                       children: [
@@ -615,7 +621,7 @@ class _ScanHistoryPageState extends State<ScanHistoryPage> {
                     backgroundColor: Colors.transparent,
                     builder: (context) => InfoModal(
                       description:
-                          "Les produits notés 'À éviter' sont des produits de marques qui ont des actions néfastes pour l'environnement, la santé, les droits des animaux ou les droits humains. Nous vous encourageons à boycotter ces marques pour soutenir des pratiques éthiques et responsables.",
+                          context.l10n.resultAvoidDetail,
                       boycottMatch: boycottMatch,
                     ),
                   );
@@ -625,7 +631,7 @@ class _ScanHistoryPageState extends State<ScanHistoryPage> {
                   children: [
                     Icon(Icons.thumb_down, color: kSemanticError, size: 40.sp),
                     SizedBox(width: 8.w),
-                    Text('À éviter',
+                    Text(context.l10n.resultAvoid,
                         style: AppTextStyles.bodyMedium15
                             .copyWith(color: kSemanticError)),
                   ],
@@ -633,14 +639,12 @@ class _ScanHistoryPageState extends State<ScanHistoryPage> {
               ),
             ),
           ],
-          if (product.biodynamic) _buildWarningBox('Agriculture biodynamique'),
+          if (product.biodynamic) _buildWarningBox(context.l10n.historyBiodynamic),
           if (isEan8 && product.status != ScanStatus.unknown)
-            _buildWarningBox(
-                'Code EAN-8 : ce code-barres peut correspondre à plusieurs produits.'),
+            _buildWarningBox(context.l10n.historyEan8Warning),
           if (product.status == ScanStatus.vegan &&
               product.hasNonVeganOldRecipe)
-            _buildWarningBox(
-                'Ancienne recette non vegan : il se peut qu\'il y ait encore de l\'ancienne recette. Vérifiez les ingrédients.'),
+            _buildWarningBox(context.l10n.historyOldRecipeWarning),
         ],
       ),
     );

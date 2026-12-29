@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../helpers/map_search_history.dart';
 import '../../models/restaurants/restaurant.dart';
 import '../../services/geocoding_service.dart';
@@ -111,7 +112,7 @@ class _MapSearchPageState extends State<MapSearchPage> {
             )
           : Future.value(<Restaurant>[]),
       query.length >= _minPlaceLength
-          ? GeocodingService.search(query)
+          ? GeocodingService.search(query, inAppLanguage: true)
           : Future.value(<PlaceResult>[]),
     ).wait;
     // Ignore stale responses from earlier keystrokes
@@ -210,7 +211,7 @@ class _MapSearchPageState extends State<MapSearchPage> {
       title: entry.title,
       subtitle: result is Restaurant ? result.city : null,
       trailing: IconButton(
-        tooltip: 'Retirer de l\'historique',
+        tooltip: context.l10n.mapHistoryRemove,
         icon: Icon(Icons.close, size: 48.sp, color: Colors.grey[500]),
         onPressed: () async {
           await MapSearchHistory.remove(entry);
@@ -231,7 +232,7 @@ class _MapSearchPageState extends State<MapSearchPage> {
           child: Row(
             children: [
               Expanded(
-                child: Text('Recherches récentes',
+                child: Text(context.l10n.mapHistory,
                     style: AppTextStyles.bodyBold15),
               ),
               TextButton(
@@ -239,7 +240,7 @@ class _MapSearchPageState extends State<MapSearchPage> {
                   await MapSearchHistory.clear();
                   _loadHistory();
                 },
-                child: Text('Tout effacer',
+                child: Text(context.l10n.mapHistoryClear,
                     style: AppTextStyles.bodyMedium13
                         .copyWith(color: Colors.grey[600])),
               ),
@@ -265,7 +266,7 @@ class _MapSearchPageState extends State<MapSearchPage> {
             )
           : null,
       subtitle: [
-        if (closed) 'Fermé définitivement',
+        if (closed) context.l10n.placeClosedForGood,
         if (restaurant.city != null) restaurant.city!,
       ].join(' · ').ifNotEmpty,
       subtitleColor: closed ? kSemanticError : null,
@@ -292,7 +293,7 @@ class _MapSearchPageState extends State<MapSearchPage> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          title: Text('Rechercher', style: AppTextStyles.baloo22),
+          title: Text(context.l10n.mapSearchTitle, style: AppTextStyles.baloo22),
           centerTitle: true,
           backgroundColor: Colors.transparent,
           elevation: 0,
@@ -309,8 +310,8 @@ class _MapSearchPageState extends State<MapSearchPage> {
                 child: SearchField(
                   controller: _controller,
                   hintText: widget.includeRestaurants
-                      ? 'Rechercher un lieu, une adresse...'
-                      : 'Rechercher l\'adresse...',
+                      ? context.l10n.mapSearchPlace
+                      : context.l10n.mapSearchAddressHint,
                   autofocus: true,
                   textInputAction: TextInputAction.search,
                   onChanged: _onChanged,
@@ -335,7 +336,7 @@ class _MapSearchPageState extends State<MapSearchPage> {
                         ? Padding(
                             padding: EdgeInsets.only(top: 60.h),
                             child: Text(
-                              'Aucun résultat',
+                              context.l10n.searchNoResult,
                               style: AppTextStyles.bodyRegular15
                                   .copyWith(color: Colors.grey[600]),
                             ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import 'package:vegan_app/themes/app_colors.dart';
 import 'package:vegan_app/widgets/reviews/product_ratings_sheet.dart';
 import 'package:vegan_app/widgets/reviews/star_rating.dart';
@@ -62,9 +63,9 @@ class ProductRatingPill extends StatelessWidget {
 
     if (count == null || average == null) {
       if (hideWhenUnknown) return const SizedBox.shrink();
-      return _outlinedTag(context, 'Noter ce produit');
+      return _outlinedTag(context, context.l10n.resultRate);
     }
-    if (count == 0) return _outlinedTag(context, 'Pas encore de note');
+    if (count == 0) return _outlinedTag(context, context.l10n.resultNoRating);
 
     return TagChip(
       leading: StarRating(value: average, size: 36.sp),

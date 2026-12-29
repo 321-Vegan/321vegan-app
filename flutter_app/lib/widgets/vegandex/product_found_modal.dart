@@ -5,6 +5,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:figma_squircle/figma_squircle.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../models/product_of_interest.dart';
 import '../../themes/app_shapes.dart';
 import '../../themes/app_text_styles.dart';
@@ -205,7 +206,7 @@ class _ProductFoundModalState extends State<ProductFoundModal>
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Produit vegandex',
+                              context.l10n.dexProduct,
                               style: AppTextStyles.baloo22.copyWith(
                                 color: primary,
                               ),
@@ -236,7 +237,7 @@ class _ProductFoundModalState extends State<ProductFoundModal>
                   SizedBox(
                     width: double.infinity,
                     child: AppButton(
-                      label: 'Génial !',
+                      label: context.l10n.dexGreat,
                       backgroundColor: primary,
                       onPressed: _handleClose,
                     ),

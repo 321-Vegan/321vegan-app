@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../themes/app_text_styles.dart';
 
 /// The two-panel "device" illustration used on the Vegandex page, with the
@@ -61,7 +62,7 @@ class VegandexStatsIllustration extends StatelessWidget {
                   child: Align(
                     alignment: Alignment.center,
                     child: Text(
-                      'Complété à $percent %',
+                      context.l10n.dexComplete(percent),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTextStyles.bodyBold11.copyWith(color: Colors.white),

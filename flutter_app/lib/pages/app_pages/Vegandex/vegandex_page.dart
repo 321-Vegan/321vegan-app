@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../../models/category_tree.dart';
 import '../../../models/product_of_interest.dart';
 import '../../../models/product_category.dart';
@@ -124,11 +125,11 @@ class _VegandexPageState extends State<VegandexPage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-              'Impossible de vérifier les permissions. Veuillez vérifier votre connexion et réessayer.',
+              context.l10n.dexPermissionFailed,
             ),
-            duration: Duration(seconds: 3),
+            duration: const Duration(seconds: 3),
           ),
         );
       }
@@ -232,20 +233,20 @@ class _VegandexPageState extends State<VegandexPage> {
 
     if (!isLoggedIn) {
       return fill(EmptyStateView(
-        title: 'Connexion requise',
+        title: context.l10n.dexLoginTitle,
         subtitle:
-            'Pour participer au Vegandex et collectionner des produits, vous devez vous connecter ou créer un compte.',
-        buttonLabel: 'Se connecter / S\'inscrire',
+            context.l10n.dexLoginMessage,
+        buttonLabel: context.l10n.dexLoginButton,
         onButtonTap: _navigateToProfile,
       ));
     }
 
     if (!_hasLocationPermission) {
       return fill(EmptyStateView(
-        title: 'Géolocalisation requise',
+        title: context.l10n.scanLocationPermissionTitle,
         subtitle:
-            'La fonctionnalité Vegandex nécessite l\'accès à votre position pour ajouter des produits à votre collection. Ces données géographiques nous permettront d\'aider les utilisateur·ices à trouver ces produits !',
-        buttonLabel: 'Activer la géolocalisation',
+            context.l10n.dexLocationMessage,
+        buttonLabel: context.l10n.dexLocationButton,
         onButtonTap: _requestLocationPermission,
       ));
     }
@@ -255,16 +256,16 @@ class _VegandexPageState extends State<VegandexPage> {
     }
 
     if (_products.isEmpty) {
-      return fill(const EmptyStateView(
-        title: 'Aucun produit disponible',
-        subtitle: 'Revenez plus tard, de nouveaux produits arrivent !',
+      return fill(EmptyStateView(
+        title: context.l10n.dexNone,
+        subtitle: context.l10n.dexNoProductDetail,
       ));
     }
 
     if (_tree.roots.isEmpty) {
-      return fill(const EmptyStateView(
-        title: 'Aucune catégorie disponible',
-        subtitle: 'Revenez plus tard, de nouvelles catégories arrivent !',
+      return fill(EmptyStateView(
+        title: context.l10n.dexNoCategory,
+        subtitle: context.l10n.dexNoCategoryDetail,
       ));
     }
 

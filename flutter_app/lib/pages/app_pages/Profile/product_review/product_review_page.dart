@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import 'package:vegan_app/models/validator_product.dart';
 import 'package:vegan_app/services/validator_service.dart';
 import 'package:vegan_app/themes/app_colors.dart';
@@ -107,7 +108,7 @@ class _ProductReviewPageState extends State<ProductReviewPage> {
       backgroundColor: Colors.grey[50],
       appBar: AppBar(
         title: Text(
-          'Validation des produits',
+          context.l10n.checkTitle,
           style: AppTextStyles.baloo22,
         ),
         centerTitle: true,
@@ -165,13 +166,13 @@ class _ProductReviewPageState extends State<ProductReviewPage> {
         children: [
           Icon(Icons.error_outline, size: 100.sp, color: kSemanticError),
           SizedBox(height: 16.h),
-          Text('Erreur de chargement',
+          Text(context.l10n.checkLoadFailed,
               style: TextStyle(fontSize: 48.sp, fontWeight: FontWeight.bold)),
           SizedBox(height: 24.h),
           ElevatedButton(
             onPressed: _loadProducts,
             style: ElevatedButton.styleFrom(elevation: 0),
-            child: const Text('Réessayer'),
+            child: Text(context.l10n.commonRetry),
           ),
         ],
       ),
@@ -234,7 +235,7 @@ class _SetupPhaseState extends State<_SetupPhase> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Vérification des produits',
+                        context.l10n.checkIntroTitle,
                         style: TextStyle(
                           fontSize: 46.sp,
                           fontWeight: FontWeight.bold,
@@ -243,7 +244,7 @@ class _SetupPhaseState extends State<_SetupPhase> {
                       ),
                       SizedBox(height: 4.h),
                       Text(
-                        '${widget.products.length} produit${widget.products.length != 1 ? "s" : ""} en attente',
+                        context.l10n.checkWaiting(widget.products.length),
                         style: TextStyle(
                           fontSize: 36.sp,
                           color: Theme.of(context).colorScheme.primary,
@@ -262,19 +263,19 @@ class _SetupPhaseState extends State<_SetupPhase> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Filtrer par statut',
+                Text(context.l10n.checkFilter,
                     style: TextStyle(
                         fontSize: 42.sp,
                         fontWeight: FontWeight.bold,
                         color: Colors.grey[800])),
                 SizedBox(height: 6.h),
                 Text(
-                  'Sélectionnez les statuts des produits que vous souhaitez vérifier. Les produits seront présentés un par un.',
+                  context.l10n.checkFilterMessage,
                   style: TextStyle(fontSize: 34.sp, color: Colors.grey[600]),
                 ),
                 SizedBox(height: 4.h),
                 Text(
-                  'Si aucun statut n\'est sélectionné, tous les produits seront inclus dans la validation.',
+                  context.l10n.checkFilterNone,
                   style: TextStyle(fontSize: 34.sp, color: Colors.grey[500]),
                 ),
                 SizedBox(height: 16.h),
@@ -374,7 +375,7 @@ class _SetupPhaseState extends State<_SetupPhase> {
                         color: Theme.of(context).colorScheme.primary),
                     SizedBox(width: 8.w),
                     Text(
-                      '$_filteredCount produit${_filteredCount != 1 ? "s" : ""} sélectionné${_filteredCount != 1 ? "s" : ""}',
+                      context.l10n.checkSelected(_filteredCount),
                       style: TextStyle(
                         fontSize: 38.sp,
                         fontWeight: FontWeight.w600,
@@ -390,7 +391,7 @@ class _SetupPhaseState extends State<_SetupPhase> {
 
           Center(
             child: Text(
-              'Merci pour votre contribution ! 💚',
+              context.l10n.checkThanks,
               style: TextStyle(
                   fontSize: 38.sp,
                   color: Colors.grey[600],
@@ -406,7 +407,7 @@ class _SetupPhaseState extends State<_SetupPhase> {
               onPressed:
                   _filteredCount == 0 ? null : () => widget.onStart(_selected.toList()),
               icon: Icon(Icons.play_arrow_rounded, size: 52.sp),
-              label: Text('Commencer la vérification',
+              label: Text(context.l10n.checkStart,
                   style: TextStyle(fontSize: 44.sp, fontWeight: FontWeight.bold)),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Theme.of(context).colorScheme.primary,
@@ -440,7 +441,7 @@ class _CompletedPhase extends StatelessWidget {
             Text('💚', style: TextStyle(fontSize: 120.sp)),
             SizedBox(height: 24.h),
             Text(
-              'Validation terminée',
+              context.l10n.checkDone,
               style: TextStyle(
                   fontSize: 56.sp,
                   fontWeight: FontWeight.bold,
@@ -449,7 +450,7 @@ class _CompletedPhase extends StatelessWidget {
             ),
             SizedBox(height: 16.h),
             Text(
-              'La session est terminée. Merci infiniment pour votre contribution !',
+              context.l10n.checkDoneMessage,
               style: TextStyle(fontSize: 42.sp, color: Colors.grey[600]),
               textAlign: TextAlign.center,
             ),
@@ -463,7 +464,7 @@ class _CompletedPhase extends StatelessWidget {
                 padding: EdgeInsets.symmetric(horizontal: 40.w, vertical: 16.h),
                 shape: squircleBorder(radius: 14.r),
               ),
-              child: Text('Retour',
+              child: Text(context.l10n.checkBack,
                   style: TextStyle(fontSize: 44.sp, fontWeight: FontWeight.bold)),
             ),
           ],

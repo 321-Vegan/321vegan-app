@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../models/product_rating.dart';
 import '../../services/api_service.dart';
 import '../../services/auth_service.dart';
@@ -163,8 +164,7 @@ class _ProductRatingsSheetState extends State<_ProductRatingsSheet> {
       setState(() {
         _ratingFilter = previousFilter;
         _isFiltering = false;
-        _listError = 'Impossible de filtrer les avis. '
-            'Vérifiez votre connexion et réessayez.';
+        _listError = context.l10n.ratingFilterFailed;
       });
       return;
     }
@@ -179,7 +179,7 @@ class _ProductRatingsSheetState extends State<_ProductRatingsSheet> {
   }
 
   static String _starsLabel(int value) =>
-      '$value étoile${value > 1 ? 's' : ''}';
+      l10n.starsCount(value);
 
   void _login() {
     showAuthBottomSheet(context, onSuccess: () {
@@ -193,13 +193,12 @@ class _ProductRatingsSheetState extends State<_ProductRatingsSheet> {
     final draft = ReviewDrafts.get(_draftKey);
     final result = await showReviewFormSheet(
       context,
-      title: existing == null ? 'Noter ce produit' : 'Modifier ma note',
+      title: existing == null ? context.l10n.resultRate : context.l10n.ratingEditMine,
       subtitle: widget.productName,
       initialRating: draft?.rating ?? existing?.rating,
       initialComment: draft != null ? draft.comment : existing?.comment,
       moderationNotice:
-          'Les commentaires sont relus par l\'équipe avant d\'être publiés. '
-          'Une note sans commentaire est publiée directement.',
+          context.l10n.ratingNotice,
     );
     if (result == null || !mounted) return;
 
@@ -225,8 +224,7 @@ class _ProductRatingsSheetState extends State<_ProductRatingsSheet> {
       setState(() {
         _isSending = false;
         _feedback = (
-          text: 'L\'envoi a échoué. Vérifiez votre connexion et réessayez : '
-              'votre avis a été gardé.',
+          text: context.l10n.ratingSendFailed,
           color: kSemanticError,
         );
       });
@@ -240,8 +238,8 @@ class _ProductRatingsSheetState extends State<_ProductRatingsSheet> {
       _isSending = false;
       _feedback = (
         text: saved.status == ReviewStatus.pending
-            ? 'Merci ! Votre commentaire sera visible après validation.'
-            : 'Merci pour votre note !',
+            ? context.l10n.reviewCommentPending
+            : context.l10n.reviewRated,
         color: kSemanticSuccess,
       );
     });
@@ -302,7 +300,7 @@ class _ProductRatingsSheetState extends State<_ProductRatingsSheet> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          widget.productName ?? 'Produit',
+          widget.productName ?? context.l10n.ratingProduct,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: AppTextStyles.baloo26,
@@ -332,14 +330,14 @@ class _ProductRatingsSheetState extends State<_ProductRatingsSheet> {
     }
     if (_hasError) {
       return [
-        const ReviewsEmptyState(
-          title: 'Impossible de charger les avis',
-          subtitle: 'Vérifiez votre connexion et réessayez.',
+        ReviewsEmptyState(
+          title: context.l10n.reviewsFailed,
+          subtitle: context.l10n.commonCheckConnection,
         ),
         SizedBox(height: AppSpacing.item),
         Center(
           child: AppButton(
-            label: 'Réessayer',
+            label: context.l10n.commonRetry,
             backgroundColor: kAccentYellow,
             onPressed: _load,
           ),
@@ -365,7 +363,7 @@ class _ProductRatingsSheetState extends State<_ProductRatingsSheet> {
       Semantics(
         container: true,
         header: true,
-        child: Text('Votre note', style: AppTextStyles.baloo22),
+        child: Text(context.l10n.ratingYours, style: AppTextStyles.baloo22),
       ),
       SizedBox(height: AppSpacing.afterTitle),
       _buildMyRating(),
@@ -387,14 +385,14 @@ class _ProductRatingsSheetState extends State<_ProductRatingsSheet> {
       if (_ratingFilter == null && others.isEmpty)
         // hasRatings with no others means the only rating is the user's own
         summary.hasRatings
-            ? const ReviewsEmptyState(
-                title: 'Pas d\'autre avis pour le moment',
+            ? ReviewsEmptyState(
+                title: context.l10n.reviewsNoOther,
                 subtitle:
-                    'Les avis des autres utilisateur·ices apparaîtront ici.',
+                    context.l10n.reviewsNoOtherDetail,
               )
-            : const ReviewsEmptyState(
-                title: 'Pas encore de note',
-                subtitle: 'Soyez le premier à donner votre avis 🌱',
+            : ReviewsEmptyState(
+                title: context.l10n.resultNoRating,
+                subtitle: context.l10n.ratingFirst,
               )
       else ...[
         Row(
@@ -404,7 +402,7 @@ class _ProductRatingsSheetState extends State<_ProductRatingsSheet> {
                 container: true,
                 header: true,
                 child:
-                    Text('Avis de la communauté', style: AppTextStyles.baloo22),
+                    Text(context.l10n.ratingCommunity, style: AppTextStyles.baloo22),
               ),
             ),
             if (_ratingFilter != null)
@@ -422,8 +420,8 @@ class _ProductRatingsSheetState extends State<_ProductRatingsSheet> {
           const Center(child: CircularProgressIndicator(strokeWidth: 2))
         else if (others.isEmpty)
           ReviewsEmptyState(
-            title: 'Aucun autre avis à ${_starsLabel(_ratingFilter!)}',
-            subtitle: 'Touchez une autre note pour changer de filtre.',
+            title: context.l10n.ratingNoneWithStars(_starsLabel(_ratingFilter!)),
+            subtitle: context.l10n.ratingNoneWithStarsDetail,
           ),
         if (!_isFiltering)
           for (final rating in others) ...[
@@ -450,13 +448,13 @@ class _ProductRatingsSheetState extends State<_ProductRatingsSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Connectez-vous pour noter ce produit et partager votre avis.',
+            context.l10n.ratingLogin,
             style:
                 AppTextStyles.bodyRegular15.copyWith(color: Colors.grey[600]),
           ),
           SizedBox(height: AppSpacing.item),
           AppButton(
-            label: 'Se connecter',
+            label: context.l10n.sendLoginButton,
             backgroundColor: primary,
             onPressed: _login,
           ),
@@ -469,7 +467,7 @@ class _ProductRatingsSheetState extends State<_ProductRatingsSheet> {
       return SizedBox(
         width: double.infinity,
         child: AppButton(
-          label: 'Noter ce produit',
+          label: context.l10n.resultRate,
           icon: Icons.star_rounded,
           backgroundColor: primary,
           isLoading: _isSending,

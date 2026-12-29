@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:figma_squircle/figma_squircle.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../models/restaurants/restaurant_selection.dart';
 import '../../themes/app_colors.dart';
 import '../../themes/app_shapes.dart';
@@ -176,23 +177,23 @@ class SelectionCard extends StatelessWidget {
                       if (s.isPending) ...[
                         SizedBox(height: 12.h),
                         TagChip(
-                          label: s.isSeen ? 'À accepter' : 'Nouvelle',
+                          label: s.isSeen ? context.l10n.listToAccept : context.l10n.listNewTag,
                           color: kVeganOptionsOrange,
                           icon: Icons.mark_email_unread_outlined,
                         ),
                       ] else if (showAdded && s.isOwner) ...[
                         SizedBox(height: 12.h),
                         // Filled, to stand out among the others' selections
-                        const TagChip(
-                          label: 'Ma sélection',
+                        TagChip(
+                          label: context.l10n.listMine,
                           color: Colors.white,
                           backgroundColor: kAccentYellow,
                           icon: Icons.person_rounded,
                         ),
                       ] else if (showAdded && s.isAccepted) ...[
                         SizedBox(height: 12.h),
-                        const TagChip(
-                          label: 'Déjà sauvegardé',
+                        TagChip(
+                          label: context.l10n.listAlreadySaved,
                           color: kSemanticSuccess,
                           backgroundColor: kPrimaryTag,
                           icon: Icons.bookmark_rounded,
@@ -211,7 +212,7 @@ class SelectionCard extends StatelessWidget {
                 children: [
                   Expanded(
                     child: AppButton(
-                      label: 'Refuser',
+                      label: context.l10n.listDecline,
                       backgroundColor: Colors.white,
                       foregroundColor: kTextPrimary,
                       borderColor: kBorderDefault,
@@ -221,7 +222,7 @@ class SelectionCard extends StatelessWidget {
                   SizedBox(width: 24.w),
                   Expanded(
                     child: AppButton(
-                      label: 'Accepter',
+                      label: context.l10n.commonAccept,
                       backgroundColor: Theme.of(context).colorScheme.primary,
                       onPressed: onAccept,
                     ),

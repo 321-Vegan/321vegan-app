@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import 'package:vegan_app/models/boycott_data.dart';
+import 'package:vegan_app/services/language_service.dart';
 import 'package:vegan_app/themes/app_colors.dart';
 import 'package:vegan_app/themes/app_text_styles.dart';
 import 'package:vegan_app/widgets/shared/app_button.dart';
@@ -46,7 +48,7 @@ class _InfoModalState extends State<InfoModal> {
           alignment: PlaceholderAlignment.middle,
           child: TapArea(
             link: true,
-            label: 'Source ${index + 1}',
+            label: context.l10n.resultSource(index + 1),
             onTap: () => launchUrl(
               Uri.parse(url),
               mode: LaunchMode.externalApplication,
@@ -96,7 +98,9 @@ class _InfoModalState extends State<InfoModal> {
             children: [
               Expanded(
                 child: Text(
-                  isBoycott ? 'Marque à éviter' : 'Information',
+                  isBoycott
+                      ? context.l10n.resultAvoidBrand
+                      : context.l10n.resultInfo,
                   style: AppTextStyles.baloo22,
                 ),
               ),
@@ -123,7 +127,7 @@ class _InfoModalState extends State<InfoModal> {
                           if (match.groupName != null) ...[
                             SizedBox(height: 6.h),
                             Text(
-                              'Appartient au groupe ${match.groupName}',
+                              context.l10n.resultBrandGroup(match.groupName!),
                               textAlign: TextAlign.center,
                               style: AppTextStyles.bodyRegular13.copyWith(
                                 fontStyle: FontStyle.italic,
@@ -132,7 +136,10 @@ class _InfoModalState extends State<InfoModal> {
                             ),
                           ],
                           SizedBox(height: 14.h),
-                          _buildRichReason(match.reason, match.sources),
+                          _buildRichReason(
+                              match.displayReason(
+                                  english: LanguageService.isEnglish),
+                              match.sources),
                         ],
                       ),
                     ),
@@ -153,7 +160,7 @@ class _InfoModalState extends State<InfoModal> {
                   SizedBox(
                     width: double.infinity,
                     child: AppButton(
-                      label: 'OK !',
+                      label: context.l10n.resultOk,
                       backgroundColor: Theme.of(context).colorScheme.primary,
                       onPressed: () => Navigator.of(context).pop(),
                     ),

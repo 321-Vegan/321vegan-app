@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../helpers/horizontal_scroll_sizing.dart';
 import '../../models/badge.dart' as app_badge;
 import '../../themes/app_colors.dart';
@@ -66,13 +67,13 @@ class BadgesGrid extends StatelessWidget {
           container: true,
           header: true,
           button: true,
-          hint: 'Voir tous les badges',
+          hint: context.l10n.badgesAll,
           child: GestureDetector(
             onTap: () => _showAllBadges(context, sortedBadges),
             child: Row(
               children: [
                 Text(
-                  'Badges',
+                  context.l10n.badgesTitle,
                   style: AppTextStyles.baloo22,
                 ),
                 const Spacer(),
@@ -152,7 +153,7 @@ class BadgesGrid extends StatelessWidget {
             Semantics(
               container: true,
               header: true,
-              child: Text('Badges', style: AppTextStyles.baloo22),
+              child: Text(context.l10n.badgesTitle, style: AppTextStyles.baloo22),
             ),
             SizedBox(height: 24.h),
             Expanded(
@@ -306,7 +307,7 @@ class BadgesGrid extends StatelessWidget {
                   Flexible(
                     child: Text(
                       isUnlocked
-                          ? 'Badge débloqué !'
+                          ? l10n.badgeUnlocked
                           : badge.getRequirementText(),
                       textAlign: TextAlign.center,
                       style: TextStyle(
@@ -328,9 +329,7 @@ class BadgesGrid extends StatelessWidget {
               SizedBox(height: 24.h),
               Semantics(
                 container: true,
-                label: 'Progression : '
-                    '${progressText.replaceAll(' / ', ' sur ')}, '
-                    '${(progress * 100).round()} %',
+                label: l10n.badgeProgressSpoken(progressText.replaceAll(' / ', l10n.badgeProgressOf), (progress * 100).round()),
                 excludeSemantics: true,
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,

@@ -1,3 +1,4 @@
+import 'package:vegan_app/l10n/l10n.dart';
 import '../review_status.dart';
 import 'restaurant.dart';
 
@@ -14,12 +15,12 @@ class RestaurantCriterion {
 
   const RestaurantCriterion(this.key, this.field, this.label);
 
-  static const all = [
-    RestaurantCriterion('choice', 'rating_choice', 'Choix végane'),
-    RestaurantCriterion('value', 'rating_value', 'Rapport qualité-prix'),
-    RestaurantCriterion('taste', 'rating_taste', 'Goût'),
-    RestaurantCriterion('service', 'rating_service', 'Accueil'),
-  ];
+  static List<RestaurantCriterion> get all => [
+        RestaurantCriterion('choice', 'rating_choice', l10n.rateChoice),
+        RestaurantCriterion('value', 'rating_value', l10n.rateValue),
+        RestaurantCriterion('taste', 'rating_taste', l10n.rateTaste),
+        RestaurantCriterion('service', 'rating_service', l10n.rateService),
+      ];
 }
 
 /// Price per person in a review, mirrors the API price ranges, cheapest

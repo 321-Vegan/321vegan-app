@@ -8,6 +8,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:vegan_app/helpers/time_counter/time_counter.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import 'package:vegan_app/models/seasonal_theme.dart';
 import 'package:vegan_app/themes/app_colors.dart';
 import 'package:vegan_app/themes/app_shapes.dart';
@@ -97,7 +98,7 @@ class _ShareHomeDialogState extends State<ShareHomeDialog> {
       await Share.shareXFiles(
         [XFile(file.path, mimeType: 'image/png')],
         text:
-            "Mon impact en tant que végane 🌱 Suivez le vôtre avec l'application 321 Vegan : https://321vegan.fr",
+            context.l10n.shareText,
         sharePositionOrigin:
             box != null ? box.localToGlobal(Offset.zero) & box.size : null,
       );
@@ -145,9 +146,7 @@ class _ShareHomeDialogState extends State<ShareHomeDialog> {
                       itemBuilder: (context, index) => Semantics(
                         container: true,
                         image: true,
-                        label: 'Image ${index + 1} sur $_pageCount : végane '
-                            'depuis ${TimeBreakdown.between(widget.targetDate, DateTime.now()).spoken}, '
-                            'avec votre impact',
+                        label: context.l10n.shareImageSpoken(index + 1, _pageCount, TimeBreakdown.between(widget.targetDate, DateTime.now()).spoken),
                         excludeSemantics: true,
                         child: Padding(
                           padding: EdgeInsets.symmetric(horizontal: 6.w),
@@ -195,7 +194,7 @@ class _ShareHomeDialogState extends State<ShareHomeDialog> {
                 ),
                 SizedBox(height: 16.h),
                 Text(
-                  'Image sans fond, posée sur le fond de votre story',
+                  context.l10n.shareTransparent,
                   textAlign: TextAlign.center,
                   style: AppTextStyles.bodyRegular12
                       .copyWith(color: Colors.grey[600]),
@@ -205,7 +204,7 @@ class _ShareHomeDialogState extends State<ShareHomeDialog> {
                   children: [
                     Expanded(
                       child: AppButton(
-                        label: 'Fermer',
+                        label: context.l10n.commonClose,
                         backgroundColor: Colors.transparent,
                         foregroundColor: Colors.grey[600]!,
                         borderColor: Colors.grey[300],
@@ -216,7 +215,7 @@ class _ShareHomeDialogState extends State<ShareHomeDialog> {
                     SizedBox(width: 16.w),
                     Expanded(
                       child: AppButton(
-                        label: 'Partager',
+                        label: context.l10n.commonShare,
                         icon: Icons.ios_share,
                         backgroundColor: Theme.of(context).colorScheme.primary,
                         isLoading: _sharing,

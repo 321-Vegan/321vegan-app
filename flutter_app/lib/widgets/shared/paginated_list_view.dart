@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../themes/app_spacing.dart';
 import 'empty_state_view.dart';
 
@@ -122,8 +123,8 @@ class _PaginatedListViewState<T> extends State<PaginatedListView<T>>
     if (_hasError) {
       return EmptyStateView(
         title: widget.errorTitle,
-        subtitle: 'Vérifiez votre connexion et réessayez.',
-        buttonLabel: 'Réessayer',
+        subtitle: context.l10n.commonCheckConnection,
+        buttonLabel: context.l10n.commonRetry,
         onButtonTap: _loadFirstPage,
       );
     }

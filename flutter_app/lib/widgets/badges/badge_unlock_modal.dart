@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../models/badge.dart' as app_badge;
 import '../../themes/app_colors.dart';
 import '../shared/app_button.dart';
@@ -49,8 +50,8 @@ class _BadgeUnlockModalState extends State<BadgeUnlockModal> {
           Text(
             widget.title ??
                 (widget.badges.length > 1
-                    ? 'Nouveaux badges débloqués !'
-                    : 'Nouveau badge débloqué !'),
+                    ? context.l10n.badgesUnlocked
+                    : context.l10n.badgeUnlockedNew),
             style: TextStyle(
               fontFamily: 'Baloo2',
               fontSize: 64.sp,
@@ -160,7 +161,7 @@ class _BadgeUnlockModalState extends State<BadgeUnlockModal> {
           SizedBox(
             width: double.infinity,
             child: AppButton(
-              label: 'Super !',
+              label: context.l10n.badgeGreat,
               backgroundColor: Theme.of(context).colorScheme.primary,
               onPressed: () {
                 widget.onClose?.call();

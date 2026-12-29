@@ -3,6 +3,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
+import 'package:vegan_app/helpers/week_days.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../models/b12_reminder_settings.dart';
 import '../../services/b12_reminder_service.dart';
 import '../../services/notification_service.dart';
@@ -17,19 +19,6 @@ import '../shared/form_error_banner.dart';
 import '../shared/info_box.dart';
 import '../shared/push_permission_prompt.dart';
 import '../shared/tap_area.dart';
-
-const List<String> _dayLabels = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
-
-/// [_dayLabels] in full, for screen readers.
-const List<String> _spokenDayLabels = [
-  'Lundi',
-  'Mardi',
-  'Mercredi',
-  'Jeudi',
-  'Vendredi',
-  'Samedi',
-  'Dimanche',
-];
 
 /// Bottom sheet for editing B12 reminder settings — frequency, day(s) of
 /// week or day of month, and time. Opened from Settings and the Dashboard's B12 banner.
@@ -111,15 +100,15 @@ class _B12ReminderSettingsModalState extends State<B12ReminderSettingsModal> {
       case ReminderFrequency.twiceWeekly:
         return settings.daysOfWeek?.length == 2
             ? null
-            : 'Choisissez 2 jours de la semaine.';
+            : context.l10n.b12Choose2Days;
       case ReminderFrequency.weekly:
       case ReminderFrequency.biweekly:
         return settings.dayOfWeek == null
-            ? 'Choisissez un jour de la semaine.'
+            ? context.l10n.b12ChooseDay
             : null;
       case ReminderFrequency.monthly:
         return settings.dayOfMonth == null
-            ? 'Choisissez un jour du mois.'
+            ? context.l10n.b12ChooseMonthDay
             : null;
     }
   }
@@ -156,7 +145,7 @@ class _B12ReminderSettingsModalState extends State<B12ReminderSettingsModal> {
       if (!mounted) return;
       setState(() {
         _isSaving = false;
-        _saveError = "Le rappel n'a pas pu être enregistré. Réessayez.";
+        _saveError = context.l10n.b12SaveFailed;
       });
     }
   }
@@ -187,12 +176,12 @@ class _B12ReminderSettingsModalState extends State<B12ReminderSettingsModal> {
                     Semantics(
                       container: true,
                       header: true,
-                      child: Text('Rappel de votre B12',
+                      child: Text(context.l10n.b12ReminderTitle,
                           style: AppTextStyles.baloo26),
                     ),
                     SizedBox(height: 8.h),
                     Text(
-                      'N\'oubliez plus jamais de prendre votre B12 !',
+                      context.l10n.b12ReminderMessage,
                       style: TextStyle(
                         fontSize: 42.sp,
                         color: Colors.grey[600],
@@ -200,28 +189,28 @@ class _B12ReminderSettingsModalState extends State<B12ReminderSettingsModal> {
                       ),
                     ),
                     SizedBox(height: AppSpacing.section),
-                    _sectionLabel('Fréquence'),
+                    _sectionLabel(context.l10n.b12Frequency),
                     SizedBox(height: AppSpacing.afterTitle),
-                    _buildFrequencyOption('Tous les jours', ReminderFrequency.daily),
+                    _buildFrequencyOption(context.l10n.b12Daily, ReminderFrequency.daily),
                     SizedBox(height: AppSpacing.item),
-                    _buildFrequencyOption('Une fois par semaine', ReminderFrequency.weekly),
-                    SizedBox(height: AppSpacing.item),
-                    _buildFrequencyOption(
-                        'Deux fois par semaine', ReminderFrequency.twiceWeekly),
+                    _buildFrequencyOption(context.l10n.b12Weekly, ReminderFrequency.weekly),
                     SizedBox(height: AppSpacing.item),
                     _buildFrequencyOption(
-                        'Toutes les deux semaines', ReminderFrequency.biweekly),
+                        context.l10n.b12TwiceWeekly, ReminderFrequency.twiceWeekly),
                     SizedBox(height: AppSpacing.item),
                     _buildFrequencyOption(
-                        'Une fois par mois', ReminderFrequency.monthly),
+                        context.l10n.b12Biweekly, ReminderFrequency.biweekly),
+                    SizedBox(height: AppSpacing.item),
+                    _buildFrequencyOption(
+                        context.l10n.b12Monthly, ReminderFrequency.monthly),
                     if (_settings.frequency == ReminderFrequency.monthly) ...[
                       SizedBox(height: AppSpacing.section),
-                      _sectionLabel('Jour du mois'),
+                      _sectionLabel(context.l10n.b12MonthDay),
                       SizedBox(height: AppSpacing.afterTitle),
                       _buildMonthDayGrid(),
                     ] else if (_settings.frequency == ReminderFrequency.twiceWeekly) ...[
                       SizedBox(height: AppSpacing.section),
-                      _sectionLabel('Jours de la semaine (2 jours)'),
+                      _sectionLabel(context.l10n.b12WeekDays),
                       SizedBox(height: AppSpacing.afterTitle),
                       _buildDayRow(
                         isSelected: (day) => (_settings.daysOfWeek ?? []).contains(day),
@@ -240,7 +229,7 @@ class _B12ReminderSettingsModalState extends State<B12ReminderSettingsModal> {
                       ),
                     ] else if (_settings.frequency != ReminderFrequency.daily) ...[
                       SizedBox(height: AppSpacing.section),
-                      _sectionLabel('Jour de la semaine'),
+                      _sectionLabel(context.l10n.b12WeekDay),
                       SizedBox(height: AppSpacing.afterTitle),
                       _buildDayRow(
                         isSelected: (day) => _settings.dayOfWeek == day,
@@ -250,7 +239,7 @@ class _B12ReminderSettingsModalState extends State<B12ReminderSettingsModal> {
                       ),
                     ],
                     SizedBox(height: AppSpacing.section),
-                    _sectionLabel('Heure'),
+                    _sectionLabel(context.l10n.b12Time),
                     _buildTimeWheel(),
                     AnimatedReveal(
                       visible: _nextNotification != null && !_scheduleEdited,
@@ -261,9 +250,7 @@ class _B12ReminderSettingsModalState extends State<B12ReminderSettingsModal> {
                               child: InfoBox(
                                 iconAsset:
                                     'lib/assets/images/icons/info-circle.webp',
-                                text: 'Prochaine prise : '
-                                    '${_capitalizeFr(B12ReminderService.relativeDayLabel(_nextNotification!))} '
-                                    'à ${DateFormat('HH:mm').format(_nextNotification!)}.',
+                                text: context.l10n.b12NextDoseAt(_capitalizeFr(B12ReminderService.relativeDayLabel(_nextNotification!)), DateFormat('HH:mm').format(_nextNotification!)),
                               ),
                             ),
                     ),
@@ -275,7 +262,7 @@ class _B12ReminderSettingsModalState extends State<B12ReminderSettingsModal> {
                     SizedBox(
                       width: double.infinity,
                       child: AppButton(
-                        label: _settings.enabled ? 'Enregistrer' : 'Activer les rappels',
+                        label: _settings.enabled ? context.l10n.commonSave : context.l10n.b12TurnOn,
                         backgroundColor: Theme.of(context).colorScheme.primary,
                         isLoading: _isSaving,
                         onPressed: _saveSettings,
@@ -292,7 +279,7 @@ class _B12ReminderSettingsModalState extends State<B12ReminderSettingsModal> {
                             padding: EdgeInsets.symmetric(vertical: 20.h),
                           ),
                           child: Text(
-                            'Désactiver les rappels',
+                            context.l10n.b12TurnOff,
                             style: TextStyle(fontSize: 38.sp, fontWeight: FontWeight.w500),
                           ),
                         ),
@@ -406,8 +393,8 @@ class _B12ReminderSettingsModalState extends State<B12ReminderSettingsModal> {
         final day = i + 1;
         return Expanded(
           child: _buildDayPill(
-            label: _dayLabels[i],
-            spokenLabel: _spokenDayLabels[i],
+            label: shortDayName(i),
+            spokenLabel: dayName(i, capitalize: true),
             selected: isSelected(day),
             onTap: () => onTap(day),
           ),
@@ -431,7 +418,7 @@ class _B12ReminderSettingsModalState extends State<B12ReminderSettingsModal> {
               return Expanded(
                 child: _buildDayPill(
                   label: '$day',
-                  spokenLabel: 'Le $day du mois',
+                  spokenLabel: context.l10n.b12MonthDaySpoken(day),
                   selected: _settings.dayOfMonth == day,
                   onTap: () => setState(() {
                     _settings = _settings.copyWith(dayOfMonth: day);

@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:figma_squircle/figma_squircle.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import 'package:vegan_app/themes/app_shapes.dart';
 import 'package:vegan_app/themes/app_text_styles.dart';
 import 'package:vegan_app/widgets/shared/bottom_sheet_shell.dart';
@@ -23,12 +24,11 @@ Future<void> showBrandAnswerDialog(BuildContext context, String brandAnswer) {
           Semantics(
             container: true,
             header: true,
-            child: Text('Réponse de la marque', style: AppTextStyles.baloo22),
+            child: Text(context.l10n.brandAnswerTitle, style: AppTextStyles.baloo22),
           ),
           SizedBox(height: 12.h),
           Text(
-            "Quand nous avons un doute sur un ingrédient ou un processus potentiellement pas végane, nous contactons la "
-            "marque pour en avoir le cœur net. Voici la réponse pour ce produit.",
+            context.l10n.brandAnswerMessage,
             style:
                 AppTextStyles.bodyRegular13.copyWith(color: Colors.grey[600]),
           ),
@@ -38,7 +38,7 @@ Future<void> showBrandAnswerDialog(BuildContext context, String brandAnswer) {
               container: true,
               button: true,
               image: true,
-              label: 'Photo de la réponse de la marque, agrandir',
+              label: context.l10n.brandAnswerPhoto,
               child: GestureDetector(
                 onTap: () => _showFullScreen(context, url),
                 child: ClipSmoothRect(
@@ -110,7 +110,7 @@ void _showFullScreen(BuildContext context, String url) {
               child: Align(
                 alignment: Alignment.topRight,
                 child: IconButton(
-                  tooltip: 'Fermer',
+                  tooltip: routeContext.l10n.commonClose,
                   onPressed: () => Navigator.of(routeContext).pop(),
                   icon: const Icon(Icons.close, color: Colors.white),
                   style: IconButton.styleFrom(backgroundColor: Colors.black54),

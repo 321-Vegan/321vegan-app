@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vegan_app/helpers/barcode_helper.dart';
 import 'package:vegan_app/helpers/haptic_helper.dart';
 import 'package:vegan_app/helpers/preference_helper.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import 'package:vegan_app/pages/app_pages/Scan/scan_history_page.dart';
 import 'package:vegan_app/pages/app_pages/Scan/product_info_helper.dart';
 import 'package:vegan_app/pages/app_pages/Scan/product_search_page.dart';
@@ -244,22 +245,19 @@ class ScanPageState extends State<ScanPage>
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: const Text('Permission requise'),
-          content: const Text(
-            'L\'accès à la caméra est nécessaire pour scanner les codes-barres. '
-            'Veuillez autoriser l\'accès dans les paramètres de l\'application.',
-          ),
+          title: Text(context.l10n.scanCameraPermissionTitle),
+          content: Text(context.l10n.scanCameraPermissionMessage),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Annuler'),
+              child: Text(context.l10n.commonCancel),
             ),
             TextButton(
               onPressed: () {
                 Navigator.of(context).pop();
                 openAppSettings();
               },
-              child: const Text('Paramètres'),
+              child: Text(context.l10n.commonSettings),
             ),
           ],
         );
@@ -272,16 +270,12 @@ class ScanPageState extends State<ScanPage>
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: const Text('Géolocalisation requise'),
-          content: const Text(
-            'Vous avez scanné un produit du Vegandex ! Prochainement, une fonctionnalité permettra d\'afficher une carte pour les trouver. \nPour aider la communauté, '
-            'nous avons besoin de votre localisation lorsque vous scannez ces produits. '
-            'Voulez-vous activer la géolocalisation ?',
-          ),
+          title: Text(context.l10n.scanLocationPermissionTitle),
+          content: Text(context.l10n.scanLocationPermissionMessage),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Plus tard'),
+              child: Text(context.l10n.commonLater),
             ),
             TextButton(
               onPressed: () async {
@@ -292,7 +286,7 @@ class ScanPageState extends State<ScanPage>
                   openAppSettings();
                 }
               },
-              child: const Text('Activer'),
+              child: Text(context.l10n.scanLocationPermissionAllow),
             ),
           ],
         );
@@ -798,8 +792,8 @@ class ScanPageState extends State<ScanPage>
     await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => const SubscriptionPage(
-          title: 'Vous scannez souvent,\npassez Premium ?',
+        builder: (_) => SubscriptionPage(
+          title: context.l10n.scanPremiumTitle,
           source: 'Scans fréquents',
         ),
       ),
@@ -1039,7 +1033,7 @@ class ScanPageState extends State<ScanPage>
     return Semantics(
       container: true,
       button: true,
-      label: 'Rechercher un additif, un cosmétique ou un code-barres',
+      label: context.l10n.scanSearchSpoken,
       onTap: _openProductSearch,
       excludeSemantics: true,
       child: GestureDetector(
@@ -1076,7 +1070,7 @@ class ScanPageState extends State<ScanPage>
                     decoration: InputDecoration(
                       isDense: true,
                       border: InputBorder.none,
-                      hintText: "Additif, cosmétique, code-barres...",
+                      hintText: context.l10n.scanSearchHint,
                       hintStyle:
                           TextStyle(fontSize: 42.sp, color: Colors.grey[500]),
                       contentPadding: EdgeInsets.zero,
@@ -1183,12 +1177,8 @@ class ScanPageState extends State<ScanPage>
                       container: true,
                       liveRegion: !_hasScanned,
                       child: Text(
-                        'Scannez un produit',
-                        semanticsLabel:
-                            "Scannez un produit. Tenez-le à une vingtaine de "
-                            "centimètres de la caméra et tournez-le lentement : "
-                            "le résultat est lu dès que le code-barres est "
-                            "trouvé.",
+                        context.l10n.scanPrompt,
+                        semanticsLabel: context.l10n.scanPromptSpoken,
                         textAlign: TextAlign.center,
                         style: AppTextStyles.bodyBold15.copyWith(
                           color: Colors.white,
@@ -1216,11 +1206,11 @@ class ScanPageState extends State<ScanPage>
                   if (productInfo!.isEan8 &&
                       productInfo!.status != ScanStatus.unknown)
                     _buildScanWarningBox(
-                      'Code EAN-8 : Ce code-barres peut correspondre à plusieurs produits différents. Vérifiez bien le nom et la marque.',
+                      context.l10n.scanEan8Warning,
                     ),
                   if (productInfo!.hasNonVeganOldRecipe == true)
                     _buildScanWarningBox(
-                      'Ancienne recette non vegan : il se peut qu\'il y ait encore du stock avec l\'ancienne recette. Vérifiez les ingrédients.',
+                      context.l10n.scanOldRecipeWarning,
                     ),
                 ],
               ),
@@ -1312,7 +1302,7 @@ class ScanPageState extends State<ScanPage>
                 Expanded(child: _buildTopSearchBar()),
                 SizedBox(width: 30.w),
                 SquareIconButton.action(
-                  label: 'Produits scannés',
+                  label: context.l10n.historyTitle,
                   icon: Icons.history,
                   iconColor: kTextPrimary,
                   onTap: _openScanHistory,

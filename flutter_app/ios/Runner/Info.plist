@@ -40,11 +40,11 @@
 		<true/>
 	</dict>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>This app needs access to location to add products to the vegandex</string>
+	<string>Pour montrer les lieux et magasins autour de vous, et où trouver les produits du Vegandex.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>This app needs access to location to add products to the vegandex</string>
+	<string>Pour montrer les lieux et magasins autour de vous, et où trouver les produits du Vegandex.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>This app needs camera access to scan products barcodes</string>
+	<string>Pour scanner les codes-barres des produits et prendre des photos.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Pour enregistrer dans vos photos les images de l'app : recettes, stories, certificat.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>

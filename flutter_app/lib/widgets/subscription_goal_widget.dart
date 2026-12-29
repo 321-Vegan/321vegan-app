@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../services/api_service.dart';
 import '../themes/app_colors.dart';
 import '../themes/app_shapes.dart';
@@ -140,8 +141,8 @@ class _SubscriptionGoalWidgetState extends State<SubscriptionGoalWidget>
           SizedBox(height: 5.h),
           Text(
             count >= goal
-                ? 'Merci ! Grâce à vos $count soutiens, je passe à temps plein sur l\'app. La suite arrive bientôt 💚'
-                : '$count/$goal soutiens pour être à temps plein sur l\'app',
+                ? context.l10n.goalReached(count)
+                : context.l10n.goalProgress(count, goal),
             style: TextStyle(
               fontSize: 34.sp,
               color: Colors.white.withValues(alpha: 0.8),

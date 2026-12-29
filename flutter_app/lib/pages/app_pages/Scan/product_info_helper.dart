@@ -55,7 +55,7 @@ class ProductInfoHelper {
       brandName = (product['brand'] as String?)?.replaceAll('&quot;', "'");
     }
 
-    return brandName ?? 'Marque inconnue';
+    return brandName ?? '';
   }
 
   static Future<ScanResult> getProductInfo(String barcode) async {
@@ -71,17 +71,17 @@ class ProductInfoHelper {
           code: barcode,
           name: submitted?['name']?.isNotEmpty == true
               ? submitted!['name']!
-              : 'Produit inconnu',
+              : '',
           brand: submitted?['brand']?.isNotEmpty == true
               ? submitted!['brand']!
-              : 'Marque inconnue',
+              : '',
           status: ScanStatus.alreadyScanned,
         );
       }
       return ScanResult(
         code: barcode,
         name: barcode,
-        brand: 'inconnue',
+        brand: '',
         status: ScanStatus.unknown,
       );
     }
@@ -89,7 +89,7 @@ class ProductInfoHelper {
     final product = dbResult.first;
     final status = product['status'] as String?;
 
-    String productName = ((product['name'] as String?) ?? 'Produit inconnu')
+    String productName = ((product['name'] as String?) ?? '')
         .replaceAll('&quot;', "'");
 
     String brandName = await _resolveBrandName(product);

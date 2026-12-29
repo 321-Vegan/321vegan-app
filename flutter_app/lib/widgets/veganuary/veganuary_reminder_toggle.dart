@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../services/veganuary_reminder_service.dart';
 import '../settings/settings_toggle_tile.dart';
 import '../shared/push_permission_prompt.dart';
@@ -39,8 +40,8 @@ class _VeganuaryReminderToggleState extends State<VeganuaryReminderToggle> {
   @override
   Widget build(BuildContext context) {
     return SettingsToggleTile(
-      title: 'Rappel chaque matin à 8h',
-      subtitle: 'Sauf les jours où vous avez déjà commencé',
+      title: context.l10n.courseReminder,
+      subtitle: context.l10n.courseReminderDetail,
       value: _enabled,
       onChanged: _toggle,
     );

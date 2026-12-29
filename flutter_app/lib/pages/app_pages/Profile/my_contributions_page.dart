@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:vegan_app/helpers/restaurant_drafts.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import 'package:vegan_app/widgets/restaurants/create_restaurant_page.dart';
 import 'package:vegan_app/widgets/restaurants/restaurant_drafts_list.dart';
 import 'package:vegan_app/models/product_rating.dart';
@@ -24,6 +25,7 @@ import 'package:vegan_app/widgets/shared/app_dialog.dart';
 import 'package:vegan_app/widgets/shared/app_card.dart';
 import 'package:vegan_app/widgets/shared/paginated_list_view.dart';
 import 'package:vegan_app/widgets/shared/tag_chip.dart';
+import 'package:vegan_app/services/language_service.dart';
 
 const _pageSize = 20;
 
@@ -52,19 +54,19 @@ class MyContributionsPage extends StatelessWidget {
         child: Scaffold(
           backgroundColor: Colors.transparent,
           appBar: AppBar(
-            title: Text('Mes contributions', style: AppTextStyles.baloo22),
+            title: Text(context.l10n.settingsMyContributions, style: AppTextStyles.baloo22),
             centerTitle: true,
             backgroundColor: Colors.transparent,
             elevation: 0,
             foregroundColor: kTextPrimary,
-            bottom: const TabBar(
+            bottom: TabBar(
               isScrollable: true,
               tabAlignment: TabAlignment.center,
               tabs: [
-                Tab(text: 'Notes'),
-                Tab(text: 'Avis'),
-                Tab(text: 'Lieux'),
-                Tab(text: 'Propositions'),
+                Tab(text: context.l10n.contribRatings),
+                Tab(text: context.l10n.contribReviews),
+                Tab(text: context.l10n.settingsPlaces),
+                Tab(text: context.l10n.contribSuggestions),
               ],
             ),
           ),
@@ -123,8 +125,8 @@ Future<void> _openRestaurant(
   final restaurant = await RestaurantApiService.getRestaurant(restaurantId);
   if (!context.mounted) return;
   if (restaurant == null) {
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-      content: Text('Ce restaurant n\'est plus disponible.'),
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(context.l10n.restaurantGone),
       backgroundColor: kSemanticError,
     ));
     return;
@@ -148,10 +150,10 @@ class _ProductRatingsTab extends StatelessWidget {
             ? null
             : (items: result.items, pages: result.pages);
       },
-      emptyTitle: 'Aucune note',
+      emptyTitle: context.l10n.contribNoRating,
       emptySubtitle:
-          'Notez un produit vegan depuis le scan ou le Vegandex pour le retrouver ici.',
-      errorTitle: 'Impossible de charger vos notes',
+          context.l10n.contribNoRatingDetail,
+      errorTitle: context.l10n.contribRatingsFailed,
       itemBuilder: (context, rating, reload) => ReviewCard(
         nickname: rating.userNickname,
         showAuthor: false,
@@ -185,10 +187,10 @@ class _RestaurantReviewsTab extends StatelessWidget {
     return PaginatedListView<RestaurantReview>(
       loadPage: (page) =>
           RestaurantApiService.getMyReviews(page: page, pageSize: _pageSize),
-      emptyTitle: 'Aucun avis',
+      emptyTitle: context.l10n.contribNoReview,
       emptySubtitle:
-          'Donnez votre avis sur un restaurant depuis la carte pour le retrouver ici.',
-      errorTitle: 'Impossible de charger vos avis',
+          context.l10n.contribNoReviewDetail,
+      errorTitle: context.l10n.contribReviewsFailed,
       itemBuilder: (context, review, reload) => ReviewCard(
         nickname: review.userNickname,
         showAuthor: false,
@@ -197,7 +199,7 @@ class _RestaurantReviewsTab extends StatelessWidget {
         date: review.createdAt,
         badge: RatingStatusChip(status: review.status),
         header: _itemHeader(
-            review.restaurantName ?? 'Restaurant', review.restaurantCity),
+            review.restaurantName ?? context.l10n.placeRestaurant, review.restaurantCity),
         onTap: () => _openRestaurant(context, review.restaurantId, reload),
       ),
     );
@@ -250,8 +252,8 @@ class _RestaurantsTabState extends State<_RestaurantsTab> {
     if (created != true || !mounted) return;
     setState(() => _listVersion++);
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Merci ! Le lieu sera visible après validation.'),
+      SnackBar(
+        content: Text(context.l10n.placeSent),
         backgroundColor: kSemanticSuccess,
       ),
     );
@@ -266,7 +268,7 @@ class _RestaurantsTabState extends State<_RestaurantsTab> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Brouillons sur ce téléphone', style: AppTextStyles.bodyBold15),
+        Text(context.l10n.contribDrafts, style: AppTextStyles.bodyBold15),
         SizedBox(height: 18.h),
         for (final draft in _drafts) ...[
           RestaurantDraftCard(
@@ -277,7 +279,7 @@ class _RestaurantsTabState extends State<_RestaurantsTab> {
           SizedBox(height: 18.h),
         ],
         SizedBox(height: 18.h),
-        Text('Envoyés', style: AppTextStyles.bodyBold15),
+        Text(context.l10n.settingsSent, style: AppTextStyles.bodyBold15),
       ],
     );
   }
@@ -289,10 +291,10 @@ class _RestaurantsTabState extends State<_RestaurantsTab> {
       header: _buildDrafts(),
       loadPage: (page) => RestaurantApiService.getMyRestaurants(
           page: page, pageSize: _pageSize),
-      emptyTitle: 'Aucun restaurant',
+      emptyTitle: context.l10n.contribNoPlace,
       emptySubtitle:
-          'Ajoutez un restaurant depuis la carte (couche Restos, bouton +) pour le retrouver ici.',
-      errorTitle: 'Impossible de charger vos restaurants',
+          context.l10n.contribNoPlaceDetail,
+      errorTitle: context.l10n.contribPlacesFailed,
       itemBuilder: (context, restaurant, reload) => RestaurantListCard(
         restaurant: restaurant,
         // A refused restaurant is no longer available to open
@@ -301,23 +303,23 @@ class _RestaurantsTabState extends State<_RestaurantsTab> {
             : () => _openRestaurant(context, restaurant.id, reload),
         badges: [
           if (restaurant.isRejected)
-            const TagChip(label: 'Refusé', color: kSemanticError)
+            TagChip(label: context.l10n.contribRejected, color: kSemanticError)
           else if (restaurant.validated)
-            const TagChip(
-              label: 'Validé',
+            TagChip(
+              label: context.l10n.contribApproved,
               color: kSemanticSuccess,
               backgroundColor: kPrimaryTag,
             )
           else
-            const TagChip(
-              label: 'En attente',
+            TagChip(
+              label: context.l10n.contribPending,
               color: kAccentYellow,
               backgroundColor: kSecondaryTag,
             ),
           VeganStatusChip(isFullyVegan: restaurant.isFullyVegan),
         ],
         footer: restaurant.rejectionReason != null
-            ? Text('Motif : ${restaurant.rejectionReason}',
+            ? Text(context.l10n.contribReason(restaurant.rejectionReason!),
                 style:
                     AppTextStyles.bodyRegular13.copyWith(color: kSemanticError))
             : restaurant.contacted && !restaurant.validated
@@ -333,41 +335,41 @@ class _RestaurantsTabState extends State<_RestaurantsTab> {
 // ── Suggestions ─────────────────────────────────────────────────────────────
 
 /// Restaurant fields in words, for the list of changes.
-const _fieldLabels = {
-  'name': 'nom',
-  'address': 'adresse',
-  'city': 'ville',
-  'country': 'pays',
-  'latitude': 'position',
-  'longitude': 'position',
-  'description': 'description',
-  'vegan_status': 'statut végane',
-  'vegan_options_details': 'options véganes',
-  'has_gluten_free_options': 'sans gluten',
-  'tags': 'type',
-  'service_options': 'possibilités',
-  'plant_milk_surcharge': 'lait végétal',
-  'serves_hot_drinks': 'lait végétal',
-  'has_storefront': 'boutique',
-  'service_area': 'zone servie',
-  'entrance_access': 'accessibilité',
-  'has_toilets': 'toilettes',
-  'has_accessible_toilets': 'accessibilité',
-  'accessibility_note': 'accessibilité',
-  'opening_hours': 'horaires',
-  'opening_hours_note': 'horaires',
-  'stops': 'emplacements',
-  'phone': 'téléphone',
-  'website': 'site',
+Map<String, String> get _fieldLabels => {
+  'name': l10n.fieldName,
+  'address': l10n.fieldAddress,
+  'city': l10n.fieldCity,
+  'country': l10n.fieldCountry,
+  'latitude': l10n.fieldPosition,
+  'longitude': l10n.fieldPosition,
+  'description': l10n.fieldDescription,
+  'vegan_status': l10n.fieldStatus,
+  'vegan_options_details': l10n.fieldOptions,
+  'has_gluten_free_options': l10n.fieldGlutenFree,
+  'tags': l10n.fieldType,
+  'service_options': l10n.fieldServices,
+  'plant_milk_surcharge': l10n.fieldPlantMilk,
+  'serves_hot_drinks': l10n.fieldPlantMilk,
+  'has_storefront': l10n.fieldShop,
+  'service_area': l10n.fieldArea,
+  'entrance_access': l10n.fieldAccess,
+  'has_toilets': l10n.fieldToilets,
+  'has_accessible_toilets': l10n.fieldAccess,
+  'accessibility_note': l10n.fieldAccess,
+  'opening_hours': l10n.fieldHours,
+  'opening_hours_note': l10n.fieldHours,
+  'stops': l10n.fieldStops,
+  'phone': l10n.fieldPhone,
+  'website': l10n.fieldSite,
   'facebook': 'Facebook',
   'instagram': 'Instagram',
-  'menu_url': 'menu',
-  'operating_status': 'ouverture',
-  'closed_from': 'fermeture',
-  'closed_until': 'fermeture',
-  'closure_note': 'fermeture',
-  'remove_photo_ids': 'photos',
-  'featured_photo_id': 'photo principale',
+  'menu_url': l10n.fieldMenu,
+  'operating_status': l10n.fieldOpening,
+  'closed_from': l10n.fieldClosing,
+  'closed_until': l10n.fieldClosing,
+  'closure_note': l10n.fieldClosing,
+  'remove_photo_ids': l10n.fieldPhotos,
+  'featured_photo_id': l10n.fieldMainPhoto,
 };
 
 class _SuggestionsTab extends StatelessWidget {
@@ -378,10 +380,9 @@ class _SuggestionsTab extends StatelessWidget {
     return PaginatedListView<RestaurantSuggestion>(
       loadPage: (page) => RestaurantApiService.getMySuggestions(
           page: page, pageSize: _pageSize),
-      emptyTitle: 'Aucune proposition',
-      emptySubtitle: 'Depuis la fiche d\'un restaurant, menu « … », proposez '
-          'une correction pour la retrouver ici.',
-      errorTitle: 'Impossible de charger vos propositions',
+      emptyTitle: context.l10n.contribNoSuggestion,
+      emptySubtitle: context.l10n.contribNoSuggestionDetail,
+      errorTitle: context.l10n.contribSuggestionsFailed,
       itemBuilder: (context, suggestion, reload) =>
           _SuggestionCard(suggestion: suggestion, onWithdrawn: reload),
     );
@@ -397,10 +398,9 @@ class _SuggestionCard extends StatelessWidget {
   Future<void> _withdraw(BuildContext context) async {
     final confirmed = await AppDialog.confirm(
       context,
-      title: 'Retirer la proposition ?',
-      message: 'Elle ne sera pas vérifiée par l\'équipe. Vous pourrez en '
-          'faire une nouvelle depuis la fiche du lieu.',
-      confirmLabel: 'Retirer',
+      title: context.l10n.contribWithdrawTitle,
+      message: context.l10n.contribWithdrawMessage,
+      confirmLabel: context.l10n.commonRemove,
       destructive: true,
     );
     if (!confirmed) return;
@@ -409,8 +409,8 @@ class _SuggestionCard extends StatelessWidget {
     if (ok) {
       onWithdrawn();
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Impossible de retirer la proposition, réessayez.'),
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(context.l10n.contribWithdrawFailed),
         backgroundColor: kSemanticError,
       ));
     }
@@ -418,22 +418,22 @@ class _SuggestionCard extends StatelessWidget {
 
   Widget _statusChip() {
     return switch (suggestion.status) {
-      RestaurantSuggestion.statusApproved => const TagChip(
-          label: 'Appliquée',
+      RestaurantSuggestion.statusApproved => TagChip(
+          label: l10n.contribApplied,
           color: kSemanticSuccess,
           backgroundColor: kPrimaryTag,
         ),
-      RestaurantSuggestion.statusPartiallyApproved => const TagChip(
-          label: 'Appliquée en partie',
+      RestaurantSuggestion.statusPartiallyApproved => TagChip(
+          label: l10n.contribAppliedPartly,
           color: kSemanticSuccess,
           backgroundColor: kPrimaryTag,
         ),
-      RestaurantSuggestion.statusRejected => const TagChip(
-          label: 'Refusée',
+      RestaurantSuggestion.statusRejected => TagChip(
+          label: l10n.contribRefused,
           color: kSemanticError,
         ),
-      _ => const TagChip(
-          label: 'En attente',
+      _ => TagChip(
+          label: l10n.contribPending,
           color: kAccentYellow,
           backgroundColor: kSecondaryTag,
         ),
@@ -442,12 +442,9 @@ class _SuggestionCard extends StatelessWidget {
 
   String get _summary => switch (suggestion.kind) {
         RestaurantSuggestion.kindDuplicate =>
-          'Doublon de ${suggestion.duplicateOfName ?? 'un autre lieu'}',
-        RestaurantSuggestion.kindNoVeganOption => 'Fin des options véganes',
-        _ => 'Modifié : ${{
-            for (final field in suggestion.changes.keys)
-              _fieldLabels[field] ?? field,
-          }.join(', ')}',
+          l10n.contribDuplicate(suggestion.duplicateOfName ?? l10n.contribOtherPlace),
+        RestaurantSuggestion.kindNoVeganOption => l10n.contribNoVegan,
+        _ => l10n.contribChanged({for (final field in suggestion.changes.keys) _fieldLabels[field] ?? field}.join(', ')),
       };
 
   @override
@@ -477,13 +474,13 @@ class _SuggestionCard extends StatelessWidget {
           Text(_summary, style: AppTextStyles.bodyRegular15),
           if (suggestion.comment != null) ...[
             SizedBox(height: 8.h),
-            Text('« ${suggestion.comment} »',
+            Text(context.l10n.commonQuoted(suggestion.comment!),
                 style: AppTextStyles.bodyRegular13
                     .copyWith(color: Colors.grey[600])),
           ],
           if (suggestion.rejectionReason != null) ...[
             SizedBox(height: 8.h),
-            Text('Motif : ${suggestion.rejectionReason}',
+            Text(context.l10n.contribReason(suggestion.rejectionReason!),
                 style: AppTextStyles.bodyRegular13
                     .copyWith(color: kSemanticError)),
           ],
@@ -492,7 +489,7 @@ class _SuggestionCard extends StatelessWidget {
             children: [
               if (suggestion.createdAt != null)
                 Text(
-                  DateFormat.yMMMd('fr_FR').format(suggestion.createdAt!),
+                  DateFormat.yMMMd(LanguageService.formatLocale).format(suggestion.createdAt!),
                   style: AppTextStyles.bodyRegular13
                       .copyWith(color: Colors.grey[500]),
                 ),
@@ -500,7 +497,7 @@ class _SuggestionCard extends StatelessWidget {
               if (isPending)
                 TextButton(
                   onPressed: () => _withdraw(context),
-                  child: const Text('Retirer'),
+                  child: Text(context.l10n.commonRemove),
                 ),
             ],
           ),

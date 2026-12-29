@@ -22,9 +22,9 @@ class VeganuaryService {
 
   static const int totalDays = 31;
 
-  /// The Discord server where people doing the course ask their questions
-  /// and talk with vegans (intro sheet, path's header).
-  static const String discordUrl = 'https://discord.gg/a8xrF2b23S';
+  /// Logo of the Discord server where people doing the course ask their
+  /// questions and talk with vegans (intro sheet, path's header). Its invite
+  /// is in the content, see [discordUrl].
   static const String discordLogo =
       'lib/assets/images/remerciements/discord.png';
 
@@ -47,6 +47,16 @@ class VeganuaryService {
     if (weeks.isEmpty) throw const VeganuaryContentUnavailable();
     _prefetchImagesOnce();
     return _weeks = weeks;
+  }
+
+  /// The invite to the Discord server; null without one in the content, or
+  /// when the content can't be downloaded.
+  static Future<Uri?> discordUrl() async {
+    try {
+      return VeganuaryWeek.discordUrlOf(await loadWeeks());
+    } on VeganuaryContentUnavailable {
+      return null;
+    }
   }
 
   static bool _imagesChecked = false;

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import 'package:vegan_app/models/validator_product.dart';
 import 'package:vegan_app/services/validator_service.dart';
 import 'package:vegan_app/themes/app_colors.dart';
@@ -86,7 +87,7 @@ class _BrandSelectState extends State<BrandSelect> {
                   children: [
                     Expanded(
                       child: Text(
-                        _selected?.name ?? 'Sélectionnez',
+                        _selected?.name ?? context.l10n.checkSelect,
                         style: TextStyle(
                           fontSize: 38.sp,
                           color: _selected != null
@@ -105,7 +106,7 @@ class _BrandSelectState extends State<BrandSelect> {
           if (_selected != null) ...[
             Container(width: 1, height: 44.h, color: Colors.grey[200]),
             IconButton(
-              tooltip: 'Retirer la marque',
+              tooltip: context.l10n.checkBrandRemove,
               icon: Icon(Icons.close, size: 40.sp),
               onPressed: _clear,
               color: Colors.grey[500],
@@ -113,7 +114,7 @@ class _BrandSelectState extends State<BrandSelect> {
           ],
           Container(width: 1, height: 44.h, color: Colors.grey[200]),
           IconButton(
-            tooltip: 'Créer une marque',
+            tooltip: context.l10n.checkBrandCreate,
             icon: Icon(Icons.add_circle_outline, size: 44.sp),
             onPressed: _openCreate,
             color: primary,
@@ -189,7 +190,7 @@ class _BrandSelectorSheetState extends State<_BrandSelectorSheet> {
                 ),
               ),
               SizedBox(height: 20.h),
-              Text('Sélectionner une marque',
+              Text(context.l10n.checkBrandSelect,
                   style: TextStyle(
                       fontSize: 46.sp,
                       fontWeight: FontWeight.bold,
@@ -197,7 +198,7 @@ class _BrandSelectorSheetState extends State<_BrandSelectorSheet> {
               SizedBox(height: 16.h),
               SearchField(
                 controller: _ctrl,
-                hintText: 'Rechercher…',
+                hintText: context.l10n.checkBrandSearch,
                 autofocus: true,
                 onChanged: _search,
                 radius: 12,
@@ -219,7 +220,7 @@ class _BrandSelectorSheetState extends State<_BrandSelectorSheet> {
                 child: _results.isEmpty
                     ? Center(
                         child: Text(
-                          _ctrl.text.isEmpty ? 'Tapez pour rechercher' : 'Aucun résultat',
+                          _ctrl.text.isEmpty ? context.l10n.checkBrandType : context.l10n.searchNoResult,
                           style: TextStyle(fontSize: 38.sp, color: Colors.grey[400]),
                         ),
                       )
@@ -277,7 +278,7 @@ class _CreateBrandDialogState extends State<_CreateBrandDialog> {
   Future<void> _submit() async {
     final name = _nameCtrl.text.trim();
     if (name.isEmpty) {
-      setState(() => _error = 'Le nom est requis');
+      setState(() => _error = context.l10n.checkBrandNameNeeded);
       return;
     }
     setState(() {
@@ -294,7 +295,7 @@ class _CreateBrandDialogState extends State<_CreateBrandDialog> {
     } else {
       setState(() {
         _submitting = false;
-        _error = 'Erreur (cette marque existe peut-être déjà)';
+        _error = context.l10n.checkBrandFailed;
       });
     }
   }
@@ -302,7 +303,7 @@ class _CreateBrandDialogState extends State<_CreateBrandDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text('Créer une marque',
+      title: Text(context.l10n.checkBrandCreate,
           style: TextStyle(fontSize: 48.sp, fontWeight: FontWeight.bold)),
       content: SizedBox(
         width: double.maxFinite,
@@ -310,7 +311,7 @@ class _CreateBrandDialogState extends State<_CreateBrandDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Maison mère',
+            Text(context.l10n.checkBrandParent,
                 style: TextStyle(
                     fontSize: 40.sp,
                     fontWeight: FontWeight.w600,
@@ -318,7 +319,7 @@ class _CreateBrandDialogState extends State<_CreateBrandDialog> {
             SizedBox(height: 8.h),
             _ParentBrandSearch(onSelected: (b) => setState(() => _parentBrand = b)),
             SizedBox(height: 20.h),
-            Text('Nom *',
+            Text(context.l10n.checkBrandName,
                 style: TextStyle(
                     fontSize: 40.sp,
                     fontWeight: FontWeight.w600,
@@ -328,7 +329,7 @@ class _CreateBrandDialogState extends State<_CreateBrandDialog> {
               controller: _nameCtrl,
               autofocus: widget.prefillName == null,
               decoration: InputDecoration(
-                hintText: 'Nom de la marque',
+                hintText: context.l10n.checkBrandNameHint,
                 hintStyle: TextStyle(fontSize: 36.sp, color: Colors.grey[400]),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r)),
                 contentPadding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
@@ -345,7 +346,7 @@ class _CreateBrandDialogState extends State<_CreateBrandDialog> {
       actions: [
         TextButton(
           onPressed: _submitting ? null : () => Navigator.pop(context),
-          child: Text('Annuler', style: TextStyle(fontSize: 40.sp)),
+          child: Text(context.l10n.commonCancel, style: TextStyle(fontSize: 40.sp)),
         ),
         ElevatedButton(
           onPressed: _submitting ? null : _submit,
@@ -360,7 +361,7 @@ class _CreateBrandDialogState extends State<_CreateBrandDialog> {
                   height: 20.w,
                   child: const CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                 )
-              : Text('Créer', style: TextStyle(fontSize: 40.sp, fontWeight: FontWeight.bold)),
+              : Text(context.l10n.checkCreate, style: TextStyle(fontSize: 40.sp, fontWeight: FontWeight.bold)),
         ),
       ],
     );
@@ -429,13 +430,13 @@ class _ParentBrandSearchState extends State<_ParentBrandSearch> {
           onChanged: _selected != null ? null : _onChanged,
           readOnly: _selected != null,
           decoration: InputDecoration(
-            hintText: 'Aucune (marque indépendante)',
+            hintText: context.l10n.checkBrandNoParent,
             hintStyle: TextStyle(fontSize: 34.sp, color: Colors.grey[400]),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r)),
             contentPadding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
             suffixIcon: _selected != null
                 ? IconButton(
-                    tooltip: 'Effacer',
+                    tooltip: context.l10n.checkBrandClear,
                     icon: const Icon(Icons.close),
                     onPressed: _clear)
                 : _searching

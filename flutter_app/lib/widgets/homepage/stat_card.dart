@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import 'package:vegan_app/models/seasonal_theme.dart';
 import 'package:vegan_app/themes/app_colors.dart';
 import 'package:vegan_app/themes/app_shapes.dart';
@@ -37,50 +38,51 @@ class HomeStat {
   });
 }
 
-const List<HomeStat> homeStats = [
+/// A getter: the titles are in the app's current language.
+List<HomeStat> get homeStats => [
   HomeStat(
     savingsKey: 'animalUnit',
-    title: 'Animaux épargnés',
+    title: l10n.statAnimals,
     unitName: '',
     icon: Icons.favorite,
-    iconColor: Color.fromARGB(247, 255, 103, 153),
+    iconColor: const Color.fromARGB(247, 255, 103, 153),
     cardColor: Colors.pinkAccent,
     illustration: 'lib/assets/images/stat-cards/animals.webp',
     info:
-        "L'industrie de l'élevage cause d'immenses souffrances aux animaux en les considérant comme des objets.\n\nChoisir le véganisme, c'est refuser cette exploitation.\n\nIci, on souligne l'effet positif que chacun peut avoir pour un monde plus juste et durable.",
+        l10n.statAnimalsInfo,
   ),
   HomeStat(
     savingsKey: 'co2Unit',
-    title: 'CO₂ non émis',
+    title: l10n.statCo2,
     unitName: 'kg',
     icon: Icons.arrow_downward_sharp,
-    iconColor: Color.fromARGB(255, 255, 133, 133),
+    iconColor: const Color.fromARGB(255, 255, 133, 133),
     cardColor: Colors.redAccent,
     illustration: 'lib/assets/images/stat-cards/co2.webp',
     info:
-        "L'alimentation végétale a aussi un impact sur l'environnement et permet de réduire considérablement son empreinte carbone.\n\nLa quantité de CO2 économisée vient du fait que l'élevage est l'une des principales sources d'émission de gaz à effet de serre, de déforestation, de pollution de l'air et de pollution de l'eau.",
+        l10n.statCo2Info,
   ),
   HomeStat(
     savingsKey: 'forestUnit',
-    title: 'Forêt préservée',
+    title: l10n.statForest,
     unitName: 'm²',
     icon: Icons.forest_sharp,
-    iconColor: Color.fromARGB(127, 105, 240, 175),
-    cardColor: Color.fromARGB(197, 36, 139, 87),
+    iconColor: const Color.fromARGB(127, 105, 240, 175),
+    cardColor: const Color.fromARGB(197, 36, 139, 87),
     illustration: 'lib/assets/images/stat-cards/forest.webp',
     info:
-        "L'élevage est l'une des principales causes de déforestation. Il faut en effet énormément de place pour cultiver les céréales (notamment soja et maïs) destinés à nourrir les animaux d'élevage.\n\nCette déforestation a des conséquences désastreuses sur la biodiversité et les communautés locales.\n\nAdopter une alimentation végétale c'est réduire la pression sur les forêts et à encourager une agriculture plus durable.",
+        l10n.statForestInfo,
   ),
   HomeStat(
     savingsKey: 'waterUnit',
-    title: 'Eau économisée',
+    title: l10n.statWater,
     unitName: 'm³',
     icon: Icons.water_drop,
-    iconColor: Color.fromARGB(255, 97, 166, 250),
+    iconColor: const Color.fromARGB(255, 97, 166, 250),
     cardColor: Colors.blueAccent,
     illustration: 'lib/assets/images/stat-cards/water.webp',
     info:
-        "En choisissant d'être végétalien, vous aidez à économiser de précieuses ressources en eau.\n\nLa production de produits animaux nécessite une gigantesque quantité d'eau, notamment pour l'irrigation des cultures pour les animaux d'élevage.\n\nEt cela sans parler de la pollution de l'eau due aux déjections qu'ils produisent.",
+        l10n.statWaterInfo,
   ),
 ];
 
@@ -305,16 +307,16 @@ class StatInfoDialog extends StatelessWidget {
             ),
           ),
           SizedBox(height: 60.h),
-          const InfoBox(
+          InfoBox(
             text:
-                'Les calculs sont des estimations basées sur des moyennes issues d\'études scientifiques.',
+                l10n.statNotice,
           ),
           SizedBox(height: 60.h),
           Row(
             children: [
               Expanded(
                 child: AppButton(
-                  label: 'Sources',
+                  label: l10n.statSources,
                   backgroundColor: kAccentYellow,
                   onPressed: _openSources,
                 ),
@@ -322,7 +324,7 @@ class StatInfoDialog extends StatelessWidget {
               SizedBox(width: 16.w),
               Expanded(
                 child: AppButton(
-                  label: 'D\'acc !',
+                  label: l10n.statOk,
                   backgroundColor: Theme.of(context).colorScheme.primary,
                   onPressed: () => Navigator.of(context).pop(),
                 ),

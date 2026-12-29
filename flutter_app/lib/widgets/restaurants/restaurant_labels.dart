@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:vegan_app/l10n/l10n.dart';
+import 'package:vegan_app/services/language_service.dart';
 import '../../models/restaurants/restaurant.dart';
 import '../../themes/app_colors.dart';
 import '../../themes/app_text_styles.dart';
@@ -33,46 +35,48 @@ IconData restaurantTagIcon(String tag) =>
 Color restaurantTagColor(String tag) =>
     (_tagStyles[tag] ?? _tagStyles['restaurant']!).$2;
 
-/// "+0,50 €" style amount.
-String _euros(double value) =>
-    '${value.abs().toStringAsFixed(2).replaceAll('.', ',')} €';
+/// "0,50 €" ("€0.50" in English).
+String _euros(double value) {
+  final amount = value.abs().toStringAsFixed(2);
+  return LanguageService.isEnglish
+      ? '€$amount'
+      : '${amount.replaceAll('.', ',')} €';
+}
 
 /// Plant milk surcharge in words, null when unknown.
 String? plantMilkSurchargeText(double? surcharge) {
   if (surcharge == null) return null;
-  if (surcharge == 0) return 'Lait végétal sans supplément';
-  if (surcharge > 0) return 'Lait végétal : +${_euros(surcharge)}';
-  return 'Lait animal plus cher (+${_euros(surcharge)})';
+  if (surcharge == 0) return l10n.milkFree;
+  if (surcharge > 0) return l10n.milkMore(_euros(surcharge));
+  return l10n.milkLess(_euros(surcharge));
 }
 
 /// Closure of the restaurant in words: closed for good, closed now until a
 /// date, or an announced closure. Null when nothing to say.
 String? closureText(Restaurant restaurant, DateTime now) {
-  final date = DateFormat.MMMd('fr_FR');
+  final date = DateFormat.MMMd(LanguageService.formatLocale);
   switch (restaurant.operatingStatus) {
     case OperatingStatus.permanentlyClosed:
-      return 'Fermé définitivement';
+      return l10n.placeClosedForGood;
     case OperatingStatus.temporarilyClosed:
       final from = restaurant.closedFrom;
       final until = restaurant.closedUntil;
       if (restaurant.isClosedNow) {
         return until != null
-            ? 'Fermé jusqu\'au ${date.format(until)}'
-            : 'Fermé temporairement';
+            ? l10n.closedUntil(date.format(until))
+            : l10n.placeClosedNow;
       }
       if (from != null && from.isAfter(now)) {
         return until != null
-            ? 'Fermeture du ${date.format(from)} au ${date.format(until)}'
-            : 'Fermeture à partir du ${date.format(from)}';
+            ? l10n.closedFromTo(date.format(from), date.format(until))
+            : l10n.closedFrom(date.format(from));
       }
   }
   return null;
 }
 
 /// Pending restaurant the team is checking with the place.
-const restaurantContactedText =
-    'Nous vérifions quelques informations auprès du restaurant avant de '
-    'le valider.';
+String get restaurantContactedText => l10n.placeContacted;
 
 /// "100 % végane" (green) or "Options véganes" (yellow) tag.
 class VeganStatusChip extends StatelessWidget {
@@ -83,14 +87,14 @@ class VeganStatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return isFullyVegan
-        ? const TagChip(
-            label: '100 % végane',
+        ? TagChip(
+            label: l10n.placeFullyVegan,
             icon: Icons.eco,
             color: kSemanticSuccess,
             backgroundColor: kPrimaryTag,
           )
-        : const TagChip(
-            label: 'Options véganes',
+        : TagChip(
+            label: l10n.placeVeganOptions,
             icon: Icons.eco_outlined,
             color: kAccentYellow,
             backgroundColor: kSecondaryTag,
@@ -122,7 +126,7 @@ class OpeningStatusLine extends StatelessWidget {
     return Text.rich(
       TextSpan(children: [
         TextSpan(
-          text: state.isOpen ? 'Ouvert' : 'Fermé',
+          text: state.isOpen ? l10n.openNow : l10n.placeClosed,
           style: AppTextStyles.bodyBold13.copyWith(color: color),
         ),
         TextSpan(

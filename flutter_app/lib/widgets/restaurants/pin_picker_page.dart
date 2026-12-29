@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../services/geocoding_service.dart';
 import '../../themes/app_colors.dart';
 import '../../themes/app_shapes.dart';
@@ -42,7 +43,7 @@ class _PinPickerPageState extends State<PinPickerPage> {
     final primary = Theme.of(context).colorScheme.primary;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Placer le lieu'),
+        title: Text(context.l10n.pinTitle),
         centerTitle: true,
         backgroundColor: Colors.white,
         foregroundColor: kTextPrimary,
@@ -98,7 +99,7 @@ class _PinPickerPageState extends State<PinPickerPage> {
               children: [
                 MapSearchBar(
                   query: _searchQuery,
-                  hintText: 'Rechercher un lieu, une adresse...',
+                  hintText: context.l10n.mapSearchPlace,
                   onTap: _openSearch,
                   onClear: () => setState(() => _searchQuery = ''),
                 ),
@@ -111,7 +112,7 @@ class _PinPickerPageState extends State<PinPickerPage> {
                     shape: squircleBorder(radius: 20.r),
                   ),
                   child: Text(
-                    'Déplacez la carte pour placer le pin au milieu du bâtiment',
+                    context.l10n.pinMessage,
                     style: TextStyle(fontSize: 36.sp, color: Colors.white),
                   ),
                 ),
@@ -123,7 +124,7 @@ class _PinPickerPageState extends State<PinPickerPage> {
             left: 48.w,
             right: 48.w,
             child: AppButton(
-              label: 'Valider la position',
+              label: context.l10n.pinConfirm,
               icon: Icons.check,
               backgroundColor: primary,
               onPressed: () =>

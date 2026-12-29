@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import 'package:vegan_app/models/partners/partners.dart';
 import 'package:vegan_app/models/partners/partners_category.dart';
 import 'package:vegan_app/services/analytics_service.dart';
@@ -97,7 +98,7 @@ class _PartnersPageState extends State<PartnersPage> {
   List<PartnersCategory> get _categories => _categoriesFrom(_partners);
 
   List<PartnersCategory> get _tabs => [
-        PartnersCategory(id: _kAllCategoryId, name: 'Tout'),
+        PartnersCategory(id: _kAllCategoryId, name: context.l10n.filterAll),
         ..._categories,
       ];
 
@@ -141,7 +142,7 @@ class _PartnersPageState extends State<PartnersPage> {
         backgroundColor: Colors.transparent,
         appBar: AppBar(
           title: Text(
-            'Boutiques solidaires',
+            context.l10n.shopsSolidarity,
             style: AppTextStyles.baloo22,
           ),
           centerTitle: true,
@@ -154,9 +155,9 @@ class _PartnersPageState extends State<PartnersPage> {
           child: _isLoading
               ? const Center(child: CircularProgressIndicator())
               : _partners.isEmpty
-                  ? const EmptyStateView(
-                      title: 'Aucun partenaire disponible',
-                      subtitle: 'Revenez plus tard pour découvrir nos offres.',
+                  ? EmptyStateView(
+                      title: context.l10n.partnersNone,
+                      subtitle: context.l10n.partnersNoneDetail,
                     )
                   : _buildContent(),
         ),
@@ -218,17 +219,17 @@ class _PartnersPageState extends State<PartnersPage> {
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 48.w),
           child: Text(
-            'Résultats (${results.length})',
+            context.l10n.searchResults(results.length),
             style: AppTextStyles.baloo22,
           ),
         ),
         SizedBox(height: AppSpacing.afterTitle),
         Expanded(
           child: results.isEmpty
-              ? const EmptyStateView(
-                  title: 'Rien trouvé !',
+              ? EmptyStateView(
+                  title: context.l10n.partnersNothing,
                   subtitle:
-                      'Aucune boutique dans cette catégorie pour le moment.',
+                      context.l10n.partnersNothingDetail,
                 )
               : ListView.separated(
                   padding: EdgeInsets.symmetric(horizontal: 48.w, vertical: 8.h),
@@ -300,9 +301,7 @@ class _PartnersPageState extends State<PartnersPage> {
         children: [
           Expanded(
             child: Text(
-              'Les codes promos avec une étoile sont des codes affiliés qui '
-              'me donnent une commission. Les utiliser permet de soutenir '
-              '321Vegan !',
+              context.l10n.partnersAffiliate,
               style: AppTextStyles.bodyMedium15
                   .copyWith(color: kAccentYellow, height: 1.3),
             ),
@@ -382,7 +381,7 @@ class _PartnersPageState extends State<PartnersPage> {
                       shape: const StadiumBorder(),
                     ),
                     child: Text(
-                      'Code : ${partner.discountCode}',
+                      context.l10n.partnersCode(partner.discountCode),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTextStyles.bodyMedium13
@@ -409,8 +408,8 @@ class _PartnersPageState extends State<PartnersPage> {
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Impossible d\'ouvrir le lien'),
+        SnackBar(
+          content: Text(context.l10n.linkFailed),
           backgroundColor: kSemanticError,
         ),
       );

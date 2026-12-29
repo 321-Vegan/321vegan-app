@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../models/seasonal_theme.dart';
 import '../../helpers/theme_helper.dart';
 import '../../main.dart';
@@ -253,9 +254,9 @@ class _ThemeSelectorModalState extends State<ThemeSelectorModal> {
 
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 24.w),
-                child: const InfoBox(
+                child: InfoBox(
                   text:
-                      'L\'abonnement débloque tous les thèmes. En y souscrivant, vous permettez au projet 321 Vegan de continuer d\'exister et de se développer. Merci !',
+                      context.l10n.themesPremium,
                 ),
               ),
 
@@ -266,7 +267,7 @@ class _ThemeSelectorModalState extends State<ThemeSelectorModal> {
                   child: SizedBox(
                     width: double.infinity,
                     child: AppButton(
-                      label: 'Débloquer tous les thèmes',
+                      label: context.l10n.themesUnlock,
                       iconAsset: 'lib/assets/images/icons/crown-line.webp',
                       backgroundColor: Theme.of(context).colorScheme.primary,
                       onPressed: _openSubscriptionPage,
@@ -300,12 +301,12 @@ class _ThemeSelectorModalState extends State<ThemeSelectorModal> {
           child: Row(
             children: [
               Text(
-                'Thèmes',
+                context.l10n.themesTitle,
                 style: AppTextStyles.baloo22,
               ),
               const Spacer(),
               TapArea(
-                label: 'Fermer',
+                label: context.l10n.commonClose,
                 onTap: () => Navigator.pop(context),
                 child: Container(
                   padding: EdgeInsets.all(10.w),
@@ -371,8 +372,8 @@ class _ThemeSelectorModalState extends State<ThemeSelectorModal> {
             SizedBox(width: 10.w),
             Text(
               _isAutoTheme
-                  ? 'Mode automatique · ${ThemeHelper.getThemeBySeason(currentSeason).name}'
-                  : 'Activer le mode automatique',
+                  ? context.l10n.themesAuto(ThemeHelper.getThemeBySeason(currentSeason).label(context.l10n))
+                  : context.l10n.themesAutoOff,
               style: AppTextStyles.bodyBold15.copyWith(
                 color: _isAutoTheme ? Colors.white : kTextPrimary,
               ),
@@ -396,8 +397,8 @@ class _ThemeSelectorModalState extends State<ThemeSelectorModal> {
       child: TapArea(
         isButton: isLocked || !isSelected,
         selected: isSelected,
-        label: isLocked ? '${theme.name}, verrouillé' : theme.name,
-        hint: isLocked ? "Voir l'abonnement" : null,
+        label: isLocked ? context.l10n.lockedSpoken(theme.label(context.l10n)) : theme.label(context.l10n),
+        hint: isLocked ? context.l10n.themesSubscribe : null,
         // An unlocked theme applies once on screen: tapping a card beside
         // brings it there, for screen readers which can't swipe the pages
         onTap: isLocked
@@ -436,7 +437,7 @@ class _ThemeSelectorModalState extends State<ThemeSelectorModal> {
                     ),
                     SizedBox(height: 20.h),
                     Text(
-                      theme.name,
+                      theme.label(context.l10n),
                       style: AppTextStyles.baloo26.copyWith(
                         color: isSelected ? theme.primaryColor : kTextPrimary,
                       ),

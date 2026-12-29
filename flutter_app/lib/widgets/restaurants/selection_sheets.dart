@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../helpers/email.dart';
 import '../../models/restaurants/restaurant.dart';
 import '../../models/restaurants/restaurant_selection.dart';
@@ -80,22 +81,21 @@ class _SendSelectionSheetState extends State<_SendSelectionSheet> {
 
   /// The API's refusal, in words for the user.
   String _errorText(String? detail, bool notFound) {
-    if (notFound) return 'Aucun compte n\'a ce code ami. Vérifiez-le !';
+    if (notFound) return context.l10n.sendNoCode;
     final d = detail ?? '';
     if (d.contains('yourself')) {
       return _byCode
-          ? 'C\'est votre propre code ami !'
-          : 'C\'est votre propre adresse !';
+          ? context.l10n.sendOwnCode
+          : context.l10n.sendOwnEmail;
     }
     if (d.contains('per day')) {
-      return 'Vous avez envoyé beaucoup de sélections aujourd\'hui, '
-          'réessayez demain.';
+      return context.l10n.sendTooMany;
     }
     if (d.contains('Add a restaurant')) {
-      return 'Ajoutez au moins un lieu avant d\'envoyer la sélection.';
+      return context.l10n.listSendEmpty;
     }
-    if (d.contains('email')) return 'Cette adresse e-mail n\'est pas valide.';
-    return 'L\'envoi a échoué. Vérifiez votre connexion et réessayez !';
+    if (d.contains('email')) return context.l10n.sendEmailInvalid;
+    return context.l10n.commonSendFailed;
   }
 
   Future<void> _send() async {
@@ -112,9 +112,8 @@ class _SendSelectionSheetState extends State<_SendSelectionSheet> {
     if (!mounted) return;
     if (result.ok) {
       Navigator.of(context).pop(_byCode
-          ? 'Sélection envoyée à ${result.recipientNickname ?? value} !'
-          : 'C\'est parti ! Si $value a un compte 321 Vegan, la sélection '
-              'l\'attend.');
+          ? context.l10n.sendDone(result.recipientNickname ?? value)
+          : context.l10n.sendDoneEmail(value));
       return;
     }
     setState(() {
@@ -127,7 +126,7 @@ class _SendSelectionSheetState extends State<_SendSelectionSheet> {
     await Clipboard.setData(
         ClipboardData(text: DeepLinkService.selectionUrl(widget.selection)));
     if (!mounted) return;
-    Navigator.of(context).pop('Lien de partage copié');
+    Navigator.of(context).pop(context.l10n.sendLinkCopied);
   }
 
   /// "Code ami" / "E-mail" switch.
@@ -175,21 +174,20 @@ class _SendSelectionSheetState extends State<_SendSelectionSheet> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Envoyer « ${widget.selection.title} »',
+            Text(context.l10n.sendListTitle(widget.selection.title),
                 style: AppTextStyles.baloo22),
             SizedBox(height: 12.h),
             Text(
-              'La personne pourra accepter la sélection pour la retrouver '
-              'avec ses lieux sauvegardés.',
+              context.l10n.sendListMessage,
               style:
                   AppTextStyles.bodyRegular13.copyWith(color: Colors.grey[600]),
             ),
             SizedBox(height: 36.h),
             Row(
               children: [
-                _modeButton('Code ami', Icons.tag_rounded, true),
+                _modeButton(context.l10n.friendCode, Icons.tag_rounded, true),
                 SizedBox(width: 24.w),
-                _modeButton('E-mail', Icons.alternate_email_rounded, false),
+                _modeButton(context.l10n.sendByEmail, Icons.alternate_email_rounded, false),
               ],
             ),
             SizedBox(height: 24.h),
@@ -197,7 +195,7 @@ class _SendSelectionSheetState extends State<_SendSelectionSheet> {
               AppTextField(
                 key: const ValueKey('friend_code'),
                 controller: _input,
-                hintText: 'Son code ami, ex : K7P2XM',
+                hintText: context.l10n.sendCodeHint,
                 textCapitalization: TextCapitalization.characters,
                 maxLength: 32,
                 enabled: !_isSending,
@@ -206,7 +204,7 @@ class _SendSelectionSheetState extends State<_SendSelectionSheet> {
               AppTextField(
                 key: const ValueKey('email'),
                 controller: _input,
-                hintText: 'Adresse e-mail de son compte',
+                hintText: context.l10n.sendEmailHint,
                 keyboardType: TextInputType.emailAddress,
                 autofillHints: const [AutofillHints.email],
                 enabled: !_isSending,
@@ -214,8 +212,8 @@ class _SendSelectionSheetState extends State<_SendSelectionSheet> {
             SizedBox(height: 12.h),
             Text(
               _byCode
-                  ? 'Son code ami est dans ses réglages, section Compte.'
-                  : 'L\'adresse du compte 321 Vegan de la personne.',
+                  ? context.l10n.sendCodeWhere
+                  : context.l10n.sendEmailWhere,
               style:
                   AppTextStyles.bodyRegular13.copyWith(color: Colors.grey[600]),
             ),
@@ -225,7 +223,7 @@ class _SendSelectionSheetState extends State<_SendSelectionSheet> {
             ],
             SizedBox(height: 36.h),
             AppButton(
-              label: 'Envoyer',
+              label: context.l10n.commonSend,
               icon: Icons.send_rounded,
               backgroundColor: Theme.of(context).colorScheme.primary,
               isLoading: _isSending,
@@ -236,8 +234,8 @@ class _SendSelectionSheetState extends State<_SendSelectionSheet> {
               SizedBox(height: 24.h),
               SheetOptionTile(
                 icon: Icons.link_rounded,
-                title: 'Copier le lien de partage',
-                detail: 'Pour la partager où vous voulez',
+                title: context.l10n.sendCopyLink,
+                detail: context.l10n.sendCopyLinkDetail,
                 onTap: _copyLink,
               ),
             ],
@@ -291,14 +289,14 @@ class _NoteSheetState extends State<_NoteSheet> {
             Text(widget.restaurantName, style: AppTextStyles.baloo22),
             SizedBox(height: 12.h),
             Text(
-              'Pourquoi vous le recommandez, ce qu\'il faut y goûter…',
+              context.l10n.listNoteMessage,
               style:
                   AppTextStyles.bodyRegular13.copyWith(color: Colors.grey[600]),
             ),
             SizedBox(height: 36.h),
             AppTextField(
               controller: _note,
-              hintText: 'Le tiramisu est incroyable !',
+              hintText: context.l10n.listNoteHint,
               textCapitalization: TextCapitalization.sentences,
               minLines: 3,
               maxLines: 6,
@@ -307,7 +305,7 @@ class _NoteSheetState extends State<_NoteSheet> {
             ),
             SizedBox(height: 36.h),
             AppButton(
-              label: 'Enregistrer',
+              label: context.l10n.commonSave,
               backgroundColor: Theme.of(context).colorScheme.primary,
               onPressed: () {
                 final note = _note.text.trim();
@@ -382,7 +380,7 @@ class _AddToSelectionSheetState extends State<_AddToSelectionSheet> {
     final add = !_containing.contains(selection.id);
     if (add && selection.restaurantIds.length >= kMaxSelectionRestaurants) {
       setState(() => _error =
-          'Une sélection compte au plus $kMaxSelectionRestaurants lieux.');
+          context.l10n.listMaxPlaces(kMaxSelectionRestaurants));
       return;
     }
     setState(() {
@@ -400,7 +398,7 @@ class _AddToSelectionSheetState extends State<_AddToSelectionSheet> {
       _busy.remove(selection.id);
       if (!ok) {
         add ? _containing.remove(selection.id) : _containing.add(selection.id);
-        _error = 'La modification a échoué, réessayez.';
+        _error = context.l10n.listEditFailed;
       }
     });
   }
@@ -468,7 +466,7 @@ class _AddToSelectionSheetState extends State<_AddToSelectionSheet> {
               Semantics(
                 container: true,
                 header: true,
-                child: Text('Ajouter à une sélection',
+                child: Text(context.l10n.listAddTo,
                     style: AppTextStyles.baloo22),
               ),
               SizedBox(height: 36.h),
@@ -477,10 +475,10 @@ class _AddToSelectionSheetState extends State<_AddToSelectionSheet> {
                   padding: EdgeInsets.only(bottom: 24.h),
                   child: Column(
                     children: [
-                      Text('Impossible de charger vos sélections',
+                      Text(context.l10n.listsFailed,
                           style: AppTextStyles.bodyRegular15),
                       TextButton(
-                          onPressed: _load, child: const Text('Réessayer')),
+                          onPressed: _load, child: Text(context.l10n.commonRetry)),
                     ],
                   ),
                 )
@@ -496,7 +494,7 @@ class _AddToSelectionSheetState extends State<_AddToSelectionSheet> {
                 SizedBox(height: 24.h),
               ],
               AppButton(
-                label: 'Nouvelle sélection',
+                label: context.l10n.listNew,
                 icon: Icons.add,
                 backgroundColor: Theme.of(context).colorScheme.primary,
                 onPressed: () => Navigator.of(context).pop(true),

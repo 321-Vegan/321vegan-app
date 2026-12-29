@@ -4,10 +4,12 @@ import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/timezone.dart' as tz;
+import 'package:vegan_app/l10n/l10n.dart';
 import '../models/b12_intake.dart';
 import '../models/b12_reminder_settings.dart';
 import 'analytics_service.dart';
 import 'b12_sync_service.dart';
+import 'language_service.dart';
 import 'notification_service.dart';
 
 class B12ReminderService {
@@ -25,14 +27,13 @@ class B12ReminderService {
   /// First planned biweekly reminder: once past, planned again on resume.
   static const String _nextBiweeklyKey = 'b12_next_notification_date';
 
-  static const String _title = '💊 Rappel B12';
+  static String get _title => l10n.b12PushTitle;
   /// iOS shows the "J'ai pris ma B12" button only once the notification is
   /// expanded with a long press, which few people know: the text says so.
   /// Android shows it right under the notification.
   static String get _body => defaultTargetPlatform == TargetPlatform.iOS
-      ? "N'oubliez pas de prendre votre vitamine B12 ! "
-          'Appuyez longuement pour valider votre prise.'
-      : "N'oubliez pas de prendre votre vitamine B12 !";
+      ? l10n.b12PushBodyLongPress
+      : l10n.b12PushBody;
 
   static final NotificationService _notificationService = NotificationService();
 
@@ -801,14 +802,14 @@ class B12ReminderService {
           .difference(DateTime.utc(from.year, from.month, from.day))
           .inDays;
 
-  /// "aujourd'hui" / "demain" / the weekday otherwise — the relative-day
+  /// "aujourd'hui" / "demain" / the weekday otherwise, in the app's language — the relative-day
   /// phrasing shared by every screen that shows a B12 reminder date
   /// (Paramètres, l'historique, la configuration).
   static String relativeDayLabel(DateTime date) {
     final inDays = calendarDaysBetween(DateTime.now(), date);
-    if (inDays <= 0) return 'aujourd\'hui';
-    if (inDays == 1) return 'demain';
-    return DateFormat('EEEE d MMMM', 'fr_FR').format(date);
+    if (inDays <= 0) return l10n.dayToday;
+    if (inDays == 1) return l10n.dayTomorrow;
+    return DateFormat('EEEE d MMMM', LanguageService.formatLocale).format(date);
   }
 
   /// Maximum days between two intakes before the streak breaks

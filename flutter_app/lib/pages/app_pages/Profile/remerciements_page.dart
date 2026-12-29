@@ -2,6 +2,7 @@ import 'package:figma_squircle/figma_squircle.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../../themes/app_colors.dart';
 import '../../../themes/app_shapes.dart';
 import '../../../themes/app_spacing.dart';
@@ -24,7 +25,7 @@ class RemerciementsPage extends StatelessWidget {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          title: Text('Remerciements', style: AppTextStyles.baloo22),
+          title: Text(context.l10n.settingsThanks, style: AppTextStyles.baloo22),
           centerTitle: true,
           backgroundColor: Colors.transparent,
           elevation: 0,
@@ -36,26 +37,21 @@ class RemerciementsPage extends StatelessWidget {
             padding: EdgeInsets.fromLTRB(
                 AppSpacing.pageHorizontal, 8.h, AppSpacing.pageHorizontal, 32.h),
             children: [
-              const InfoBox(
+              InfoBox(
                 icon: Icons.favorite,
-                text: '321 Vegan n\'existerait pas sans toutes les personnes '
-                    'qui contribuent au projet. Merci à vous !',
+                text: context.l10n.thanksIntro,
               ),
               SizedBox(height: AppSpacing.section),
-              const _CreditCard(
-                title: 'Communauté',
-                description: 'Un immense merci à toutes les personnes qui '
-                    'participent à la validation des produits et au contact '
-                    'des marques : un travail essentiel et précieux !',
-                tagLabel: 'Validation produits & Marques',
+              _CreditCard(
+                title: context.l10n.settingsCommunity,
+                description: context.l10n.thanksCommunityText,
+                tagLabel: context.l10n.thanksCommunityTag,
                 placeholderIcon: Icons.volunteer_activism_outlined,
               ),
               SizedBox(height: AppSpacing.item),
-              const _CreditCard(
-                title: 'Développeur·euses',
-                description: 'Merci aussi à toutes celles et ceux qui '
-                    'contribuent au code de l\'application, développée en '
-                    'open source.',
+              _CreditCard(
+                title: context.l10n.thanksDevelopers,
+                description: context.l10n.thanksDevelopersText,
                 tagLabel: 'Code',
                 placeholderIcon: Icons.code,
                 imageAsset: 'lib/assets/images/remerciements/github.png',
@@ -64,12 +60,10 @@ class RemerciementsPage extends StatelessWidget {
                 url: 'https://github.com/321-Vegan',
               ),
               SizedBox(height: AppSpacing.item),
-              const _CreditCard(
+              _CreditCard(
                 title: 'Open Food Facts',
-                description: "Notre base de données des produits a été "
-                    "construite à partir d'Open Food Facts, base alimentaire "
-                    'collaborative et libre, puis corrigée et complétée.',
-                tagLabel: 'Données',
+                description: context.l10n.thanksOffText,
+                tagLabel: context.l10n.thanksDataTag,
                 placeholderIcon: Icons.storage_outlined,
                 linkIcon: Icons.open_in_new,
                 linkLabel: 'openfoodfacts.org',
@@ -86,9 +80,9 @@ class RemerciementsPage extends StatelessWidget {
                 url: 'https://www.noemie-bertosio.com/',
               ),
               SizedBox(height: AppSpacing.item),
-              const _CreditCard(
+              _CreditCard(
                 title: 'Isabelle Hugues',
-                tagLabel: 'Développement',
+                tagLabel: context.l10n.thanksDevelopmentTag,
                 placeholderIcon: Icons.code,
                 imageAsset: 'lib/assets/images/remerciements/isabelle.webp',
                 linkIcon: Icons.open_in_new,
@@ -96,9 +90,9 @@ class RemerciementsPage extends StatelessWidget {
                 url: 'https://www.isabelle-hugues.com/',
               ),
               SizedBox(height: AppSpacing.item),
-              const _CreditCard(
+              _CreditCard(
                 title: 'Annabelle',
-                tagLabel: 'Illustrations',
+                tagLabel: context.l10n.thanksArtTag,
                 placeholderIcon: Icons.brush_outlined,
                 imageAsset: 'lib/assets/images/remerciements/anabelle.webp',
                 linkIconAsset: 'lib/assets/images/icons/instagram.webp',
@@ -106,9 +100,9 @@ class RemerciementsPage extends StatelessWidget {
                 url: 'https://www.instagram.com/kodasmarket.art/',
               ),
               SizedBox(height: AppSpacing.item),
-              const _CreditCard(
+              _CreditCard(
                 title: 'Vilaine Végane',
-                tagLabel: 'Illustrations',
+                tagLabel: context.l10n.thanksArtTag,
                 placeholderIcon: Icons.brush_outlined,
                 imageAsset: 'lib/assets/images/remerciements/vilainevegane.webp',
                 linkIconAsset: 'lib/assets/images/icons/instagram.webp',
@@ -116,9 +110,9 @@ class RemerciementsPage extends StatelessWidget {
                 url: 'https://www.instagram.com/vilainevegane.illustration/',
               ),
               SizedBox(height: AppSpacing.item),
-              const _CreditCard(
+              _CreditCard(
                 title: 'Ancielle',
-                tagLabel: 'Illustrations',
+                tagLabel: context.l10n.thanksArtTag,
                 placeholderIcon: Icons.brush_outlined,
                 imageAsset: 'lib/assets/images/remerciements/ancielle.webp',
                 linkIconAsset: 'lib/assets/images/icons/instagram.webp',

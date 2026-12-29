@@ -1,3 +1,5 @@
+import 'package:vegan_app/l10n/l10n.dart';
+
 /// Elapsed time since a target date, split into calendar units.
 class TimeBreakdown {
   final int years, months, days, hours, minutes, seconds;
@@ -58,15 +60,15 @@ class TimeBreakdown {
   /// "2 ans, 4 mois et 1 jour".
   String get spoken {
     final parts = [
-      if (years > 0) '$years ${years > 1 ? 'ans' : 'an'}',
-      if (months > 0) '$months mois',
-      if (days > 0) '$days ${days > 1 ? 'jours' : 'jour'}',
-      if (hours > 0) '$hours ${hours > 1 ? 'heures' : 'heure'}',
-      if (minutes > 0) '$minutes ${minutes > 1 ? 'minutes' : 'minute'}',
+      if (years > 0) l10n.durationYears(years),
+      if (months > 0) l10n.durationMonths(months),
+      if (days > 0) l10n.durationDays(days),
+      if (hours > 0) l10n.durationHours(hours),
+      if (minutes > 0) l10n.durationMinutes(minutes),
     ];
-    if (parts.isEmpty) return "moins d'une minute";
+    if (parts.isEmpty) return l10n.durationNow;
     if (parts.length == 1) return parts.single;
-    return '${parts.sublist(0, parts.length - 1).join(', ')} et ${parts.last}';
+    return l10n.durationAnd(parts.sublist(0, parts.length - 1).join(', '), parts.last);
   }
 }
 

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../models/restaurants/restaurant.dart';
 import '../../models/restaurants/restaurant_review.dart';
 import '../../models/restaurants/restaurant_selection.dart';
@@ -33,7 +34,7 @@ Future<void> shareRestaurant(
 
   final details = [
     ...r.tags.map(RestaurantTags.label),
-    r.isFullyVegan ? '100 % végane' : 'Options véganes',
+    r.isFullyVegan ? l10n.placeFullyVegan : l10n.placeVeganOptions,
   ].join(' · ');
   // Caterers without storefront have no address to visit
   final location = r.hasStorefront
@@ -47,8 +48,7 @@ Future<void> shareRestaurant(
     '',
     // Its link opens it in the app (or the site's page to install it); a
     // pending one is only visible to its creator
-    'Trouvé sur l\'application 321 Vegan : '
-        '${r.validated ? DeepLinkService.restaurantUrl(r) : 'https://321vegan.fr'}',
+    l10n.sharePlace(r.validated ? DeepLinkService.restaurantUrl(r) : 'https://321vegan.fr'),
   ].join('\n');
 
   await Share.share(
@@ -71,8 +71,7 @@ Future<void> shareSelection(
     selection.title,
     selection.subtitleWithOwner,
     '',
-    'À découvrir sur l\'application 321 Vegan : '
-        '${DeepLinkService.selectionUrl(selection)}',
+    l10n.shareList(DeepLinkService.selectionUrl(selection)),
   ].join('\n');
 
   await Share.share(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../helpers/email.dart';
 import '../../services/auth_service.dart';
 import '../../models/auth.dart';
@@ -70,8 +71,8 @@ class _LoginFormState extends State<LoginForm> {
 
       if (result.isSuccess) {
         ScaffoldMessenger.of(context).showSnackBar(
-         const SnackBar(
-            content: Text('Connexion réussie !'),
+         SnackBar(
+            content: Text(context.l10n.loginDone),
             backgroundColor: kSemanticSuccess,
           ),
         );
@@ -79,7 +80,7 @@ class _LoginFormState extends State<LoginForm> {
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(result.error ?? 'Erreur de connexion'),
+            content: Text(result.error ?? context.l10n.loginFailed),
             backgroundColor: kSemanticError,
           ),
         );
@@ -98,22 +99,22 @@ class _LoginFormState extends State<LoginForm> {
           Semantics(
             container: true,
             header: true,
-            child: Text('Connexion', style: AppTextStyles.baloo26),
+            child: Text(context.l10n.loginTitle, style: AppTextStyles.baloo26),
           ),
           SizedBox(height: 32.h),
 
           // Email field
           AppTextField(
             controller: _emailController,
-            hintText: 'Email',
+            hintText: context.l10n.formEmail,
             keyboardType: TextInputType.emailAddress,
             autofillHints: const [AutofillHints.email],
             validator: (value) {
               if (value == null || value.isEmpty) {
-                return 'Veuillez entrer votre email';
+                return context.l10n.formEmailMissing;
               }
               if (!isValidEmail(value)) {
-                return 'Veuillez entrer un email valide';
+                return context.l10n.formEmailInvalid;
               }
               return null;
             },
@@ -123,13 +124,13 @@ class _LoginFormState extends State<LoginForm> {
           // Password field
           AppTextField(
             controller: _passwordController,
-            hintText: 'Mot de passe',
+            hintText: context.l10n.settingsPassword,
             obscureText: _obscurePassword,
             autofillHints: const [AutofillHints.password],
             suffixIcon: IconButton(
               tooltip: _obscurePassword
-                  ? 'Afficher le mot de passe'
-                  : 'Masquer le mot de passe',
+                  ? context.l10n.passwordShow
+                  : context.l10n.passwordHide,
               icon: Icon(
                 _obscurePassword ? Icons.visibility : Icons.visibility_off,
                 color: Colors.grey[500],
@@ -140,7 +141,7 @@ class _LoginFormState extends State<LoginForm> {
             ),
             validator: (value) {
               if (value == null || value.isEmpty) {
-                return 'Veuillez entrer votre mot de passe';
+                return context.l10n.formPasswordMissing;
               }
               return null;
             },
@@ -153,7 +154,7 @@ class _LoginFormState extends State<LoginForm> {
             child: TextButton(
               onPressed: widget.onSwitchToForgotPassword,
               child: Text(
-                'Mot de passe oublié ?',
+                context.l10n.loginForgot,
                 style: TextStyle(
                   fontSize: 40.sp,
                   fontWeight: FontWeight.w600,
@@ -166,7 +167,7 @@ class _LoginFormState extends State<LoginForm> {
 
           // Login button
           AppButton(
-            label: 'Se connecter',
+            label: context.l10n.sendLoginButton,
             backgroundColor: Theme.of(context).colorScheme.primary,
             isLoading: _isLoading,
             onPressed: _canSubmit ? _handleLogin : null,
@@ -178,7 +179,7 @@ class _LoginFormState extends State<LoginForm> {
             child: TextButton(
               onPressed: widget.onSwitchToRegister,
               child: Text(
-                'Je n\'ai pas de compte',
+                context.l10n.loginNoAccount,
                 style: TextStyle(
                   fontSize: 40.sp,
                   color: Theme.of(context).colorScheme.primary,

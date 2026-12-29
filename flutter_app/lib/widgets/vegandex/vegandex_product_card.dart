@@ -3,6 +3,7 @@ import 'package:figma_squircle/figma_squircle.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../models/product_of_interest.dart';
 import '../../themes/app_colors.dart';
 import '../../themes/app_shapes.dart';
@@ -113,8 +114,9 @@ class VegandexProductCard extends StatelessWidget {
               Text(
                 product.brandName,
                 // The check or the grey picture
-                semanticsLabel: '${product.brandName}, '
-                    '${collected ? 'trouvé' : 'pas encore trouvé'}',
+                semanticsLabel: collected
+                    ? context.l10n.vegandexFoundSpoken(product.brandName)
+                    : context.l10n.vegandexNotFoundSpoken(product.brandName),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,

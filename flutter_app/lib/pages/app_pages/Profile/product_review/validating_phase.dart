@@ -7,6 +7,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:vegan_app/services/language_service.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import 'package:vegan_app/models/e_number.dart';
 import 'package:vegan_app/models/validator_product.dart';
 import 'package:vegan_app/services/auth_service.dart';
@@ -247,19 +249,19 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
 
   Future<void> _submit() async {
     if (_selectedStatus == null) {
-      _showSnack('Veuillez sélectionner un statut');
+      _showSnack(context.l10n.checkNeedStatus);
       return;
     }
     if (_needsProblem && _problemCtrl.text.trim().isEmpty) {
-      _showSnack('Veuillez décrire le problème');
+      _showSnack(context.l10n.checkNeedProblem);
       return;
     }
     if (_selectedStatus != 'NOT_FOUND' && _selectedBrand == null) {
-      _showSnack('Veuillez sélectionner une marque');
+      _showSnack(context.l10n.checkNeedBrand);
       return;
     }
     if (_selectedStatus != 'NOT_FOUND' && _nameCtrl.text.trim().isEmpty) {
-      _showSnack('Veuillez indiquer le nom du produit');
+      _showSnack(context.l10n.checkNeedName);
       return;
     }
 
@@ -287,12 +289,12 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
     } else if (result.lockedBy != null) {
       // Our lock expired (app left in the background) and someone took it
       _showSnack(
-        'Ce produit est en cours de vérification par ${result.lockedBy!.lockedBy}.',
+        context.l10n.checkLockedBy(result.lockedBy!.lockedBy),
         isError: true,
       );
       _takeLock();
     } else {
-      _showSnack('Erreur lors de l\'enregistrement', isError: true);
+      _showSnack(context.l10n.checkSaveFailed, isError: true);
     }
   }
 
@@ -336,7 +338,7 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
                     ),
                     SizedBox(height: 28.h),
                     Text(
-                      'Supprimer ce produit ?',
+                      context.l10n.checkDeleteTitle,
                       style: TextStyle(
                         fontSize: 52.sp,
                         fontWeight: FontWeight.bold,
@@ -346,7 +348,7 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
                     ),
                     SizedBox(height: 12.h),
                     Text(
-                      '${_product.name ?? _product.ean}\n\nCette action est irréversible.',
+                      context.l10n.checkDeleteMessage(_product.name ?? _product.ean),
                       style: TextStyle(fontSize: 40.sp, color: Colors.grey[600]),
                       textAlign: TextAlign.center,
                     ),
@@ -360,7 +362,7 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
                               padding: EdgeInsets.symmetric(vertical: 18.h),
                               shape: squircleBorder(radius: 16.r),
                             ),
-                            child: Text('Annuler',
+                            child: Text(context.l10n.commonCancel,
                                 style: TextStyle(fontSize: 42.sp, fontWeight: FontWeight.w600)),
                           ),
                         ),
@@ -375,7 +377,7 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
                               shape: squircleBorder(radius: 16.r),
                               elevation: 0,
                             ),
-                            child: Text('Supprimer',
+                            child: Text(context.l10n.commonDelete,
                                 style: TextStyle(fontSize: 42.sp, fontWeight: FontWeight.bold)),
                           ),
                         ),
@@ -402,7 +404,7 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
       _lockReleased();
       widget.onComplete();
     } else {
-      _showSnack('Erreur lors de la suppression', isError: true);
+      _showSnack(context.l10n.checkDeleteFailed, isError: true);
     }
   }
 
@@ -437,7 +439,7 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
               top: 16,
               right: 16,
               child: TapArea(
-                label: 'Fermer',
+                label: context.l10n.commonClose,
                 onTap: () => Navigator.of(context).pop(),
                 child: Container(
                   decoration: const BoxDecoration(
@@ -506,18 +508,18 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Produit ${widget.current + 1} sur ${widget.total}',
+                context.l10n.checkProgress(widget.current + 1, widget.total),
                 style: TextStyle(fontSize: 38.sp, color: Colors.grey[600]),
               ),
               Row(
                 children: [
                   if (widget.onBack != null) ...[
-                    _HeaderButton(label: '← Précédent', color: Colors.grey[500]!, onTap: widget.onBack!),
+                    _HeaderButton(label: context.l10n.checkPrevious, color: Colors.grey[500]!, onTap: widget.onBack!),
                     SizedBox(width: 12.w),
                   ],
-                  _HeaderButton(label: 'Passer', color: Colors.grey[600]!, onTap: widget.onSkip),
+                  _HeaderButton(label: context.l10n.checkSkip, color: Colors.grey[600]!, onTap: widget.onSkip),
                   SizedBox(width: 12.w),
-                  _HeaderButton(label: 'Quitter', color: kSemanticError, onTap: widget.onQuit),
+                  _HeaderButton(label: context.l10n.checkQuit, color: kSemanticError, onTap: widget.onQuit),
                 ],
               ),
             ],
@@ -543,8 +545,10 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
   // (tool: ProductLockedBox). It comes back on its own once freed.
   Widget _buildLocked(ProductLock lock) {
     final since = lock.lockedAt != null
-        ? 'depuis ${DateFormat("HH'h'mm").format(lock.lockedAt!)}'
-        : 'en ce moment';
+        ? context.l10n.checkSince(DateFormat(
+                LanguageService.isEnglish ? 'HH:mm' : "HH'h'mm")
+            .format(lock.lockedAt!))
+        : context.l10n.checkNow;
     return SingleChildScrollView(
       padding: EdgeInsets.symmetric(
         horizontal: AppSpacing.pageHorizontal,
@@ -554,19 +558,18 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Déjà en cours par ${lock.lockedBy}',
+            context.l10n.checkLockedTitle(lock.lockedBy),
             style: AppTextStyles.baloo22.copyWith(color: kTextPrimary),
           ),
           SizedBox(height: AppSpacing.afterTitle),
           InfoBox(
             symbol: '!',
-            text: "${lock.lockedBy} vérifie ce produit $since. Il s'affichera "
-                "ici dès qu'il sera libéré.",
+            text: context.l10n.checkLockedMessage(lock.lockedBy, since),
           ),
           SizedBox(height: AppSpacing.section),
           Center(
             child: AppButton(
-              label: 'Passer au suivant',
+              label: context.l10n.checkSkipNext,
               onPressed: widget.onSkip,
               backgroundColor: Theme.of(context).colorScheme.primary,
             ),
@@ -583,10 +586,10 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           TapArea(
-            label: 'Copier le code-barres ${product.ean.split('').join(' ')}',
+            label: context.l10n.checkCopyBarcodeSpoken(product.ean.split('').join(' ')),
             onTap: () {
               Clipboard.setData(ClipboardData(text: product.ean));
-              _showSnack('EAN copié : ${product.ean}');
+              _showSnack(context.l10n.checkBarcodeCopied(product.ean));
             },
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -606,7 +609,7 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
           ),
           SizedBox(height: 6.h),
           Text(
-            product.name ?? 'Produit sans nom',
+            product.name ?? context.l10n.checkNoName,
             style: TextStyle(
               fontSize: 50.sp,
               fontWeight: FontWeight.bold,
@@ -616,7 +619,7 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
           if (product.image != null) ...[
             SizedBox(height: 14.h),
             TapArea(
-              label: "Voir l'image fournie",
+              label: context.l10n.checkSeeImage,
               onTap: () => _showZoomableImage(context, '$_imageBaseUrl${product.image}'),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -639,7 +642,7 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
                       Icon(Icons.zoom_in, size: 30.sp, color: Colors.grey[400]),
                       SizedBox(width: 4.w),
                       Text(
-                        'Appuyez pour voir l\'image fournie',
+                        context.l10n.checkTapImage,
                         style: TextStyle(fontSize: 32.sp, color: Colors.grey[400]),
                       ),
                     ],
@@ -656,7 +659,7 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
               shape: squircleBorder(radius: 20.r),
             ),
             child: Text(
-              'Signalé comme : ${statusLabel(product.status)}',
+              context.l10n.checkReportedAs(statusLabel(product.status)),
               style: TextStyle(
                 fontSize: 36.sp,
                 fontWeight: FontWeight.w600,
@@ -677,7 +680,7 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
               color: Colors.white,
               colorBlendMode: BlendMode.srcIn,
             ),
-            label: Text('Rechercher sur Google', style: TextStyle(fontSize: 38.sp)),
+            label: Text(context.l10n.checkGoogle, style: TextStyle(fontSize: 38.sp)),
             style: OutlinedButton.styleFrom(
               backgroundColor: Theme.of(context).colorScheme.primary,
               foregroundColor: Colors.white,
@@ -717,7 +720,7 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
               child: const CircularProgressIndicator(strokeWidth: 2),
             ),
             SizedBox(width: 16.w),
-            Text('Chargement OpenFoodFacts...',
+            Text(context.l10n.checkOffLoading,
                 style: TextStyle(fontSize: 38.sp, color: Colors.grey[500])),
           ],
         ),
@@ -736,7 +739,7 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
           children: [
             Icon(Icons.info_outline, size: 44.sp, color: Colors.grey[400]),
             SizedBox(width: 12.w),
-            Text('Introuvable sur OpenFoodFacts',
+            Text(context.l10n.checkOffNone,
                 style: TextStyle(fontSize: 38.sp, color: Colors.grey[500])),
           ],
         ),
@@ -754,7 +757,7 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
                   size: 44.sp, color: Theme.of(context).colorScheme.primary),
               SizedBox(width: 12.w),
               Text(
-                'Informations de OpenFoodFacts',
+                context.l10n.checkOffTitle,
                 style: TextStyle(
                     fontSize: 44.sp,
                     fontWeight: FontWeight.bold,
@@ -777,11 +780,11 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
             ),
           if (off.imageUrl != null) SizedBox(height: 16.h),
           if (off.productName != null) ...[
-            _offRow('Nom', off.productName!),
+            _offRow(context.l10n.formName, off.productName!),
             SizedBox(height: 8.h),
           ],
           if (off.brandName != null) ...[
-            _offRow('Marque', off.brandName!),
+            _offRow(context.l10n.sendBrandHint, off.brandName!),
             SizedBox(height: 8.h),
           ],
           if (off.ingredients != null) ...[
@@ -875,7 +878,7 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
       children: [
         Row(
           children: [
-            Text('Ingrédients',
+            Text(context.l10n.checkIngredients,
                 style: TextStyle(
                     fontSize: 36.sp,
                     fontWeight: FontWeight.w600,
@@ -904,7 +907,7 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
                     ),
                   ),
                   child: Text(
-                    _showTranslated ? 'Afficher l\'original' : 'Afficher la traduction',
+                    _showTranslated ? context.l10n.checkOriginal : context.l10n.checkTranslation,
                     style: TextStyle(
                         fontSize: 36.sp,
                         color: Theme.of(context).colorScheme.primary,
@@ -930,7 +933,7 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
                       Icon(Icons.translate,
                           size: 28.sp, color: Colors.grey[600]),
                       SizedBox(width: 4.w),
-                      Text('Traduire',
+                      Text(context.l10n.checkTranslate,
                           style: TextStyle(
                               fontSize: 36.sp, color: Colors.grey[600])),
                     ],
@@ -968,7 +971,7 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Additifs',
+        Text(context.l10n.checkAdditives,
             style: TextStyle(
                 fontSize: 36.sp, fontWeight: FontWeight.w600, color: Colors.black)),
         SizedBox(height: 8.h),
@@ -1002,13 +1005,15 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
 
   void _showAdditiveDialog(String eNumber) {
     final item = _eNumberLookup[eNumber];
+    final english = LanguageService.isEnglish;
+    final description = item?.displayDescription(english: english) ?? '';
     final stateColor = _additiveColor(eNumber);
     final stateLabel = item == null
-        ? 'Inconnu'
+        ? context.l10n.checkUnknown
         : switch (item.state) {
-            'vegan' => 'Végane',
-            'carniste' => 'Non végane',
-            'Ça dépend' => 'Selon l\'origine',
+            'vegan' => context.l10n.statusVegan,
+            'carniste' => context.l10n.statusNotVegan,
+            'Ça dépend' => context.l10n.checkAdditiveDepends,
             _ => item.state,
           };
 
@@ -1049,7 +1054,7 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
               ),
               if (item != null) ...[
                 SizedBox(height: 10.h),
-                Text(item.name,
+                Text(item.displayName(english: english),
                     style: TextStyle(
                         fontSize: 38.sp,
                         fontWeight: FontWeight.w600,
@@ -1059,14 +1064,14 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
                   Text(item.alternativeNames.join(', '),
                       style: TextStyle(fontSize: 30.sp, color: Colors.grey[500])),
                 ],
-                if (item.description.isNotEmpty) ...[
+                if (description.isNotEmpty) ...[
                   SizedBox(height: 12.h),
-                  Text(item.description,
+                  Text(description,
                       style: TextStyle(fontSize: 32.sp, color: Colors.grey[700])),
                 ],
               ] else ...[
                 SizedBox(height: 8.h),
-                Text('Aucune information disponible.',
+                Text(context.l10n.checkAdditiveNone,
                     style: TextStyle(fontSize: 32.sp, color: Colors.grey[500])),
               ],
               SizedBox(height: 20.h),
@@ -1074,7 +1079,7 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
                 alignment: Alignment.centerRight,
                 child: TextButton(
                   onPressed: () => Navigator.of(ctx).pop(),
-                  child: Text('Fermer',
+                  child: Text(context.l10n.commonClose,
                       style: TextStyle(fontSize: 36.sp)),
                 ),
               ),
@@ -1103,7 +1108,7 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
                 child: Icon(Icons.task_alt_outlined, size: 44.sp, color: primary),
               ),
               SizedBox(width: 14.w),
-              Text('Validation',
+              Text(context.l10n.checkFormTitle,
                   style: TextStyle(
                       fontSize: 48.sp,
                       fontWeight: FontWeight.bold,
@@ -1114,7 +1119,7 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
           Divider(color: Colors.grey[200], height: 40.h),
 
           // ── State ──
-          _formLabel('État', required: true),
+          _formLabel(context.l10n.checkState, required: true),
           SizedBox(height: 12.h),
           Wrap(
             spacing: 10.w,
@@ -1160,7 +1165,7 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
           Divider(color: Colors.grey[100], height: 40.h),
 
           // ── Status ──
-          _formLabel('Statut', required: true),
+          _formLabel(context.l10n.checkStatus, required: true),
           SizedBox(height: 12.h),
           Wrap(
             spacing: 10.w,
@@ -1200,7 +1205,7 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
           Divider(color: Colors.grey[100], height: 40.h),
 
           // ── Type ──
-          _formLabel('Type', required: true),
+          _formLabel(context.l10n.checkType, required: true),
           SizedBox(height: 12.h),
           Wrap(
             spacing: 10.w,
@@ -1236,7 +1241,7 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
           Divider(color: Colors.grey[100], height: 40.h),
 
           // ── Brand ──
-          _formLabel('Marque', required: _selectedStatus != 'NOT_FOUND'),
+          _formLabel(context.l10n.sendBrandHint, required: _selectedStatus != 'NOT_FOUND'),
           SizedBox(height: 12.h),
           BrandSelect(
             key: ValueKey('${_selectedBrand?.id ?? ""}|${_offBrandQuery ?? ""}'),
@@ -1245,7 +1250,7 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
             onSelected: (brand) => setState(() => _selectedBrand = brand),
           ),
           SizedBox(height: 8.h),
-          Text('Si introuvable, utilisez la marque « Inconnue ».',
+          Text(context.l10n.checkBrandUnknown,
               style: TextStyle(fontSize: 32.sp, color: Colors.grey[500])),
           if (_selectedBrand?.background != null &&
               _selectedBrand!.background!.isNotEmpty) ...[
@@ -1272,8 +1277,8 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
                       children: [
                         Text(
                           _selectedBrand!.backgroundParentName != null
-                              ? 'Réponse générale de la maison mère ${_selectedBrand!.backgroundParentName}'
-                              : 'Réponse générale de ${_selectedBrand!.name}',
+                              ? context.l10n.checkParentAnswer(_selectedBrand!.backgroundParentName.toString())
+                              : context.l10n.checkBrandAnswer(_selectedBrand!.name),
                           style: TextStyle(
                               fontSize: 34.sp,
                               fontWeight: FontWeight.w600,
@@ -1296,25 +1301,25 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
           Divider(color: Colors.grey[100], height: 40.h),
 
           // ── Name --
-          _formLabel('Nom du produit', required: _selectedStatus != 'NOT_FOUND'),
+          _formLabel(context.l10n.sendNameHint, required: _selectedStatus != 'NOT_FOUND'),
           SizedBox(height: 12.h),
           TextField(
             controller: _nameCtrl,
-            decoration: _inputDecoration('Nom du produit'),
+            decoration: _inputDecoration(context.l10n.sendNameHint),
             style: TextStyle(fontSize: 38.sp),
           ),
 
           Divider(color: Colors.grey[100], height: 40.h),
 
           // ── Description ──
-          _formLabel('Description'),
+          _formLabel(context.l10n.formDescription),
           SizedBox(height: 12.h),
           TextField(
             controller: _descCtrl,
             minLines: 2,
             maxLines: 4,
             decoration: _inputDecoration(
-                'Description du produit (note interne qui ne sera pas affichée). Pas besoin de la remplir la plupart du temps'),
+                context.l10n.checkDescriptionHint),
             style: TextStyle(fontSize: 38.sp),
           ),
 
@@ -1322,9 +1327,9 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
           if (_needsProblem) ...[
             Divider(color: Colors.grey[100], height: 40.h),
             if (_selectedStatus == 'NON_VEGAN')
-              _formLabel('Pourquoi pas vegan ?', required: true),
+              _formLabel(context.l10n.checkWhyNotVegan, required: true),
             if (_selectedStatus == 'MAYBE_VEGAN')
-              _formLabel('Pourquoi à contacter ?', required: true),
+              _formLabel(context.l10n.checkWhyContact, required: true),
             SizedBox(height: 12.h),
             TextField(
               controller: _problemCtrl,
@@ -1332,7 +1337,7 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
               maxLines: 4,
               onChanged: (_) => setState(() {}),
               decoration: _inputDecoration(
-                  'Raison pour laquelle le produit n\'est pas végane (ou à contacter)'),
+                  context.l10n.checkWhyHint),
               style: TextStyle(fontSize: 38.sp),
             ),
             SizedBox(height: 12.h),
@@ -1342,12 +1347,12 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
           Divider(color: Colors.grey[100], height: 40.h),
 
           // ── Autres informations ──
-          _formLabel('Autres informations'),
+          _formLabel(context.l10n.checkOther),
           SizedBox(height: 4.h),
           SwitchListTile(
             value: _biodynamic,
             onChanged: (v) => setState(() => _biodynamic = v),
-            title: Text('Biodynamique (label Demeter)',
+            title: Text(context.l10n.checkBiodynamic,
                 style: TextStyle(fontSize: 40.sp, color: Colors.grey[800])),
             activeThumbColor: Theme.of(context).colorScheme.primary,
             contentPadding: EdgeInsets.zero,
@@ -1356,7 +1361,7 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
           SwitchListTile(
             value: _hasOldRecipe,
             onChanged: (v) => setState(() => _hasOldRecipe = v),
-            title: Text('Ancienne recette non végane',
+            title: Text(context.l10n.checkOldRecipe,
                 style: TextStyle(fontSize: 40.sp, color: Colors.grey[800])),
             activeThumbColor: Theme.of(context).colorScheme.primary,
             contentPadding: EdgeInsets.zero,
@@ -1378,7 +1383,7 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
                           strokeWidth: 2, color: Colors.white),
                     )
                   : Icon(Icons.save_outlined, size: 56.sp),
-              label: Text('Enregistrer',
+              label: Text(context.l10n.commonSave,
                   style: TextStyle(fontSize: 44.sp, fontWeight: FontWeight.bold)),
               style: ElevatedButton.styleFrom(
                 backgroundColor: primary,
@@ -1397,7 +1402,7 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
             child: OutlinedButton.icon(
               onPressed: _submitting ? null : _delete,
               icon: Icon(Icons.delete_outline, size: 52.sp),
-              label: Text('Supprimer le produit',
+              label: Text(context.l10n.checkDelete,
                   style: TextStyle(fontSize: 40.sp, fontWeight: FontWeight.w600)),
               style: OutlinedButton.styleFrom(
                 foregroundColor: kSemanticError,

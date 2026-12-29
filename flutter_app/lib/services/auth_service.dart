@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/material.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../models/auth.dart';
 import '../models/user.dart';
 import '../models/scanned_product.dart';
@@ -200,15 +201,15 @@ class AuthService {
 
         return AuthResult.success(token);
       } else {
-        return AuthResult.error('Mot de passe ou email incorrect');
+        return AuthResult.error(l10n.loginWrong);
       }
     } on DioException catch (e) {
       if (e.response?.statusCode == 400) {
-        return AuthResult.error('Mot de passe ou email incorrect');
+        return AuthResult.error(l10n.loginWrong);
       }
-      return AuthResult.error('Erreur réseau lors de la connexion');
+      return AuthResult.error(l10n.loginNoNetwork);
     } catch (e) {
-      return AuthResult.error('Erreur réseau lors de la connexion');
+      return AuthResult.error(l10n.loginNoNetwork);
     }
   }
 
@@ -231,9 +232,9 @@ class AuthService {
       if (e.response != null) {
         return _handleRegistrationResponse(e.response!);
       }
-      return AuthResult.error('Network error during registration');
+      return AuthResult.error(l10n.registerNoNetwork);
     } catch (e) {
-      return AuthResult.error('Network error during registration');
+      return AuthResult.error(l10n.registerNoNetwork);
     }
   }
 
@@ -241,23 +242,23 @@ class AuthService {
     if (response.statusCode != null &&
         response.statusCode! >= 200 &&
         response.statusCode! < 300) {
-      return AuthResult.success('Votre compte a bien été créé !');
+      return AuthResult.success(l10n.registerCreated);
     } else if (response.statusCode == 403) {
       return AuthResult.error(
-          'L\'inscription n\'est actuellement pas disponible. Veuillez contacter un administrateur.');
+          l10n.registerClosed);
     } else if (response.statusCode == 409) {
       return AuthResult.error(
-          'Un utilisateur avec cet email existe déjà.');
+          l10n.registerEmailTaken);
     } else {
       try {
         final error = response.data;
         if (error is Map && error['detail'] != null) {
           return AuthResult.error(error['detail']);
         }
-        return AuthResult.error('Registration failed (${response.statusCode})');
+        return AuthResult.error(l10n.registerFailedCode(response.statusCode.toString()));
       } catch (jsonError) {
         debugPrint('Error parsing registration error: $jsonError');
-        return AuthResult.error('Registration failed (${response.statusCode})');
+        return AuthResult.error(l10n.registerFailedCode(response.statusCode.toString()));
       }
     }
   }
@@ -347,7 +348,7 @@ class AuthService {
       BuildContext context, currentUser) async {
     final confirmed = await _showDeleteConfirmationDialog(context);
     if (!confirmed) {
-      return AuthResult.error('Annulation de la suppression du compte');
+      return AuthResult.error(l10n.deleteCancelled);
     }
     // Same as logout: queued data must not outlive the account, or it would
     // be attributed to the next account logging in on this device.
@@ -371,17 +372,17 @@ class AuthService {
 
       await _clearToken();
       await DioClient.clearCookies();
-      return AuthResult.success('Compte supprimé avec succès.');
+      return AuthResult.success(l10n.settingsDeleteDone);
     } on DioException catch (e) {
       debugPrint('❌ Account deletion error: ${e.message}');
       await _clearToken();
       await DioClient.clearCookies();
-      return AuthResult.error('Erreur lors de la suppression du compte');
+      return AuthResult.error(l10n.settingsDeleteFailed);
     } catch (e) {
       debugPrint('❌ Unexpected deletion error: $e');
       await _clearToken();
       await DioClient.clearCookies();
-      return AuthResult.error('Erreur réseau lors de la suppression du compte');
+      return AuthResult.error(l10n.deleteNoNetwork);
     }
   }
 
@@ -392,18 +393,18 @@ class AuthService {
           barrierDismissible: false,
           builder: (BuildContext dialogContext) {
             return AlertDialog(
-              title: const Text('Confirmer la suppression'),
-              content: const Text(
-                  'Êtes-vous sûr de vouloir supprimer votre compte ? Cette action est irréversible.'),
+              title: Text(l10n.deleteConfirmTitle),
+              content: Text(
+                  l10n.deleteConfirmMessage),
               actions: <Widget>[
                 TextButton(
-                  child: const Text('Annuler'),
+                  child: Text(l10n.commonCancel),
                   onPressed: () => Navigator.of(dialogContext).pop(false),
                 ),
                 TextButton(
                   style: TextButton.styleFrom(foregroundColor: kSemanticError),
                   onPressed: () => Navigator.of(dialogContext).pop(true),
-                  child: const Text('Supprimer'),
+                  child: Text(l10n.commonDelete),
                 ),
               ],
             );
@@ -434,10 +435,10 @@ class AuthService {
       if (e.response?.data != null && e.response!.data['detail'] != null) {
         return AuthResult.error(e.response!.data['detail']);
       }
-      return AuthResult.error('Network error during password reset request');
+      return AuthResult.error(l10n.resetNoNetwork);
     } catch (e) {
       debugPrint('❌ Unexpected password reset error: $e');
-      return AuthResult.error('Network error during password reset request');
+      return AuthResult.error(l10n.resetNoNetwork);
     }
   }
 
@@ -575,14 +576,14 @@ class AuthService {
         _currentUser = User.fromJson(response.data);
         return AuthResult.success(_currentUser!);
       } else {
-        return AuthResult.error('Impossible de mettre à jour le profil');
+        return AuthResult.error(l10n.profileFailed);
       }
     } on DioException catch (e) {
       debugPrint('❌ Update user error: ${e.message}');
-      return AuthResult.error('Impossible de mettre à jour le profil');
+      return AuthResult.error(l10n.profileFailed);
     } catch (e) {
       debugPrint('❌ Unexpected update user error: $e');
-      return AuthResult.error('Impossible de contacter le serveur');
+      return AuthResult.error(l10n.commonNoServer);
     }
   }
 
@@ -630,21 +631,21 @@ class AuthService {
         _currentUser = User.fromJson(response.data);
         return AuthResult.success(_currentUser!);
       }
-      return AuthResult.error('Impossible de changer le code ami');
+      return AuthResult.error(l10n.friendCodeFailed);
     } on DioException catch (e) {
       final detail = e.response?.data is Map
           ? '${(e.response!.data as Map)['detail']}'
           : '';
       return AuthResult.error(switch (e.response?.statusCode) {
-        409 => 'Ce code ami est déjà pris.',
-        403 => 'Le code ami personnalisé est réservé aux membres premium.',
-        422 when detail.contains('reserved') => 'Ce code ami est réservé.',
-        422 => 'De 4 à 16 lettres, chiffres ou « _ ».',
-        _ => 'Impossible de changer le code ami, réessayez.',
+        409 => l10n.friendCodeTaken,
+        403 => l10n.friendCodePremium,
+        422 when detail.contains('reserved') => l10n.friendCodeReserved,
+        422 => l10n.friendCodeRule,
+        _ => l10n.friendCodeFailedRetry,
       });
     } catch (e) {
       debugPrint('❌ Unexpected friend code error: $e');
-      return AuthResult.error('Impossible de contacter le serveur');
+      return AuthResult.error(l10n.commonNoServer);
     }
   }
 
@@ -675,22 +676,21 @@ class AuthService {
       switch (response.statusCode) {
         case 200:
           return AuthResult.success(
-              'Un email de confirmation a été envoyé à votre nouvelle adresse. '
-              'Cliquez sur le lien qu\'il contient pour finaliser le changement.');
+              l10n.emailLinkSent);
         case 401:
-          return AuthResult.error('Mot de passe incorrect');
+          return AuthResult.error(l10n.passwordWrong);
         case 409:
-          return AuthResult.error('Cette adresse email est déjà utilisée');
+          return AuthResult.error(l10n.emailTaken);
         default:
           return AuthResult.error(
-              'Une erreur est survenue. Veuillez réessayer.');
+              l10n.commonError);
       }
     } on DioException catch (e) {
       debugPrint('❌ Email change request error: ${e.message}');
-      return AuthResult.error('Une erreur est survenue. Veuillez réessayer.');
+      return AuthResult.error(l10n.commonError);
     } catch (e) {
       debugPrint('❌ Unexpected email change error: $e');
-      return AuthResult.error('Une erreur est survenue. Veuillez réessayer.');
+      return AuthResult.error(l10n.commonError);
     }
   }
 
@@ -718,22 +718,22 @@ class AuthService {
 
       switch (response.statusCode) {
         case 200:
-          return AuthResult.success('Mot de passe mis à jour avec succès.');
+          return AuthResult.success(l10n.passwordUpdated);
         case 401:
-          return AuthResult.error('Mot de passe actuel incorrect');
+          return AuthResult.error(l10n.passwordCurrentWrong);
         case 400:
           return AuthResult.error(
-              'Le nouveau mot de passe ne respecte pas les critères de sécurité.');
+              l10n.passwordTooWeak);
         default:
           return AuthResult.error(
-              'Une erreur est survenue. Veuillez réessayer.');
+              l10n.commonError);
       }
     } on DioException catch (e) {
       debugPrint('❌ Password change error: ${e.message}');
-      return AuthResult.error('Une erreur est survenue. Veuillez réessayer.');
+      return AuthResult.error(l10n.commonError);
     } catch (e) {
       debugPrint('❌ Unexpected password change error: $e');
-      return AuthResult.error('Une erreur est survenue. Veuillez réessayer.');
+      return AuthResult.error(l10n.commonError);
     }
   }
 }

@@ -10,6 +10,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:vegan_app/helpers/preference_helper.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import 'package:vegan_app/models/restaurants/restaurant.dart';
 import 'package:vegan_app/models/shops/shop.dart';
 import 'package:vegan_app/pages/app_pages/Profile/saved_restaurants_page.dart';
@@ -145,8 +146,8 @@ class _MapPageState extends State<MapPage> with SingleTickerProviderStateMixin {
       await Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (_) => const SubscriptionPage(
-            title: 'Vous utilisez souvent la carte,\nsoutenez le projet ?',
+          builder: (_) => SubscriptionPage(
+            title: context.l10n.mapPremium,
             source: 'Carte fréquente',
           ),
         ),
@@ -501,8 +502,8 @@ class _MapPageState extends State<MapPage> with SingleTickerProviderStateMixin {
           height: 40,
           child: TapArea(
             label: shop.shopType == 'vegan'
-                ? '${shop.name}, magasin végane'
-                : '${shop.name}, magasin',
+                ? context.l10n.mapShopVeganSpoken(shop.name)
+                : context.l10n.mapShopSpoken(shop.name),
             onTap: () => _onShopTap(shop),
             child: _buildMarkerIcon(shop),
           ),
@@ -598,9 +599,8 @@ class _MapPageState extends State<MapPage> with SingleTickerProviderStateMixin {
     }
     if (result != true) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Merci ! Le lieu sera visible après '
-            'validation.'),
+      SnackBar(
+        content: Text(context.l10n.placeSent),
         backgroundColor: kSemanticSuccess,
       ),
     );
@@ -757,12 +757,12 @@ class _MapPageState extends State<MapPage> with SingleTickerProviderStateMixin {
               color: color,
               colorBlendMode: BlendMode.srcIn,
             ),
-            'Produits',
+            context.l10n.settingsProducts,
           ),
           segment(
             _MapLayer.restaurants,
             (color) => Icon(Icons.restaurant, size: 48.sp, color: color),
-            'Restaurants',
+            context.l10n.mapRestaurants,
           ),
         ],
       ),
@@ -853,8 +853,8 @@ class _MapPageState extends State<MapPage> with SingleTickerProviderStateMixin {
                           child: Text(
                             markers.length.toString(),
                             semanticsLabel: _layer == _MapLayer.restaurants
-                                ? '${markers.length} lieux regroupés, zoomer'
-                                : '${markers.length} magasins regroupés, zoomer',
+                                ? context.l10n.mapPlacesGrouped(markers.length)
+                                : context.l10n.mapShopsGrouped(markers.length),
                             style: const TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.bold,
@@ -908,7 +908,7 @@ class _MapPageState extends State<MapPage> with SingleTickerProviderStateMixin {
                         ],
                       ),
                       child: Text(
-                        'Sélectionnez le milieu du bâtiment',
+                        context.l10n.mapShopPlace,
                         style:
                             TextStyle(fontSize: 32.sp, color: Colors.black87),
                       ),
@@ -937,7 +937,7 @@ class _MapPageState extends State<MapPage> with SingleTickerProviderStateMixin {
                     shape: squircleBorder(radius: 20.r),
                   ),
                   child: Text(
-                    'Déplacez la carte pour positionner le magasin',
+                    context.l10n.mapShopMove,
                     style: TextStyle(fontSize: 34.sp, color: Colors.white),
                   ),
                 ),
@@ -953,14 +953,14 @@ class _MapPageState extends State<MapPage> with SingleTickerProviderStateMixin {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   AppButton(
-                    label: 'Créer le magasin ici',
+                    label: context.l10n.mapShopCreate,
                     iconAsset: 'lib/assets/images/icons/map-marker-plus.webp',
                     backgroundColor: Theme.of(context).colorScheme.primary,
                     onPressed: _onCreateHere,
                   ),
                   SizedBox(height: 16.h),
                   AppButton(
-                    label: 'Annuler',
+                    label: context.l10n.commonCancel,
                     backgroundColor: Colors.white,
                     foregroundColor: Colors.grey[700]!,
                     borderColor: kBorderDefault,
@@ -981,7 +981,7 @@ class _MapPageState extends State<MapPage> with SingleTickerProviderStateMixin {
                     builder: (context) {
                       final canRecenter = _userLocation != null && !_isCentered;
                       return SquareIconButton.action(
-                        label: 'Recentrer sur ma position',
+                        label: context.l10n.mapRecenter,
                         icon: Icons.my_location,
                         iconColor: canRecenter ? kTextPrimary : Colors.grey,
                         onTap: canRecenter ? _recenterMap : null,
@@ -997,14 +997,14 @@ class _MapPageState extends State<MapPage> with SingleTickerProviderStateMixin {
                       radius: 42.r,
                       color: Theme.of(context).colorScheme.primary,
                       child: SquareIconButton.action(
-                        label: 'Lieux sauvegardés',
+                        label: context.l10n.settingsSavedPlaces,
                         icon: Icons.bookmark_border,
                         onTap: _openSaved,
                       ),
                     ),
                     SizedBox(height: 30.w),
                     SquareIconButton.action(
-                      label: 'Liste des lieux de la zone',
+                      label: context.l10n.mapList,
                       icon: Icons.format_list_bulleted,
                       onTap: _openList,
                     ),
@@ -1073,7 +1073,7 @@ class _MapPageState extends State<MapPage> with SingleTickerProviderStateMixin {
         ],
       ),
       child: TagChip(
-        label: 'Nouveau',
+        label: context.l10n.newsNew,
         icon: Icons.auto_awesome,
         color: Colors.white,
         backgroundColor: kAccentYellow,
@@ -1107,8 +1107,8 @@ class _MapPageState extends State<MapPage> with SingleTickerProviderStateMixin {
           child: MapSearchBar(
             query: _searchQuery,
             hintText: _layer == _MapLayer.restaurants
-                ? 'Rechercher un lieu, une adresse...'
-                : 'Rechercher l\'adresse',
+                ? context.l10n.mapSearchPlace
+                : context.l10n.mapSearchAddress,
             onTap: _openSearch,
             onClear: () => setState(() => _searchQuery = ''),
           ),
@@ -1120,9 +1120,9 @@ class _MapPageState extends State<MapPage> with SingleTickerProviderStateMixin {
           children: [
             SquareIconButton.action(
               label: switch (_activeFilterCount) {
-                0 => 'Filtres',
-                1 => 'Filtres, 1 actif',
-                final count => 'Filtres, $count actifs',
+                0 => context.l10n.mapFilters,
+                1 => context.l10n.mapFiltersCount(1),
+                final count => context.l10n.mapFiltersCount(count),
               },
               icon: Icons.tune,
               iconColor: _activeFilterCount > 0 ? kAccentYellow : kTextPrimary,
@@ -1158,8 +1158,8 @@ class _MapPageState extends State<MapPage> with SingleTickerProviderStateMixin {
         SizedBox(width: 30.w),
         SquareIconButton.action(
           label: _layer == _MapLayer.restaurants
-              ? 'Ajouter un lieu'
-              : 'Ajouter un magasin',
+              ? context.l10n.placeAdd
+              : context.l10n.mapAddShop,
           backgroundColor: Theme.of(context).colorScheme.primary,
           onTap: _onAddPlace,
           child: _layer == _MapLayer.restaurants

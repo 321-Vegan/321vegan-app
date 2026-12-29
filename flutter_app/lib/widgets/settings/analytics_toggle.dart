@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../l10n/l10n.dart';
 import '../../services/analytics_service.dart';
 import 'settings_toggle_tile.dart';
 
@@ -12,8 +13,8 @@ class AnalyticsToggle extends StatelessWidget {
     return ValueListenableBuilder<bool>(
       valueListenable: AnalyticsService.enabled,
       builder: (context, enabled, _) => SettingsToggleTile(
-        title: "Statistiques d'usage",
-        subtitle: 'Anonymes, jamais liées à votre compte',
+        title: context.l10n.settingsAnalytics,
+        subtitle: context.l10n.settingsAnalyticsDetail,
         value: enabled,
         onChanged: AnalyticsService.setEnabled,
       ),

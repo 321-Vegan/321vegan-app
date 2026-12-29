@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vegan_app/helpers/preference_helper.dart';
 import 'package:vegan_app/helpers/time_counter/time_counter.dart';
 import 'package:vegan_app/models/restaurants/restaurant.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import 'package:vegan_app/models/scan_result.dart';
 import 'package:vegan_app/pages/app_pages/Profile/b12_history_sheet.dart';
 import 'package:vegan_app/pages/app_pages/Scan/product_search_page.dart';
@@ -180,9 +181,9 @@ void main() {
   });
 
   test('scores are spelled out', () {
-    expect(ScoreBadges.semanticsLabel('a', 'a-plus'),
+    expect(ScoreBadges.semanticsLabel(l10n, 'a', 'a-plus'),
         'Nutri-Score A, Green-Score A plus');
-    expect(ScoreBadges.semanticsLabel('e', null),
+    expect(ScoreBadges.semanticsLabel(l10n, 'e', null),
         'Nutri-Score E, Green-Score inconnu');
   });
 
@@ -350,7 +351,7 @@ void main() {
             code: '3770016570121',
             // As ProductInfoHelper gives it: the barcode for a name
             name: '3770016570121',
-            brand: 'inconnue',
+            brand: '',
             status: ScanStatus.unknown,
           ),
           onSendInfo: () => sent++,

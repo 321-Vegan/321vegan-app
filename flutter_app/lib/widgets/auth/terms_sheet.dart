@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import '../../helpers/legal_links.dart';
 import '../../models/user.dart';
 import '../../services/auth_service.dart';
@@ -98,8 +99,7 @@ class _TermsSheetState extends State<TermsSheet> {
     if (!saved) {
       setState(() {
         _isSaving = false;
-        _error = "Votre choix n'a pas pu être enregistré. Vérifiez votre "
-            'connexion et réessayez.';
+        _error = context.l10n.termsFailed;
       });
       return;
     }
@@ -122,15 +122,13 @@ class _TermsSheetState extends State<TermsSheet> {
                   height: 260.h),
               SizedBox(height: 24.h),
               Text(
-                'Nos conditions évoluent',
+                context.l10n.termsTitle,
                 style: AppTextStyles.baloo26,
                 textAlign: TextAlign.center,
               ),
               SizedBox(height: 16.h),
               Text(
-                "Pour continuer à contribuer (produits, avis, lieux, "
-                "signalements), merci d'accepter nos conditions "
-                "d'utilisation mises à jour.",
+                context.l10n.termsMessage,
                 style: AppTextStyles.bodyRegular15
                     .copyWith(color: Colors.grey[600], height: 1.4),
                 textAlign: TextAlign.center,
@@ -139,8 +137,8 @@ class _TermsSheetState extends State<TermsSheet> {
               SheetOptionTile(
                 card: true,
                 icon: Icons.description_outlined,
-                title: "Conditions d'utilisation",
-                detail: 'À lire sur 321vegan.fr',
+                title: context.l10n.settingsTerms,
+                detail: context.l10n.termsRead,
                 onTap: () => openLegalPage(kTermsUrl),
               ),
               SizedBox(height: 24.h),
@@ -149,10 +147,10 @@ class _TermsSheetState extends State<TermsSheet> {
                 onChanged: _isSaving
                     ? null
                     : (value) => setState(() => _marketingEmails = value),
-                label: const [
-                  ConsentText('Recevoir des nouvelles de 321 Vegan par mail'),
+                label: [
+                  ConsentText(context.l10n.consentEmails),
                 ],
-                detail: 'Facultatif, désinscription possible à tout moment.',
+                detail: context.l10n.consentEmailsDetail,
               ),
               if (_error != null) ...[
                 SizedBox(height: AppSpacing.item),
@@ -163,7 +161,7 @@ class _TermsSheetState extends State<TermsSheet> {
                 children: [
                   Expanded(
                     child: AppButton(
-                      label: 'Plus tard',
+                      label: context.l10n.commonLater,
                       backgroundColor: Colors.white,
                       foregroundColor: Colors.grey[700]!,
                       borderColor: kBorderDefault,
@@ -175,7 +173,7 @@ class _TermsSheetState extends State<TermsSheet> {
                   SizedBox(width: 16.w),
                   Expanded(
                     child: AppButton(
-                      label: "J'accepte",
+                      label: context.l10n.termsAccept,
                       backgroundColor: primary,
                       isLoading: _isSaving,
                       onPressed: _accept,

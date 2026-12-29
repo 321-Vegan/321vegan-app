@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import 'package:vegan_app/themes/app_colors.dart';
 
 /// Carousel page-dots: the active dot stretches into a pill, inactive dots
@@ -24,7 +25,7 @@ class PageDotsIndicator extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       container: true,
-      label: 'Page ${currentIndex + 1} sur $count',
+      label: context.l10n.pageDotsSpoken(currentIndex + 1, count),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: List.generate(count, (index) {

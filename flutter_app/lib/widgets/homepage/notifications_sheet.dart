@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import 'package:vegan_app/models/app_notification.dart';
 import 'package:vegan_app/services/app_notification_service.dart';
 import 'package:vegan_app/themes/app_colors.dart';
@@ -65,7 +66,7 @@ class NotificationsSheet extends StatelessWidget {
             Semantics(
               container: true,
               header: true,
-              child: Text('Notifications', style: AppTextStyles.baloo22),
+              child: Text(context.l10n.homeNotifications, style: AppTextStyles.baloo22),
             ),
             SizedBox(height: 24.h),
             if (isEmpty)
@@ -73,14 +74,14 @@ class NotificationsSheet extends StatelessWidget {
                 padding: EdgeInsets.symmetric(vertical: 48.h),
                 child: Center(
                   child: Text(
-                    'Aucune notification pour le moment',
+                    context.l10n.notificationsEmpty,
                     style: AppTextStyles.bodyRegular15
                         .copyWith(color: Colors.grey[600]),
                   ),
                 ),
               ),
             if (hasPersonal) ...[
-              const _SectionTitle('Pour vous'),
+              _SectionTitle(context.l10n.notificationsForYou),
               Flexible(
                 child: _CappedList(
                   maxVisible: 4,
@@ -110,7 +111,7 @@ class NotificationsSheet extends StatelessWidget {
             if (announcements.isNotEmpty) ...[
               // Spaced from the section above, if any
               if (hasPersonal) SizedBox(height: 24.h),
-              const _SectionTitle('Nouveautés de l\'app'),
+              _SectionTitle(context.l10n.notificationsNews),
               _CappedList(
                 maxVisible: 2,
                 children: [
@@ -245,7 +246,7 @@ class _DismissibleNotification extends StatelessWidget {
       child: MergeSemantics(
         child: Semantics(
           customSemanticsActions: {
-            const CustomSemanticsAction(label: 'Supprimer'): onDismissed,
+            CustomSemanticsAction(label: context.l10n.commonDelete): onDismissed,
           },
           child: child,
         ),
@@ -316,7 +317,7 @@ class _NotificationTile extends StatelessWidget {
                 SizedBox(width: 24.w),
                 if (unread)
                   Semantics(
-                    label: 'Non lue',
+                    label: context.l10n.notificationsUnread,
                     child: Container(
                       width: 30.w,
                       height: 30.w,

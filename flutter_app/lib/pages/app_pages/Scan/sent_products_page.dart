@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:vegan_app/helpers/preference_helper.dart';
+import 'package:vegan_app/helpers/problem_labels.dart';
+import 'package:vegan_app/l10n/l10n.dart';
 import 'package:vegan_app/models/scan_result.dart';
 import 'package:vegan_app/pages/app_pages/Scan/product_info_helper.dart';
+import 'package:vegan_app/services/language_service.dart';
 import 'package:vegan_app/services/notification_service.dart';
 import 'package:vegan_app/themes/app_colors.dart';
 import 'package:vegan_app/themes/app_shapes.dart';
@@ -48,7 +51,7 @@ class _SentProductsPageState extends State<SentProductsPage> {
       final productInfo = await ProductInfoHelper.getProductInfo(code);
 
       // Not reviewed yet (not in the local DB): show what the user typed
-      // when submitting it instead of a generic "Nom inconnu" placeholder.
+      // when submitting it instead of a generic "Produit inconnu".
       final isNotYetProcessed = productInfo.status == ScanStatus.alreadyScanned ||
           productInfo.status == ScanStatus.unknown;
       final submitted =
@@ -56,10 +59,10 @@ class _SentProductsPageState extends State<SentProductsPage> {
 
       final name = submitted?['name']?.isNotEmpty == true
           ? submitted!['name']!
-          : (productInfo.name.isNotEmpty ? productInfo.name : 'Nom inconnu');
+          : productInfo.name;
       final brand = submitted?['brand']?.isNotEmpty == true
           ? submitted!['brand']!
-          : (productInfo.brand.isNotEmpty ? productInfo.brand : 'Marque inconnue');
+          : productInfo.brand;
 
       processedCodes[code] = {
         'code': productInfo.code,
@@ -82,24 +85,31 @@ class _SentProductsPageState extends State<SentProductsPage> {
       ScanStatus status, String? problem) {
     switch (status) {
       case ScanStatus.vegan:
-        return (icon: Icons.check_circle, color: kSemanticSuccess, label: 'Végane');
+        return (icon: Icons.check_circle, color: kSemanticSuccess, label: context.l10n.statusVegan);
       case ScanStatus.notVegan:
-        final reason = (problem != null && problem.isNotEmpty) ? ' : $problem' : '';
-        return (icon: Icons.cancel, color: kSemanticError, label: 'Non-végane$reason');
+        final reason = (problem != null && problem.isNotEmpty)
+            ? context.l10n.commonDetail(
+                problemLabel(problem, english: LanguageService.isEnglish))
+            : '';
+        return (
+          icon: Icons.cancel,
+          color: kSemanticError,
+          label: '${context.l10n.statusNotVegan}$reason'
+        );
       case ScanStatus.pending:
         return (
           icon: Icons.schedule,
           color: kAccentYellow,
-          label: 'En attente de vérification'
+          label: context.l10n.historyPending
         );
       case ScanStatus.notFound:
-        return (icon: Icons.help_outline, color: Colors.grey, label: 'Introuvable');
+        return (icon: Icons.help_outline, color: Colors.grey, label: context.l10n.historyNotFound);
       case ScanStatus.alreadyScanned:
       case ScanStatus.unknown:
         return (
           icon: Icons.hourglass_top,
           color: Colors.grey,
-          label: 'En cours de traitement'
+          label: context.l10n.sentProcessing
         );
     }
   }
@@ -111,7 +121,7 @@ class _SentProductsPageState extends State<SentProductsPage> {
         backgroundColor: Colors.transparent,
         appBar: AppBar(
           title: Text(
-            'Produits envoyés',
+            context.l10n.sentTitle,
             style: AppTextStyles.baloo22,
           ),
           centerTitle: true,
@@ -145,7 +155,7 @@ class _SentProductsPageState extends State<SentProductsPage> {
             ),
             SizedBox(height: 36.h),
             Text(
-              'Aucun produit envoyé',
+              context.l10n.sentEmptyTitle,
               style: TextStyle(
                 fontFamily: 'Baloo2',
                 fontSize: 52.sp,
@@ -157,7 +167,7 @@ class _SentProductsPageState extends State<SentProductsPage> {
             ),
             SizedBox(height: 12.h),
             Text(
-              'Vos contributions apparaîtront ici.',
+              context.l10n.sentEmptyMessage,
               style: TextStyle(fontSize: 40.sp, color: Colors.grey[600]),
               textAlign: TextAlign.center,
             ),
@@ -177,7 +187,7 @@ class _SentProductsPageState extends State<SentProductsPage> {
                   shape: squircleBorder(radius: 42.r),
                 ),
                 child: Text(
-                  'Scanner un produit',
+                  context.l10n.historyScanButton,
                   style: TextStyle(fontSize: 42.sp, fontWeight: FontWeight.bold),
                 ),
               ),
@@ -197,7 +207,7 @@ class _SentProductsPageState extends State<SentProductsPage> {
           return Padding(
             padding: EdgeInsets.only(bottom: 20.h),
             child: Text(
-              '$_totalSubmissions produit${_totalSubmissions > 1 ? 's' : ''} envoyé${_totalSubmissions > 1 ? 's' : ''} au total',
+              context.l10n.sentTotal(_totalSubmissions),
               style: TextStyle(
                 fontSize: 38.sp,
                 fontWeight: FontWeight.w600,
@@ -236,14 +246,14 @@ class _SentProductsPageState extends State<SentProductsPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            name,
+            name.isNotEmpty ? name : context.l10n.commonUnknownProduct,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: AppTextStyles.baloo17,
           ),
           SizedBox(height: 4.h),
           Text(
-            brand,
+            brand.isNotEmpty ? brand : context.l10n.commonUnknownBrand,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: AppTextStyles.bodyMedium15.copyWith(color: Colors.grey[500]),
