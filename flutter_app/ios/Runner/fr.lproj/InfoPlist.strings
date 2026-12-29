@@ -1,0 +1,5 @@
+/* Permission texts in French, the same as in Info.plist. */
+"NSLocationWhenInUseUsageDescription" = "Pour montrer les lieux et magasins autour de vous, et où trouver les produits du Vegandex.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Pour montrer les lieux et magasins autour de vous, et où trouver les produits du Vegandex.";
+"NSCameraUsageDescription" = "Pour scanner les codes-barres des produits et prendre des photos.";
+"NSPhotoLibraryAddUsageDescription" = "Pour enregistrer dans vos photos les images de l'app : recettes, stories, certificat.";

@@ -440,11 +440,10 @@ class _SettingsPageState extends State<SettingsPage> {
           elevation: 0,
           foregroundColor: Colors.black87,
           actions: [
-            if (LanguageService.englishEnabled)
-              Padding(
-                padding: EdgeInsets.only(right: 24.w),
-                child: const LanguageButton(),
-              ),
+            Padding(
+              padding: EdgeInsets.only(right: 24.w),
+              child: const LanguageButton(),
+            ),
           ],
         ),
         body: SafeArea(

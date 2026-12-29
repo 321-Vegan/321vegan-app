@@ -1,0 +1,5 @@
+/* Permission texts in English. The French ones: fr.lproj and Info.plist. */
+"NSLocationWhenInUseUsageDescription" = "To show the places and shops around you, and where to find the products of the Vegandex.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "To show the places and shops around you, and where to find the products of the Vegandex.";
+"NSCameraUsageDescription" = "To scan product barcodes and take photos.";
+"NSPhotoLibraryAddUsageDescription" = "To save the app's images to your photos: recipes, stories, certificate.";

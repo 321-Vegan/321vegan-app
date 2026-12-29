@@ -71,11 +71,9 @@ class _NewVersionStore extends UpgraderStore {
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
-    LanguageService.englishEnabled = true;
     LanguageService.locale.value = LanguageService.english;
   });
   tearDown(() {
-    LanguageService.englishEnabled = false;
     LanguageService.locale.value = LanguageService.french;
   });
 

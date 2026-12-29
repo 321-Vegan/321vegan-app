@@ -140,10 +140,6 @@ class _CreditCard extends StatelessWidget {
   final IconData? linkIcon;
   final String? linkIconAsset;
 
-  /// Whether [linkIconAsset] is tinted grey. Some brand marks (GitHub)
-  /// must keep their official color and can't be recolored per
-  /// their brand guidelines, so this is false for those.
-  final bool tintLinkIconAsset;
   final String? linkLabel;
   final String? url;
 
@@ -155,7 +151,6 @@ class _CreditCard extends StatelessWidget {
     this.imageAsset,
     this.linkIcon,
     this.linkIconAsset,
-    this.tintLinkIconAsset = true,
     this.linkLabel,
     this.url,
   });
@@ -226,9 +221,8 @@ class _CreditCard extends StatelessWidget {
                           linkIconAsset!,
                           width: 48.sp,
                           height: 48.sp,
-                          color: tintLinkIconAsset ? Colors.grey[600] : null,
-                          colorBlendMode:
-                              tintLinkIconAsset ? BlendMode.srcIn : null,
+                          color: Colors.grey[600],
+                          colorBlendMode: BlendMode.srcIn,
                         )
                       else
                         Icon(linkIcon, size: 42.sp, color: Colors.grey[600]),

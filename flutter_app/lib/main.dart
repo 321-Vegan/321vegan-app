@@ -44,8 +44,6 @@ void main() async {
   // Beta tests only: the Veganuary tab open before its opening date
   VeganuaryLaunch.openRightAway =
       dotenv.env['VEGANUARY_OPEN_RIGHT_AWAY'] == 'true';
-  // While the translation is under way: English on phones not in French
-  LanguageService.englishEnabled = dotenv.env['ENGLISH_ENABLED'] == 'true';
   await LanguageService.init();
   await VeganuaryLaunch.init();
   await DatabaseHelper.instance.database;

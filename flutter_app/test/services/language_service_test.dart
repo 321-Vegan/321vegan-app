@@ -12,7 +12,6 @@ void main() {
       AppLanguage.system, [for (final code in codes) Locale(code)]);
 
   tearDown(() {
-    LanguageService.englishEnabled = false;
     LanguageService.locale.value = LanguageService.french;
     VeganuaryLaunch.inFrench.value = false;
   });
@@ -31,7 +30,6 @@ void main() {
 
   test('the setting wins over the phone, and is kept', () async {
     SharedPreferences.setMockInitialValues({});
-    LanguageService.englishEnabled = true;
     await LanguageService.init();
     await LanguageService.choose(AppLanguage.english);
     expect(LanguageService.isEnglish, isTrue);
@@ -41,12 +39,6 @@ void main() {
     expect(l10n.statusVegan, 'Végane');
     await LanguageService.init();
     expect(LanguageService.choice, AppLanguage.french);
-  });
-
-  test('always in French until the translation is enabled', () async {
-    SharedPreferences.setMockInitialValues({'app_language': 'english'});
-    await LanguageService.init();
-    expect(LanguageService.isEnglish, isFalse);
   });
 
   test('the course waits for its translation, unless asked in French',

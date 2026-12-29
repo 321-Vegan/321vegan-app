@@ -21,11 +21,6 @@ class LanguageService {
 
   static const String _key = 'app_language';
 
-  /// While the translation is under way, the app stays in French unless
-  /// `ENGLISH_ENABLED=true` in .env (set in main.dart). To remove once every
-  /// screen is translated.
-  static bool englishEnabled = false;
-
   /// The language shown; changes with the setting or the phone's language.
   static final ValueNotifier<Locale> locale = ValueNotifier(french);
   static Locale get current => locale.value;
@@ -58,9 +53,8 @@ class LanguageService {
     await prefs.setString(_key, choice.name);
   }
 
-  static void _update() => locale.value = englishEnabled
-      ? resolve(_choice, WidgetsBinding.instance.platformDispatcher.locales)
-      : french;
+  static void _update() => locale.value =
+      resolve(_choice, WidgetsBinding.instance.platformDispatcher.locales);
 
   /// [AppLanguage.system]: the first of the [phone]'s languages the app has,
   /// English if it has none of them.
