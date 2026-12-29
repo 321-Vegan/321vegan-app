@@ -1985,7 +1985,15 @@
   },
   "promoCourse": "31 jours de contenus sur le véganisme. RDV le premier janvier !",
   "@promoCourse": {
-    "description": "Home: news"
+    "description": "Home: news, before the course opens"
+  },
+  "promoCourseOpen": "C'est parti pour 31 jours !",
+  "@promoCourseOpen": {
+    "description": "Home: news, once the course is open (one short line)"
+  },
+  "promoCourseButton": "Voir le parcours",
+  "@promoCourseButton": {
+    "description": "Home: news, button"
   },
   "promoMapTitle": "Nouvelle carte",
   "@promoMapTitle": {

@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:vegan_app/l10n/l10n.dart';
-import 'package:vegan_app/services/language_service.dart';
 import 'package:vegan_app/widgets/b12/b12_reminder_settings_modal.dart';
 import '../../models/seasonal_theme.dart';
 import '../../pages/app_pages/Partners/partners_page.dart';
@@ -59,14 +58,24 @@ class PromoSlide {
 }
 
 /// Static content until the real news source is wired. A getter: read when
-/// the carousel mounts, for the course's state at that time.
+/// the carousel mounts, and again on [VeganuaryLaunch.changes].
 List<PromoSlide> get _promoSlides => [
-  PromoSlide(
-    title: l10n.courseName,
-    subtitle: l10n.promoCourse,
-    hidden: () async => VeganuaryLaunch.awaitsTranslation,
-    image: 'lib/assets/images/characters/avocado.webp',
-  ),
+  if (VeganuaryLaunch.isOpen.value)
+    PromoSlide(
+      title: l10n.courseName,
+      subtitle: l10n.promoCourseOpen,
+      hidden: () async => VeganuaryLaunch.awaitsTranslation,
+      image: 'lib/assets/images/characters/avocado.webp',
+      onTap: (context) => MyHomePage.of(context)?.goToVeganuaryTab(),
+      buttonLabel: l10n.promoCourseButton,
+    )
+  else
+    PromoSlide(
+      title: l10n.courseName,
+      subtitle: l10n.promoCourse,
+      hidden: () async => VeganuaryLaunch.awaitsTranslation,
+      image: 'lib/assets/images/characters/avocado.webp',
+    ),
   PromoSlide(
     title: l10n.promoMapTitle,
     subtitle: l10n.promoMap,
@@ -126,7 +135,8 @@ class _PromoCarouselState extends State<PromoCarousel> {
   void initState() {
     super.initState();
     _resolveSlides();
-    LanguageService.locale.addListener(_resolveSlides);
+    // The course opening while the app is open, or the language changing
+    VeganuaryLaunch.changes.addListener(_resolveSlides);
   }
 
   Future<void> _resolveSlides() async {
@@ -164,7 +174,7 @@ class _PromoCarouselState extends State<PromoCarousel> {
   @override
   void dispose() {
     // _autoScrollTimer?.cancel();
-    LanguageService.locale.removeListener(_resolveSlides);
+    VeganuaryLaunch.changes.removeListener(_resolveSlides);
     _controller.dispose();
     super.dispose();
   }
