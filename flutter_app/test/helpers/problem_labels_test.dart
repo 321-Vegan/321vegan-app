@@ -1,11 +1,20 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vegan_app/helpers/problem_labels.dart';
+import 'package:vegan_app/l10n/content_texts.dart';
+import 'package:vegan_app/services/language_service.dart';
 
 void main() {
-  String english(String problem) => problemLabel(problem, english: true);
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(ContentTexts.load);
+  tearDown(() => LanguageService.locale.value = LanguageService.french);
+
+  String english(String problem) {
+    LanguageService.locale.value = LanguageService.english;
+    return problemLabel(problem);
+  }
 
   test('in French, as typed', () {
-    expect(problemLabel('Lait ; oeufs', english: false), 'Lait ; oeufs');
+    expect(problemLabel('Lait ; oeufs'), 'Lait ; oeufs');
   });
 
   test('in English, whatever the spelling and separators', () {
@@ -13,6 +22,11 @@ void main() {
     expect(english('lait ; oeufs'), 'milk, eggs');
     expect(english('Miel et gelatine'), 'Honey, gelatine');
     expect(english("Cire d’abeille"), 'Beeswax');
+  });
+
+  test('the other ways to type a reason', () {
+    expect(english('Pas CF'), 'Not cruelty-free');
+    expect(english('Poudre de lait, poissons'), 'Milk powder, fish');
   });
 
   test('additive codes and what is in brackets', () {

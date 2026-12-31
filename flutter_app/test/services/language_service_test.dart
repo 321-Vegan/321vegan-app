@@ -28,6 +28,23 @@ void main() {
     expect(system(['de', 'en', 'fr']), LanguageService.english);
   });
 
+  test('Italian only when it is turned on', () async {
+    expect(system(['it', 'fr']), LanguageService.french);
+    expect(LanguageService.choices, isNot(contains(AppLanguage.italian)));
+    // Chosen in a test build, then a build without it
+    SharedPreferences.setMockInitialValues({'app_language': 'italian'});
+    await LanguageService.init();
+    expect(LanguageService.choice, AppLanguage.system);
+
+    LanguageService.italianEnabled = true;
+    addTearDown(() => LanguageService.italianEnabled = false);
+    expect(system(['it', 'fr']), LanguageService.italian);
+    expect(LanguageService.choices, contains(AppLanguage.italian));
+    await LanguageService.init();
+    expect(LanguageService.current, LanguageService.italian);
+    expect(VeganuaryLaunch.awaitsTranslation, isTrue);
+  });
+
   test('the setting wins over the phone, and is kept', () async {
     SharedPreferences.setMockInitialValues({});
     await LanguageService.init();

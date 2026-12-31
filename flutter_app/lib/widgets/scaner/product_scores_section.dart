@@ -248,9 +248,9 @@ class ScoresInfo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final site = LanguageService.isEnglish
-        ? 'https://world.openfoodfacts.org'
-        : 'https://fr.openfoodfacts.org';
+    final site = LanguageService.isFrench
+        ? 'https://fr.openfoodfacts.org'
+        : 'https://world.openfoodfacts.org';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

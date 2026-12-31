@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upgrader/upgrader.dart';
 import 'package:vegan_app/helpers/time_counter/time_counter.dart';
+import 'package:vegan_app/l10n/content_texts.dart';
 import 'package:vegan_app/l10n/l10n.dart';
 import 'package:vegan_app/models/badge.dart' as app;
 import 'package:vegan_app/models/product_of_interest.dart';
@@ -68,6 +69,9 @@ class _NewVersionStore extends UpgraderStore {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(ContentTexts.load);
+
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     LanguageService.locale.value = LanguageService.english;

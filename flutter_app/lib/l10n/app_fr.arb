@@ -82,15 +82,15 @@
   },
   "courseUnavailableTitle": "Le Parcours 321 Vegan n'est pas encore disponible en anglais",
   "@courseUnavailableTitle": {
-    "description": "321 Vegan Journey tab, in English only"
+    "description": "321 Vegan Journey tab, only in the languages it is not translated to"
   },
   "courseUnavailableMessage": "31 jours pour trouver les réponses aux questions qu'on se pose sur le véganisme. Pour le moment, le contenu est uniquement en français.",
   "@courseUnavailableMessage": {
-    "description": "321 Vegan Journey tab, in English only"
+    "description": "321 Vegan Journey tab, only in the languages it is not translated to"
   },
   "courseContinueInFrench": "Continuer en français",
   "@courseContinueInFrench": {
-    "description": "321 Vegan Journey tab, in English only: button opening the French course"
+    "description": "321 Vegan Journey tab, only in the languages it is not translated to: button opening the French course"
   },
   "scanPrompt": "Scannez un produit",
   "@scanPrompt": {

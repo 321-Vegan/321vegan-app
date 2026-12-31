@@ -5,7 +5,6 @@ import 'package:vegan_app/helpers/problem_labels.dart';
 import 'package:vegan_app/l10n/l10n.dart';
 import 'package:vegan_app/models/scan_result.dart';
 import 'package:vegan_app/pages/app_pages/Scan/product_info_helper.dart';
-import 'package:vegan_app/services/language_service.dart';
 import 'package:vegan_app/services/notification_service.dart';
 import 'package:vegan_app/themes/app_colors.dart';
 import 'package:vegan_app/themes/app_shapes.dart';
@@ -89,7 +88,7 @@ class _SentProductsPageState extends State<SentProductsPage> {
       case ScanStatus.notVegan:
         final reason = (problem != null && problem.isNotEmpty)
             ? context.l10n.commonDetail(
-                problemLabel(problem, english: LanguageService.isEnglish))
+                problemLabel(problem))
             : '';
         return (
           icon: Icons.cancel,

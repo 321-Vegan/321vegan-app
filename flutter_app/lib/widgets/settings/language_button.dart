@@ -10,16 +10,21 @@ import '../shared/bottom_sheet_shell.dart';
 import '../shared/square_icon_button.dart';
 import '../shared/tap_area.dart';
 
-/// French and English in their own language, to be found by someone who
+/// Each language in its own language, to be found by someone who
 /// doesn't read the current one.
 String _name(BuildContext context, AppLanguage language) => switch (language) {
       AppLanguage.system => context.l10n.languageSystem,
       AppLanguage.french => 'Français',
       AppLanguage.english => 'English',
+      AppLanguage.italian => 'Italiano',
     };
 
-const _frenchFlag = '🇫🇷';
-const _englishFlag = '🇬🇧';
+String _flag(AppLanguage language) => switch (language) {
+      AppLanguage.system => '',
+      AppLanguage.french => '🇫🇷',
+      AppLanguage.english => '🇬🇧',
+      AppLanguage.italian => '🇮🇹',
+    };
 
 /// The flag of the app's language, at the top of the settings: opens the
 /// choice of the language.
@@ -30,8 +35,8 @@ class LanguageButton extends StatelessWidget {
   Widget build(BuildContext context) {
     // Also rebuilds the button when the language changes
     final label = context.l10n.languageLabel;
-    final current =
-        LanguageService.isEnglish ? AppLanguage.english : AppLanguage.french;
+    final current = AppLanguage.values
+        .firstWhere((language) => language.locale == LanguageService.current);
     return SquareIconButton(
       label: '$label${context.l10n.commonDetail(_name(context, current))}',
       size: 144.w,
@@ -44,7 +49,7 @@ class LanguageButton extends StatelessWidget {
         backgroundColor: Colors.transparent,
         builder: (_) => const _LanguageSheet(),
       ),
-      child: _Flag(LanguageService.isEnglish ? _englishFlag : _frenchFlag),
+      child: _Flag(_flag(current)),
     );
   }
 }
@@ -83,7 +88,7 @@ class _LanguageSheet extends StatelessWidget {
             ),
           ),
           SizedBox(height: 24.h),
-          for (final language in AppLanguage.values)
+          for (final language in LanguageService.choices)
             TapArea.ink(
               selected: language == LanguageService.choice,
               customBorder: squircleBorder(radius: 30.r),
@@ -98,12 +103,10 @@ class _LanguageSheet extends StatelessWidget {
                     SizedBox(
                       width: 100.w,
                       child: Center(
-                        child: switch (language) {
-                          AppLanguage.system => Icon(Icons.smartphone_rounded,
-                              color: Colors.grey[600], size: 72.sp),
-                          AppLanguage.french => const _Flag(_frenchFlag),
-                          AppLanguage.english => const _Flag(_englishFlag),
-                        },
+                        child: language == AppLanguage.system
+                            ? Icon(Icons.smartphone_rounded,
+                                color: Colors.grey[600], size: 72.sp)
+                            : _Flag(_flag(language)),
                       ),
                     ),
                     SizedBox(width: 30.w),

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:vegan_app/l10n/l10n.dart';
 import 'package:vegan_app/models/boycott_data.dart';
-import 'package:vegan_app/services/language_service.dart';
 import 'package:vegan_app/themes/app_text_styles.dart';
 import 'package:vegan_app/widgets/shared/link_row.dart';
 
@@ -24,7 +23,6 @@ class BoycottReason extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final reason = match.displayReason(english: LanguageService.isEnglish);
     final style = AppTextStyles.bodyRegular15.copyWith(height: 1.4);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -33,7 +31,7 @@ class BoycottReason extends StatelessWidget {
           TextSpan(
             style: style,
             children: [
-              for (final part in _parts(reason))
+              for (final part in _parts(match.reason))
                 TextSpan(
                   text: part.text,
                   style: part.isNumber

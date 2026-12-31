@@ -124,6 +124,8 @@ flutter:
   generate: true
   assets:
     - lib/assets/scanner/e_numbers.json
+    # Texts of the data, one file per language (ContentTexts)
+    - lib/assets/content/
     - lib/assets/cosmetics.db.gz
     - lib/assets/white_icon.png
     - lib/assets/app_icon.png

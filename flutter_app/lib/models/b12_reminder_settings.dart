@@ -93,7 +93,7 @@ class B12ReminderSettings {
       case ReminderFrequency.monthly:
         final day = dayOfMonth ?? 1;
         return l10n.b12SummaryMonthly(
-            day == 1 && !LanguageService.isEnglish ? '1er' : '$day', timeStr);
+            day == 1 && LanguageService.isFrench ? '1er' : '$day', timeStr);
     }
   }
 

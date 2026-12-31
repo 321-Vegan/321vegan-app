@@ -401,7 +401,7 @@ class _ScanHistoryPageState extends State<ScanHistoryPage> {
       case ScanStatus.notVegan:
         final reason = (problem != null && problem.isNotEmpty)
             ? context.l10n.commonDetail(
-                problemLabel(problem, english: LanguageService.isEnglish))
+                problemLabel(problem))
             : '';
         return (
           icon: Icons.cancel,

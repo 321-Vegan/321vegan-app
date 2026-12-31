@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vegan_app/l10n/content_texts.dart';
 import 'package:vegan_app/l10n/l10n.dart';
 import 'package:vegan_app/models/boycott_data.dart';
 import 'package:vegan_app/models/brand_tree.dart';
@@ -32,6 +33,9 @@ Future<void> _pump(WidgetTester tester, Widget child) async {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(ContentTexts.load);
+
   final tree = BrandTree.fromRows(const [
     {'id': 1, 'name': 'Nestlé', 'parent_id': null},
     {'id': 2, 'name': 'KitKat', 'parent_id': 1},

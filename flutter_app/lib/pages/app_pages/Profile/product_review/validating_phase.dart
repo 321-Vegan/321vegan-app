@@ -546,7 +546,7 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
   Widget _buildLocked(ProductLock lock) {
     final since = lock.lockedAt != null
         ? context.l10n.checkSince(DateFormat(
-                LanguageService.isEnglish ? 'HH:mm' : "HH'h'mm")
+                LanguageService.isFrench ? "HH'h'mm" : 'HH:mm')
             .format(lock.lockedAt!))
         : context.l10n.checkNow;
     return SingleChildScrollView(
@@ -1005,8 +1005,7 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
 
   void _showAdditiveDialog(String eNumber) {
     final item = _eNumberLookup[eNumber];
-    final english = LanguageService.isEnglish;
-    final description = item?.displayDescription(english: english) ?? '';
+    final description = item?.description ?? '';
     final stateColor = _additiveColor(eNumber);
     final stateLabel = item == null
         ? context.l10n.checkUnknown
@@ -1054,7 +1053,7 @@ class _ValidatingPhaseState extends State<ValidatingPhase> {
               ),
               if (item != null) ...[
                 SizedBox(height: 10.h),
-                Text(item.displayName(english: english),
+                Text(item.name,
                     style: TextStyle(
                         fontSize: 38.sp,
                         fontWeight: FontWeight.w600,

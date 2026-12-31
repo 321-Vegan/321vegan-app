@@ -1,40 +1,35 @@
+import 'package:vegan_app/l10n/content_texts.dart';
+
+/// An additive. Its name and description are `additive.<code>.name` and
+/// `.description` in lib/assets/content.
 class ENumberItem {
-  /// In French, like [description]. In the app's language: [displayName],
-  /// [displayDescription].
-  final String name;
-  final String? nameEn;
   final List<String> alternativeNames;
   final String eNumber;
   final String state;
-  final String description;
-  final String? descriptionEn;
   final List<Source> sources;
   final List<String> veganAlternatives;
 
   ENumberItem({
-    required this.name,
     required this.alternativeNames,
     required this.eNumber,
     required this.state,
-    required this.description,
     required this.sources,
     required this.veganAlternatives,
-    this.nameEn,
-    this.descriptionEn,
   });
 
-  String displayName({required bool english}) =>
-      english ? nameEn ?? name : name;
+  /// In the app's language, like [description].
+  String get name => ContentTexts.find('additive.$eNumber.name') ?? eNumber;
 
-  /// Empty in English when it isn't translated.
-  String displayDescription({required bool english}) =>
-      english ? descriptionEn ?? '' : description;
+  /// Empty for most of them.
+  String get description =>
+      ContentTexts.find('additive.$eNumber.description') ?? '';
 
-  /// Whether [query] (lowercase) is in the name. In English, also in the
-  /// French one: it's what is written on the packagings.
-  bool matchesName(String query, {required bool english}) =>
-      name.toLowerCase().contains(query) ||
-      (english && (nameEn ?? '').toLowerCase().contains(query));
+  /// Whether [query] (lowercase) is in the name, or in the French one: it's
+  /// what is written on the packagings.
+  bool matchesName(String query) => [
+        name,
+        ContentTexts.inFrench('additive.$eNumber.name') ?? '',
+      ].any((name) => name.toLowerCase().contains(query));
 
   static List<ENumberItem> fromJsonList(Map<String, dynamic> json) {
     var itemList = json['items'] as List;
@@ -49,13 +44,9 @@ class ENumberItem {
         .cast<Source>();
 
     return ENumberItem(
-      name: json['name_fr'],
-      nameEn: json['name'],
       alternativeNames: altNamesFromJson,
       eNumber: json['e_number'],
       state: json['state'],
-      description: json['description_fr'] ?? '',
-      descriptionEn: json['description_en'],
       sources: sourcesFromJson,
       veganAlternatives: json['vegan_alternatives'].cast<String>(),
     );

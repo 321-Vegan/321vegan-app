@@ -30,14 +30,15 @@ class VeganuaryLaunch {
 
   static const String _inFrenchKey = 'veganuary_in_french';
 
-  /// The app is in English and the user chose to follow the course anyway,
+  /// The app isn't in French and the user chose to follow the course anyway,
   /// in French.
   static final ValueNotifier<bool> inFrench = ValueNotifier(false);
 
-  /// The course's content is only in French: in English, its tab says so, and
-  /// nothing leads to it (news, reminders), until [continueInFrench].
+  /// The course's content is only in French: in another language, its tab
+  /// says so, and nothing leads to it (news, reminders), until
+  /// [continueInFrench].
   static bool get awaitsTranslation =>
-      LanguageService.isEnglish && !inFrench.value;
+      !LanguageService.isFrench && !inFrench.value;
 
   /// What decides what the course's tab shows.
   static final Listenable changes =
@@ -113,9 +114,9 @@ class VeganuaryLaunch {
       .format(_opensAt)
       .replaceFirst(RegExp(r'^1 '), '1er ');
 
-  /// [opensAtLabel] in the app's language, for the pages in English that
+  /// [opensAtLabel] in the app's language, for the translated pages that
   /// announce the course.
-  static String get opensAtText => LanguageService.isEnglish
-      ? DateFormat('d MMMM', LanguageService.formatLocale).format(_opensAt)
-      : opensAtLabel;
+  static String get opensAtText => LanguageService.isFrench
+      ? opensAtLabel
+      : DateFormat('d MMMM', LanguageService.formatLocale).format(_opensAt);
 }

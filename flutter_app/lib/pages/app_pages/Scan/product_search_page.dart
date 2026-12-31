@@ -11,7 +11,6 @@ import 'package:vegan_app/helpers/preference_helper.dart';
 import 'package:vegan_app/l10n/l10n.dart';
 import 'package:vegan_app/models/e_number.dart';
 import 'package:vegan_app/services/analytics_service.dart';
-import 'package:vegan_app/services/language_service.dart';
 import 'package:vegan_app/themes/app_colors.dart';
 import 'package:vegan_app/themes/app_shapes.dart';
 import 'package:vegan_app/themes/app_text_styles.dart';
@@ -78,8 +77,6 @@ class _ProductSearchPageState extends State<ProductSearchPage> {
       }
     }
   }
-
-  bool get _english => LanguageService.isEnglish;
 
   /// Each chip is a screen of its own in the usage statistics.
   void _trackCategory() {
@@ -211,7 +208,7 @@ class _ProductSearchPageState extends State<ProductSearchPage> {
   }
 
   List<ENumberItem> _filterByName(String query) => _eNumbers
-      .where((e) => e.matchesName(query, english: _english))
+      .where((e) => e.matchesName(query))
       .toList();
 
   String get _searchHint => switch (_category) {
@@ -569,7 +566,7 @@ class _ProductSearchPageState extends State<ProductSearchPage> {
 
   Widget _buildAdditiveCard(ENumberItem item) {
     final color = _stateColor(item.state);
-    final description = item.displayDescription(english: _english);
+    final description = item.description;
     return AppCard(
       radius: 36.r,
       padding: EdgeInsets.symmetric(horizontal: 60.w, vertical: 45.h),
@@ -577,7 +574,7 @@ class _ProductSearchPageState extends State<ProductSearchPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '${item.displayName(english: _english)} (${item.eNumber})',
+            '${item.name} (${item.eNumber})',
             style: AppTextStyles.baloo17,
           ),
           SizedBox(height: 16.h),

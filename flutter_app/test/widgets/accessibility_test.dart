@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vegan_app/helpers/preference_helper.dart';
 import 'package:vegan_app/helpers/time_counter/time_counter.dart';
 import 'package:vegan_app/models/restaurants/restaurant.dart';
+import 'package:vegan_app/l10n/content_texts.dart';
 import 'package:vegan_app/l10n/l10n.dart';
 import 'package:vegan_app/models/scan_result.dart';
 import 'package:vegan_app/pages/app_pages/Profile/b12_history_sheet.dart';
@@ -35,6 +36,9 @@ import 'package:vegan_app/widgets/shared/tap_area.dart';
 
 /// What screen readers get: names, roles, states and announcements.
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(ContentTexts.load);
+
   Future<void> pump(WidgetTester tester, Widget child) async {
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3;

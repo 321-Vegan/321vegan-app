@@ -8,6 +8,7 @@ import 'package:vegan_app/widgets/shared/update_dialog.dart';
 import 'package:flutter/material.dart';
 import 'helpers/first_time_launch.dart';
 import 'helpers/preference_helper.dart';
+import 'l10n/content_texts.dart';
 import 'l10n/l10n.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -44,7 +45,10 @@ void main() async {
   // Beta tests only: the Veganuary tab open before its opening date
   VeganuaryLaunch.openRightAway =
       dotenv.env['VEGANUARY_OPEN_RIGHT_AWAY'] == 'true';
+  // Test builds only: Italian, while it is being translated
+  LanguageService.italianEnabled = dotenv.env['ITALIAN_ENABLED'] == 'true';
   await LanguageService.init();
+  await ContentTexts.load();
   await VeganuaryLaunch.init();
   await DatabaseHelper.instance.database;
   await DatabaseHelper.instance.cosmeticsDatabase;
@@ -282,10 +286,7 @@ class MyAppState extends State<MyApp> {
           ),
           locale: LanguageService.current,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: const [
-            LanguageService.french,
-            LanguageService.english,
-          ],
+          supportedLocales: LanguageService.supported,
         ),
       ),
     );
