@@ -89,7 +89,7 @@ To get started, check out our [Contributing Guide](CONTRIBUTING.md) for everythi
 
 ### 🌍 Translations
 
-No coding needed: the app is translated on [Weblate](https://weblate.org), from French.
+No coding needed: the app is translated on [Weblate](https://hosted.weblate.org/projects/321-vegan/), from French.
 Want to improve a translation or add your language? Write to us on [Discord](https://discord.com/invite/NV67QXS2JF) or at **contact@321vegan.fr**.
 
 ---
