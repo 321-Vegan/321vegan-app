@@ -25,7 +25,7 @@
   </a>
 </p>
 
-<p align="center"><em>The app is currently only available in French.</em></p>
+<p align="center"><em>The app is available in French and English. Italian is on its way!</em></p>
 
 <p align="center">
   📬 Need help using the app or anything else?<br>
@@ -87,6 +87,11 @@ The goal is to support conscious, plant-based lifestyles by making information a
 We’d love your help!
 To get started, check out our [Contributing Guide](CONTRIBUTING.md) for everything you need to know.
 
+### 🌍 Translations
+
+No coding needed: the app is translated on [Weblate](https://weblate.org), from French.
+Want to improve a translation or add your language? Write to us on [Discord](https://discord.com/invite/NV67QXS2JF) or at **contact@321vegan.fr**.
+
 ---
 
 ### Attributions
@@ -108,7 +113,7 @@ Many thanks to them for their valuable work on classifying food additives!
 ### License Clarification
 
 This project is released under the [GNU AGPLv3 License](https://www.gnu.org/licenses/agpl-3.0.html).  
-It covers the client-side Flutter code only.
+It covers the client-side Flutter code and its translations only.
 
 #### External Services
 
@@ -123,7 +128,7 @@ The "321 Vegan" name, logo, app icon, and other branding assets are not covered 
 
 ---
 
-© 2024 Louis Lambrecht. Released under the [AGPL-3.0 License](https://github.com/llambrecht/321vegan-app/blob/main/LICENSE).
+© 2024 Louis Lambrecht. Released under the [AGPL-3.0 License](https://github.com/llambrecht/321vegan-app/blob/main/LICENSE.md).
 
 [contributors-shield]: https://img.shields.io/github/contributors/llambrecht/321vegan-app.svg?style=for-the-badge
 [contributors-url]: https://github.com/llambrecht/321vegan-app/graphs/contributors
