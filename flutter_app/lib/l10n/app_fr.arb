@@ -224,7 +224,7 @@
   "@resultAvoidBrand": {
     "description": "Result: title of the sheet about the brand"
   },
-  "resultAvoidDetail": "Les produits notés 'À éviter' sont des produits de marques qui ont des actions néfastes pour l'environnement, la santé, les droits des animaux ou les droits humains. Nous vous encourageons à boycotter ces marques pour soutenir des pratiques éthiques et responsables.",
+  "resultAvoidDetail": "Les produits notés 'À éviter' viennent de marques mises en cause pour leur impact sur l'environnement, la santé, les animaux ou les droits humains. C'est un choix de 321 Vegan, expliqué pour chaque marque : nous vous encourageons à les éviter, la décision vous revient.",
   "@resultAvoidDetail": {
     "description": "Result: sheet about the brand"
   },

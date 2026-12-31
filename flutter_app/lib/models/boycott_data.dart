@@ -65,13 +65,12 @@ class BoycottData {
       name: 'Mars Group',
       sources: [
         'https://brandaudit.breakfreefromplastic.org/brand-audit-2023/',
-        'https://www.business-humanrights.org/en/latest-news/nestle-mars-among-firms-named-in-cocoa-child-labour-suit/',
         'https://eu.usatoday.com/story/money/2023/12/01/mars-child-labor-cbs-investigation-findings-response/71769249007/',
+        'https://bundeskartellamt.de/SharedDocs/Meldung/EN/Pressemitteilungen/2013/31_01_2013_S%C3%BC%C3%9Fwarenhersteller.html',
         'https://www.business-humanrights.org/en/latest-news/us-co-mars-leases-40000-sqm-warehouse-in-russia-despite-pledges-to-halt-investments/',
       ],
       brands: [
         BoycottBrand('mars', 'Mars'),
-        BoycottBrand('dove', 'Dove'),
         BoycottBrand('bounty', 'Bounty'),
         BoycottBrand('ben\'s original', 'Ben\'s Original'),
         BoycottBrand('ben\'s', 'Ben\'s'),
@@ -113,6 +112,7 @@ class BoycottData {
         'https://www.forbes.com/sites/trevornace/2019/10/29/coca-cola-named-the-worlds-most-polluting-brand-in-plastic-waste-audit/',
         'https://www.indiatimes.com/news/india/pepsico-was-the-biggest-plastic-polluter-in-india-in-2022-coca-cola-globally-584817.html',
         'https://waronwant.org/news-analysis/coca-cola-drinking-world-dry',
+        'https://pbr.com/news/2018/01/monster-energy-expands-relationship-with-professional-bull-riders/',
         'https://www.bdsfrance.org/coca-cola-etancher-la-soif-des-soldats-genocidaires-disrael/',
       ],
       brands: [
@@ -134,7 +134,8 @@ class BoycottData {
       sources: [
         'https://www.fastcompany.com/90425011/coca-cola-nestle-and-pepsico-are-the-worlds-biggest-plastic-polluters-again',
         'https://www.theguardian.com/environment/2017/jul/21/pepsico-unilever-and-nestle-accused-of-complicity-in-illegal-rainforest-destruction',
-        'https://fr-cjpme.nationbuilder.com/fs_239'
+        'https://fr-cjpme.nationbuilder.com/fs_239',
+        'https://www.pepsico.com/newsroom/press-releases/2024/pepsico-to-acquire-full-ownership-of-sabra-and-obela',
       ],
       brands: [
         BoycottBrand('pepsico', 'PepsiCo'),
@@ -160,10 +161,9 @@ class BoycottData {
       id: 'nestle',
       name: 'Nestlé',
       sources: [
-        'https://web.archive.org/web/20081226141935/http://news.bbc.co.uk/1/hi/world/africa/1272522.stm',
-        'https://web.archive.org/web/20090114115945/http://news.bbc.co.uk/2/hi/africa/1311982.stm',
+        'https://www.amnesty.org/en/latest/news/2016/11/palm-oil-global-brands-profiting-from-child-and-forced-labour/',
         'https://web.archive.org/web/20170629043128/http://www.thenational.ae/arts-culture/the-human-rights-and-wrongs-of-nestl-and-water-for-all',
-        'https://www.lemonde.fr/planete/article/2026/03/26/nestle-poursuivi-pour-decharges-sauvages-pres-de-vittel-750-000-euros-d-amende-requis-et-remise-en-etat-exigee_6674415_3244.html'
+        'https://www.franceinfo.fr/faits-divers/justice-proces/nestle-sera-rejuge-pour-ses-decharges-sauvages-dans-les-vosges-son-proces-de-mars-annule_8197517.html',
       ],
       brands: [
         BoycottBrand('nestlé', 'Nestlé', aliases: ['nestle']),
@@ -184,21 +184,18 @@ class BoycottData {
       sources: [
         'https://www.aljazeera.com/news/2022/6/30/unilever-sells-benjerrys-ice-cream-to-local-licensee-in-israel',
         'https://www.reuters.com/investigates/special-report/global-plastic-unilever/',
-        'https://web.archive.org/web/20180423210624/https://www.amnesty.org/en/documents/asa21/5184/2016/en/',
+        'https://www.amnesty.org/en/latest/news/2016/11/palm-oil-global-brands-profiting-from-child-and-forced-labour/',
       ],
       brands: [
         BoycottBrand('marmite', 'Marmite'),
         BoycottBrand('unilever', 'Unilever'),
+        BoycottBrand('dove', 'Dove'),
         BoycottBrand('knorr', 'Knorr'),
         BoycottBrand('maïzena', 'Maïzena', aliases: ['maizena']),
         BoycottBrand('maille', 'Maille'),
         BoycottBrand('amora', 'Amora'),
         BoycottBrand('hellmann\'s', 'Hellmann\'s', aliases: ['hellmanns']),
-        BoycottBrand('ben & jerry\'s', 'Ben & Jerry\'s',
-            aliases: ['ben & jerrys', 'ben&jerry\'s']),
-        BoycottBrand('éléphant', 'Éléphant',
-            aliases: ['elephant', 'eléphant']),
-        BoycottBrand('the vegetarian butcher', 'The Vegetarian Butcher'),
+        BoycottBrand('éléphant', 'Éléphant', aliases: ['elephant', 'eléphant']),
       ],
     ),
     BoycottGroup(
@@ -279,6 +276,7 @@ class BoycottData {
         'https://web.archive.org/web/20160502150942/http://www.theguardian.com/world/2013/feb/15/babies-health-formula-indonesia-breastfeeding',
         'https://www.euronews.com/2023/06/15/french-region-on-the-brink-of-desertification-says-hydrobiologist',
         'https://www.theguardian.com/environment/2023/jan/10/activists-sue-french-food-firm-danone-plastics-footprint',
+        'https://www.clientearth.org/latest/press-office/press-releases/due-diligence-and-plastics-ngos-and-danone-reach-an-agreement-after-mediation/',
       ],
       brands: [
         BoycottBrand('danone', 'Danone'),
@@ -331,27 +329,20 @@ class BoycottData {
       ],
     ),
     BoycottOther(
-      id: 'osem',
-      match: 'osem',
-      display: 'Osem',
-    ),
-    BoycottOther(
       id: 'ahava',
       match: 'ahava',
       display: 'Ahava',
+      sources: [
+        'https://www.whoprofits.org/publications/report/132',
+      ],
     ),
     BoycottOther(
       id: 'oatly',
       match: 'oatly',
       display: 'Oatly',
-      sources:[
-      'https://www.retaildetail.be/fr/news/food/le-lait-davoine-oatly-menace-de-boycott/'
-      ]
-    ),
-    BoycottOther(
-      id: 'redefine_meat',
-      match: 'redefine meat',
-      display: 'Redefine Meat',
+      sources: [
+        'https://www.retaildetail.be/fr/news/food/le-lait-davoine-oatly-menace-de-boycott/',
+      ],
     ),
     BoycottOther(
       id: 'henaff',
@@ -364,11 +355,6 @@ class BoycottData {
       match: 'red bull',
       display: 'Red Bull',
       aliases: ['redbull'],
-    ),
-    BoycottOther(
-      id: 'maayane',
-      match: 'maayane',
-      display: 'Maayane',
     ),
   ];
 

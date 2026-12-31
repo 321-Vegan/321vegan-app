@@ -25,7 +25,7 @@ void main() {
   });
 
   test('the other ways to type a reason', () {
-    expect(english('Pas CF'), 'Not cruelty-free');
+    expect(english('Pas cruelty-free'), 'Not cruelty-free');
     expect(english('Poudre de lait, poissons'), 'Milk powder, fish');
   });
 

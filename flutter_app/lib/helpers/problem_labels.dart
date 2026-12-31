@@ -22,12 +22,9 @@ const Map<String, String> _otherSpellings = {
   'exploitation animale pour la recolte des truffes':
       'exploitation_d_animaux_pour_la_recolte_des_truffes',
   'pas cruelty-free': 'pas_cruelty_free',
-  'pas cf': 'pas_cruelty_free',
-  'non cf': 'pas_cruelty_free',
   'marque non cruelty-free': 'marque_non_cruelty_free',
   'marque non crueltyfree': 'marque_non_cruelty_free',
   'marque pas cruelty free': 'marque_non_cruelty_free',
-  'marque non cf': 'marque_non_cruelty_free',
   'tests sur animaux': 'test_sur_animaux',
 };
 

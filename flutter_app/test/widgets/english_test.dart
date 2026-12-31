@@ -128,7 +128,7 @@ void main() {
     expect(find.text('Brand to avoid'), findsOneWidget);
     expect(find.text('Part of the Nestlé group'), findsOneWidget);
     expect(
-        find.textContaining('has been accused of child labour',
+        find.textContaining('Amnesty International accused Nestlé',
             findRichText: true),
         findsOneWidget);
   });

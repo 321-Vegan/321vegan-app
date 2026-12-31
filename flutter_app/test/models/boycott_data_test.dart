@@ -9,14 +9,19 @@ void main() {
 
   test('every number of a text has its source, and the reverse', () {
     // Each translation has the numbers of the French: translations_test.dart
-    for (final group in BoycottData.groups) {
-      final text = ContentTexts.inFrench('brand.${group.id}')!;
+    for (final brand in [
+      for (final group in BoycottData.groups)
+        (id: group.id, sources: group.sources),
+      for (final other in BoycottData.others)
+        (id: other.id, sources: other.sources),
+    ]) {
+      final text = ContentTexts.inFrench('brand.${brand.id}')!;
       final numbers = {
         for (final number in RegExp(r'\[(\d+)\]').allMatches(text))
           int.parse(number[1]!)
       };
-      expect(numbers, {for (var i = 1; i <= group.sources.length; i++) i},
-          reason: group.name);
+      expect(numbers, {for (var i = 1; i <= brand.sources.length; i++) i},
+          reason: brand.id);
     }
   });
 
