@@ -621,12 +621,14 @@ class _SettingsPageState extends State<SettingsPage> {
                 onTap: () async {
                   final history = await PreferencesHelper.getScanHistory();
                   if (!context.mounted) return;
-                  Navigator.push(
+                  await Navigator.push(
                     context,
                     MaterialPageRoute(
                       builder: (_) => ScanHistoryPage(scanHistory: history),
                     ),
                   );
+                  // The scores can be turned off from a product's details
+                  _loadPreferences();
                 },
               ),
               SettingsRowTile(

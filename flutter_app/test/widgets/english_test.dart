@@ -8,14 +8,13 @@ import 'package:upgrader/upgrader.dart';
 import 'package:vegan_app/helpers/time_counter/time_counter.dart';
 import 'package:vegan_app/l10n/l10n.dart';
 import 'package:vegan_app/models/badge.dart' as app;
-import 'package:vegan_app/models/boycott_data.dart';
 import 'package:vegan_app/models/product_of_interest.dart';
 import 'package:vegan_app/models/restaurants/restaurant.dart';
 import 'package:vegan_app/models/scan_result.dart';
 import 'package:vegan_app/services/language_service.dart';
 import 'package:vegan_app/widgets/restaurants/restaurant_labels.dart';
 import 'package:vegan_app/widgets/scaner/card_product.dart';
-import 'package:vegan_app/widgets/scaner/info_modal.dart';
+import 'package:vegan_app/widgets/scaner/product_details_sheet.dart';
 import 'package:vegan_app/widgets/scaner/unknown_product_info_card.dart';
 import 'package:vegan_app/widgets/settings/language_button.dart';
 import 'package:vegan_app/widgets/shared/update_dialog.dart';
@@ -113,9 +112,13 @@ void main() {
   testWidgets('a brand to avoid', (tester) async {
     await _pump(
       tester,
-      InfoModal(
-        description: l10n.resultAvoidDetail,
-        boycottMatch: BoycottData.findBrand('Nestlé'),
+      const ProductDetailsSheet(
+        details: ProductDetails(ScanResult(
+          code: '3770016570121',
+          name: 'Bar',
+          brand: 'Nestlé',
+          status: ScanStatus.vegan,
+        )),
       ),
     );
     expect(find.text('Brand to avoid'), findsOneWidget);

@@ -227,8 +227,8 @@ void main() {
     testWidgets('is announced, verdict first, with its reason', (tester) async {
       await pump(
         tester,
-        const RejectedProductInfoCard(
-          productInfo: ScanResult(
+        RejectedProductInfoCard(
+          productInfo: const ScanResult(
             code: '3770016570121',
             name: 'Biscuits',
             brand: 'marque',
@@ -236,6 +236,7 @@ void main() {
             problem: 'lait',
             brandAnswer: 'answer.webp',
           ),
+          onDetails: () {},
         ),
       );
       expect(
@@ -245,7 +246,7 @@ void main() {
       // Not repeated by the texts it sums up
       expect(find.semantics.byLabel('Biscuits'), findsNothing);
       expect(
-        find.semantics.byLabel('Voir la réponse de la marque'),
+        find.semantics.byLabel('Réponse de la marque et détails'),
         isSemantics(isButton: true, hasTapAction: true),
       );
     });

@@ -9,6 +9,7 @@ import 'package:vegan_app/services/language_service.dart';
 import 'package:vegan_app/services/open_food_facts_service.dart';
 import 'package:vegan_app/themes/app_colors.dart';
 import 'package:vegan_app/themes/app_shapes.dart';
+import 'package:vegan_app/themes/app_text_styles.dart';
 import 'package:vegan_app/widgets/scaner/score_badge.dart';
 import 'package:vegan_app/widgets/shared/link_row.dart';
 
@@ -21,7 +22,19 @@ class ProductScoresSection extends StatefulWidget {
   final bool isSubscribed;
   final bool enabled;
   final bool paywalled;
-  final VoidCallback? onDisable;
+
+  /// False from the history: only shows the scores already revealed, a free
+  /// reveal is for a scan.
+  final bool usesFreeReveal;
+
+  /// Which screen leads to the subscription, for the statistics.
+  final String paywallSource;
+
+  /// Bigger and side by side, for the details sheet.
+  final bool large;
+
+  /// Tap on the scores, once unlocked.
+  final VoidCallback? onTap;
 
   const ProductScoresSection({
     super.key,
@@ -29,7 +42,10 @@ class ProductScoresSection extends StatefulWidget {
     required this.isSubscribed,
     this.enabled = true,
     this.paywalled = true,
-    this.onDisable,
+    this.usesFreeReveal = true,
+    this.paywallSource = 'Scores (scan)',
+    this.large = false,
+    this.onTap,
   });
 
   @override
@@ -41,6 +57,9 @@ class _ProductScoresSectionState extends State<ProductScoresSection> {
   bool _loading = true;
   // Scores visible to a non-subscriber (free reveal granted, or nothing to paywall).
   bool _unlocked = false;
+
+  double get _scale => widget.large ? 1 : 0.75;
+  Axis get _direction => widget.large ? Axis.horizontal : Axis.vertical;
 
   @override
   void initState() {
@@ -101,12 +120,13 @@ class _ProductScoresSectionState extends State<ProductScoresSection> {
       });
       return;
     }
-    final remaining =
-        await PreferencesHelper.useFreeScoreReveal(widget.barcode);
+    final unlocked = widget.usesFreeReveal
+        ? await PreferencesHelper.useFreeScoreReveal(widget.barcode) != null
+        : await PreferencesHelper.isScoreRevealed(widget.barcode);
     if (!mounted) return;
     setState(() {
       _scores = scores;
-      _unlocked = remaining != null;
+      _unlocked = unlocked;
       _loading = false;
     });
   }
@@ -125,19 +145,7 @@ class _ProductScoresSectionState extends State<ProductScoresSection> {
     Navigator.push(
       context,
       MaterialPageRoute(
-          builder: (_) => const SubscriptionPage(source: 'Scores (scan)')),
-    );
-  }
-
-  void _showInfoDialog() {
-    showDialog(
-      context: context,
-      builder: (context) => _ScoresInfoDialog(
-        onDisable: () {
-          Navigator.of(context).pop();
-          widget.onDisable?.call();
-        },
-      ),
+          builder: (_) => SubscriptionPage(source: widget.paywallSource)),
     );
   }
 
@@ -167,15 +175,15 @@ class _ProductScoresSectionState extends State<ProductScoresSection> {
       children: [
         Semantics(
           container: true,
-          button: true,
-          hint: context.l10n.scoresMore,
+          button: widget.onTap != null,
+          hint: widget.onTap == null ? null : context.l10n.scoresMore,
           child: GestureDetector(
-            onTap: _showInfoDialog,
+            onTap: widget.onTap,
             child: ScoreBadges(
               nutriscoreGrade: _scores?.nutriscoreGrade,
               ecoscoreGrade: _scores?.ecoscoreGrade,
-              scale: 0.75,
-              direction: Axis.vertical,
+              scale: _scale,
+              direction: _direction,
             ),
           ),
         ),
@@ -201,12 +209,12 @@ class _ProductScoresSectionState extends State<ProductScoresSection> {
           children: [
             ImageFiltered(
               imageFilter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
-              child: const IgnorePointer(
+              child: IgnorePointer(
                 child: ScoreBadges(
                   nutriscoreGrade: 'a',
                   ecoscoreGrade: 'a-plus',
-                  scale: 0.75,
-                  direction: Axis.vertical,
+                  scale: _scale,
+                  direction: _direction,
                 ),
               ),
             ),
@@ -232,114 +240,40 @@ class _ProductScoresSectionState extends State<ProductScoresSection> {
   }
 }
 
-
-class _ScoresInfoDialog extends StatelessWidget {
+/// Where the scores come from, to read more, and to stop showing them.
+class ScoresInfo extends StatelessWidget {
   final VoidCallback onDisable;
 
-  const _ScoresInfoDialog({required this.onDisable});
+  const ScoresInfo({super.key, required this.onDisable});
 
   @override
   Widget build(BuildContext context) {
-    final primary = Theme.of(context).colorScheme.primary;
     final site = LanguageService.isEnglish
         ? 'https://world.openfoodfacts.org'
         : 'https://fr.openfoodfacts.org';
 
-    return Dialog(
-      shape: squircleBorder(radius: 24.r),
-      child: Padding(
-        padding: EdgeInsets.all(28.w),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              padding: EdgeInsets.all(16.w),
-              decoration: BoxDecoration(
-                color: primary.withValues(alpha: 0.1),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(Icons.info_outline, size: 80.sp, color: primary),
-            ),
-            SizedBox(height: 20.h),
-            Text(
-              'Nutriscore & Green-score®',
-              style: TextStyle(
-                fontSize: 52.sp,
-                fontWeight: FontWeight.bold,
-                color: Colors.grey.shade800,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            SizedBox(height: 12.h),
-            Text(
-              context.l10n.scoresInfoMessage,
-              style: TextStyle(
-                fontSize: 38.sp,
-                color: Colors.grey.shade600,
-                height: 1.5,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            SizedBox(height: 12.h),
-            LinkRow(
-              icon: Icons.open_in_new,
-              label: 'openfoodfacts.org',
-              url: 'https://world.openfoodfacts.org',
-              color: primary,
-            ),
-            SizedBox(height: 6.h),
-            LinkRow(
-              icon: Icons.open_in_new,
-              label: context.l10n.scoresInfoNutri,
-              url: '$site/nutriscore',
-              color: primary,
-            ),
-            SizedBox(height: 6.h),
-            LinkRow(
-              icon: Icons.open_in_new,
-              label: context.l10n.scoresInfoGreen,
-              url: '$site/green-score',
-              color: primary,
-            ),
-            SizedBox(height: 28.h),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () => Navigator.of(context).pop(),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: primary,
-                  foregroundColor: Colors.white,
-                  padding: EdgeInsets.symmetric(vertical: 18.h),
-                  shape: squircleBorder(radius: 14.r),
-                  elevation: 0,
-                ),
-                child: Text(
-                  context.l10n.commonClose,
-                  style: TextStyle(
-                    fontSize: 42.sp,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            ),
-            SizedBox(height: 10.h),
-            SizedBox(
-              width: double.infinity,
-              child: TextButton(
-                onPressed: onDisable,
-                style: TextButton.styleFrom(
-                  foregroundColor: Colors.grey.shade500,
-                  padding: EdgeInsets.symmetric(vertical: 14.h),
-                ),
-                child: Text(
-                  context.l10n.scoresDisable,
-                  style: TextStyle(fontSize: 36.sp),
-                ),
-              ),
-            ),
-          ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          context.l10n.scoresInfoMessage,
+          style: AppTextStyles.bodyRegular15.copyWith(color: Colors.grey[700]),
         ),
-      ),
+        SizedBox(height: 12.h),
+        const LinkRow(
+            label: 'openfoodfacts.org', url: 'https://world.openfoodfacts.org'),
+        LinkRow(label: context.l10n.scoresInfoNutri, url: '$site/nutriscore'),
+        LinkRow(label: context.l10n.scoresInfoGreen, url: '$site/green-score'),
+        TextButton(
+          onPressed: onDisable,
+          style: TextButton.styleFrom(
+            foregroundColor: Colors.grey[600],
+            padding: EdgeInsets.symmetric(vertical: 24.h),
+          ),
+          child: Text(context.l10n.scoresDisable,
+              style: AppTextStyles.bodyMedium13),
+        ),
+      ],
     );
   }
 }

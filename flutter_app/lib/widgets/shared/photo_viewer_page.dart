@@ -1,16 +1,16 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../models/restaurants/restaurant.dart';
+import 'package:vegan_app/models/restaurants/restaurant.dart';
 
 /// Full-screen swipeable gallery, pinch to zoom.
 class PhotoViewerPage extends StatefulWidget {
-  final List<RestaurantPhoto> photos;
+  final List<String> urls;
   final int initialIndex;
 
   const PhotoViewerPage({
     super.key,
-    required this.photos,
+    required this.urls,
     this.initialIndex = 0,
   });
 
@@ -20,7 +20,14 @@ class PhotoViewerPage extends StatefulWidget {
     int index,
   ) {
     return Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => PhotoViewerPage(photos: photos, initialIndex: index),
+      builder: (_) => PhotoViewerPage(
+          urls: [for (final photo in photos) photo.url], initialIndex: index),
+    ));
+  }
+
+  static Future<void> openUrl(BuildContext context, String url) {
+    return Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => PhotoViewerPage(urls: [url]),
     ));
   }
 
@@ -47,21 +54,21 @@ class _PhotoViewerPageState extends State<PhotoViewerPage> {
         backgroundColor: Colors.black,
         foregroundColor: Colors.white,
         elevation: 0,
-        title: widget.photos.length > 1
-            ? Text('${_index + 1} / ${widget.photos.length}',
+        title: widget.urls.length > 1
+            ? Text('${_index + 1} / ${widget.urls.length}',
                 style: TextStyle(fontSize: 46.sp))
             : null,
         centerTitle: true,
       ),
       body: PageView.builder(
         controller: _controller,
-        itemCount: widget.photos.length,
+        itemCount: widget.urls.length,
         onPageChanged: (i) => setState(() => _index = i),
         itemBuilder: (_, i) => InteractiveViewer(
           maxScale: 4,
           child: Center(
             child: CachedNetworkImage(
-              imageUrl: widget.photos[i].url,
+              imageUrl: widget.urls[i],
               fit: BoxFit.contain,
               placeholder: (_, __) =>
                   const CircularProgressIndicator(color: Colors.white),

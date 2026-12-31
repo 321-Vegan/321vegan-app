@@ -6,14 +6,17 @@ import 'package:vegan_app/l10n/l10n.dart';
 import 'package:vegan_app/models/scan_result.dart';
 import 'package:vegan_app/services/language_service.dart';
 import 'package:vegan_app/themes/app_colors.dart';
+import 'package:vegan_app/widgets/scaner/product_details_sheet.dart';
 import 'package:vegan_app/widgets/scaner/scan_result_card.dart';
 
 class RejectedProductInfoCard extends StatelessWidget {
   final ScanResult productInfo;
+  final VoidCallback? onDetails;
 
   const RejectedProductInfoCard({
     super.key,
     required this.productInfo,
+    this.onDetails,
   });
 
   @override
@@ -41,7 +44,8 @@ class RejectedProductInfoCard extends StatelessWidget {
       statusDetail: reason == null
           ? null
           : problemLabel(reason, english: LanguageService.isEnglish),
-      brandAnswer: productInfo.brandAnswer,
+      onDetails: ProductDetails(productInfo).isEmpty ? null : onDetails,
+      hasBrandAnswer: productInfo.brandAnswer != null,
       spokenNotes: ScanResultCard.warningsOf(context.l10n, productInfo),
     );
   }

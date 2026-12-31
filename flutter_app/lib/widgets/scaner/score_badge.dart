@@ -25,7 +25,7 @@ class ScoreBadges extends StatelessWidget {
     this.direction = Axis.horizontal,
   });
 
-  static const _nutriAssets = {
+  static const nutriAssets = {
     'a': 'lib/assets/images/nutri-eco-scores/nutriA.webp',
     'b': 'lib/assets/images/nutri-eco-scores/nutriB.webp',
     'c': 'lib/assets/images/nutri-eco-scores/nutriC.webp',
@@ -33,7 +33,7 @@ class ScoreBadges extends StatelessWidget {
     'e': 'lib/assets/images/nutri-eco-scores/nutriE.webp',
   };
 
-  static const _ecoAssets = {
+  static const ecoAssets = {
     'a-plus': 'lib/assets/images/nutri-eco-scores/green-score-a-plus.webp',
     'a': 'lib/assets/images/nutri-eco-scores/green-score-a.webp',
     'b': 'lib/assets/images/nutri-eco-scores/green-score-b.webp',
@@ -50,8 +50,8 @@ class ScoreBadges extends StatelessWidget {
         assets.containsKey(grade)
             ? '$name ${grade!.toUpperCase().replaceAll('-PLUS', ' plus')}'
             : l10n.scoresUnknownSpoken(name);
-    return '${score('Nutri-Score', nutriscoreGrade, _nutriAssets)}, '
-        '${score('Green-Score', ecoscoreGrade, _ecoAssets)}';
+    return '${score('Nutri-Score', nutriscoreGrade, nutriAssets)}, '
+        '${score('Green-Score', ecoscoreGrade, ecoAssets)}';
   }
 
   @override
@@ -65,12 +65,12 @@ class ScoreBadges extends StatelessWidget {
 
   Widget _buildBadges() {
     final first = _ScoreImage(
-      assetPath: nutriscoreGrade != null ? _nutriAssets[nutriscoreGrade] : null,
+      assetPath: nutriscoreGrade != null ? nutriAssets[nutriscoreGrade] : null,
       label: 'Nutri-Score',
       scale: scale,
     );
     final second = _ScoreImage(
-      assetPath: ecoscoreGrade != null ? _ecoAssets[ecoscoreGrade] : null,
+      assetPath: ecoscoreGrade != null ? ecoAssets[ecoscoreGrade] : null,
       label: 'Green-Score',
       scale: scale,
     );

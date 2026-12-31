@@ -14,7 +14,7 @@ import 'package:vegan_app/themes/app_colors.dart';
 import 'package:vegan_app/themes/app_shapes.dart';
 import 'package:vegan_app/themes/app_spacing.dart';
 import 'package:vegan_app/themes/app_text_styles.dart';
-import 'package:vegan_app/widgets/restaurants/photo_viewer_page.dart';
+import 'package:vegan_app/widgets/shared/photo_viewer_page.dart';
 import 'package:vegan_app/widgets/restaurants/create_restaurant_page.dart';
 import 'package:vegan_app/widgets/restaurants/restaurant_labels.dart';
 import 'package:vegan_app/widgets/restaurants/restaurant_photo_thumbnail.dart';

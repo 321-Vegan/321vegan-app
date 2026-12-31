@@ -96,9 +96,9 @@ class BoycottData {
     BoycottGroup(
       name: 'Carrefour Group',
       reason:
-          'Les chaînes d\'approvisionnement de Carrefour ont été liées à de l\'esclavage moderne,[1] de la maltraitance animale et de la déforestation illégale en Amazonie.[2] L\'enseigne a aussi discriminé des clients LGBT[3] Carrefour figure sur la liste de boycott du mouvement BDS depuis 2022 : l\'enseigne a conclu un partenariat de franchise avec Yenot Bitan, une chaîne israélienne dont des magasins sont implantés dans des colonies illégales en Cisjordanie et à Jérusalem-Est occupée.[5]',
+          'Les chaînes d\'approvisionnement de Carrefour ont été liées à de l\'esclavage moderne,[1] de la maltraitance animale et de la déforestation illégale en Amazonie.[2] L\'enseigne a aussi discriminé des clients LGBT[3] Carrefour figure sur la liste de boycott du mouvement BDS depuis 2022 : l\'enseigne a conclu un partenariat de franchise avec Yenot Bitan, une chaîne israélienne dont des magasins sont implantés dans des colonies illégales en Cisjordanie et à Jérusalem-Est occupée.[4]',
       reasonEn:
-          "Carrefour's supply chains have been linked to modern slavery,[1] animal abuse and illegal deforestation in the Amazon.[2] The chain has also discriminated against LGBT customers.[3] Carrefour has been on the BDS movement's boycott list since 2022: it signed a franchise partnership with Yenot Bitan, an Israeli chain with shops in illegal settlements in the West Bank and occupied East Jerusalem.[5]",
+          "Carrefour's supply chains have been linked to modern slavery,[1] animal abuse and illegal deforestation in the Amazon.[2] The chain has also discriminated against LGBT customers.[3] Carrefour has been on the BDS movement's boycott list since 2022: it signed a franchise partnership with Yenot Bitan, an Israeli chain with shops in illegal settlements in the West Bank and occupied East Jerusalem.[4]",
       sources: [
         'https://web.archive.org/web/20200428183820/https://www.theguardian.com/global-development/2014/jun/10/supermarket-prawns-thailand-produced-slave-labour',
         'https://www.lefigaro.fr/flash-eco/deforestation-en-amazonie-carrefour-interpelle-sur-ses-fournisseurs-20220905',

@@ -1,3 +1,5 @@
+import 'package:vegan_app/models/brand_tree.dart';
+
 /// Outcome of looking up a scanned barcode in the local product database.
 enum ScanStatus {
   /// In the database and approved: the product is vegan.
@@ -28,6 +30,9 @@ class ScanResult {
   /// the database.
   final String name;
   final String brand;
+
+  /// The group the brand belongs to, null for a brand on its own.
+  final BrandGroup? brandGroup;
   final ScanStatus status;
   final bool hasNonVeganOldRecipe;
   final String? problem;
@@ -45,6 +50,7 @@ class ScanResult {
     required this.code,
     required this.name,
     required this.brand,
+    this.brandGroup,
     required this.status,
     this.hasNonVeganOldRecipe = false,
     this.problem,
@@ -57,6 +63,7 @@ class ScanResult {
         code: code,
         name: name,
         brand: brand,
+        brandGroup: brandGroup,
         status: status,
         hasNonVeganOldRecipe: hasNonVeganOldRecipe,
         problem: problem,

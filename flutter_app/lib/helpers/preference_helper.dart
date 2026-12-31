@@ -617,6 +617,10 @@ class PreferencesHelper {
     return prefs.getStringList(_scoreRevealsBarcodesKey) ?? [];
   }
 
+  /// Whether a free reveal was used for [barcode] this week.
+  static Future<bool> isScoreRevealed(String barcode) async =>
+      (await _getRevealedBarcodesThisWeek()).contains(barcode);
+
   /// Uses a free score reveal for [barcode] if available.
   /// Returns the number of reveals remaining after this one, or null if the
   /// weekly quota is exhausted. Re-revealing a barcode already seen this week

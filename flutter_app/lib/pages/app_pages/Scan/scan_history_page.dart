@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -6,7 +7,6 @@ import 'package:intl/intl.dart';
 import 'package:vegan_app/helpers/preference_helper.dart';
 import 'package:vegan_app/helpers/problem_labels.dart';
 import 'package:vegan_app/l10n/l10n.dart';
-import 'package:vegan_app/models/boycott_data.dart';
 import 'package:vegan_app/models/product_scores.dart';
 import 'package:vegan_app/models/scan_result.dart';
 import 'package:vegan_app/pages/app_pages/Profile/subscription_page.dart';
@@ -18,12 +18,14 @@ import 'package:vegan_app/services/subscription_service.dart';
 import 'package:vegan_app/themes/app_colors.dart';
 import 'package:vegan_app/themes/app_shapes.dart';
 import 'package:vegan_app/themes/app_text_styles.dart';
-import 'package:vegan_app/widgets/scaner/info_modal.dart';
+import 'package:vegan_app/widgets/scaner/avoid_label.dart';
+import 'package:vegan_app/widgets/scaner/product_details_sheet.dart';
 import 'package:vegan_app/widgets/scaner/product_rating_pill.dart';
 import 'package:vegan_app/widgets/scaner/score_badge.dart';
 import 'package:vegan_app/widgets/shared/app_background.dart';
 import 'package:vegan_app/widgets/shared/info_box.dart';
 import 'package:vegan_app/widgets/shared/square_icon_button.dart';
+import 'package:vegan_app/widgets/shared/tap_area.dart';
 
 /// Full-screen page listing every scanned product, grouped by day.
 /// Pushed from the Scan page and from Settings ("Scannés" row).
@@ -40,24 +42,6 @@ class _ScanHistoryPageState extends State<ScanHistoryPage> {
   late List<Map<String, dynamic>> _history;
   bool _showBoycott = true;
   bool _showScores = true;
-
-  static const _nutriAssets = {
-    'a': 'lib/assets/images/nutri-eco-scores/nutriA.webp',
-    'b': 'lib/assets/images/nutri-eco-scores/nutriB.webp',
-    'c': 'lib/assets/images/nutri-eco-scores/nutriC.webp',
-    'd': 'lib/assets/images/nutri-eco-scores/nutriD.webp',
-    'e': 'lib/assets/images/nutri-eco-scores/nutriE.webp',
-  };
-
-  static const _ecoAssets = {
-    'a-plus': 'lib/assets/images/nutri-eco-scores/green-score-a-plus.webp',
-    'a': 'lib/assets/images/nutri-eco-scores/green-score-a.webp',
-    'b': 'lib/assets/images/nutri-eco-scores/green-score-b.webp',
-    'c': 'lib/assets/images/nutri-eco-scores/green-score-c.webp',
-    'd': 'lib/assets/images/nutri-eco-scores/green-score-d.webp',
-    'e': 'lib/assets/images/nutri-eco-scores/green-score-e.webp',
-    'f': 'lib/assets/images/nutri-eco-scores/green-score-f.webp',
-  };
 
   @override
   void initState() {
@@ -181,11 +165,43 @@ class _ScanHistoryPageState extends State<ScanHistoryPage> {
     return (average: average.toDouble(), count: count);
   }
 
+  /// The same details as on a scan result. Completed from the API while they
+  /// are open: the brand's reply isn't in the local database.
+  Future<void> _openDetails(ProductDetails opened) async {
+    final details = ValueNotifier(opened);
+    unawaited(_refreshProduct(details));
+    await showProductDetailsSheet(
+      context,
+      details: details,
+      onRatingsClosed: () => _refreshRating(details),
+      onScoresDisable: () {
+        PreferencesHelper.setShowScoresPref(false);
+        setState(() => _showScores = false);
+      },
+      fromHistory: true,
+    );
+  }
+
+  Future<void> _refreshProduct(ValueNotifier<ProductDetails> details) async {
+    final barcode = details.value.product.code;
+    final (:changed, :brandAnswer) =
+        await ProductInfoHelper.refreshFromApi(barcode);
+    final product = changed
+        ? await ProductInfoHelper.getProductInfo(barcode)
+        : details.value.product;
+    details.value =
+        details.value.copyWith(product: product.withBrandAnswer(brandAnswer));
+    if (changed && mounted) setState(() {});
+  }
+
   /// The user may have rated from the sheet: refresh this one product's
   /// rating (a single call, after a user action) and re-read the history.
-  Future<void> _refreshRating(String barcode) async {
+  Future<void> _refreshRating(ValueNotifier<ProductDetails> details) async {
+    final barcode = details.value.product.code;
     final summary = await ApiService.getProductRatingSummary(ean: barcode);
     if (summary == null) return;
+    details.value = details.value.copyWith(
+        rating: (average: summary.ratingAvg, count: summary.ratingCount));
     await PreferencesHelper.cacheScanRating(
       barcode,
       average: summary.ratingAvg,
@@ -490,12 +506,12 @@ class _ScanHistoryPageState extends State<ScanHistoryPage> {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (scores.hasNutriscore)
-            Image.asset(_nutriAssets[scores.nutriscoreGrade]!,
+            Image.asset(ScoreBadges.nutriAssets[scores.nutriscoreGrade]!,
                 width: 200.w, fit: BoxFit.contain),
           if (scores.hasNutriscore && scores.hasEcoscore)
             SizedBox(height: 10.h),
           if (scores.hasEcoscore)
-            Image.asset(_ecoAssets[scores.ecoscoreGrade]!,
+            Image.asset(ScoreBadges.ecoAssets[scores.ecoscoreGrade]!,
                 width: 200.w, fit: BoxFit.contain),
         ],
       ),
@@ -525,12 +541,11 @@ class _ScanHistoryPageState extends State<ScanHistoryPage> {
         : context.l10n.commonUnknownProduct;
     final brand = product.brand;
     final isEan8 = barcode.length == 8;
-    final BoycottMatch? boycottMatch =
-        brand.isNotEmpty ? BoycottData.findBrand(brand) : null;
-    final isBoycotted = boycottMatch != null && _showBoycott;
+    final details = ProductDetails(product,
+        showBoycott: _showBoycott, showScores: _showScores, rating: rating);
     final status = _statusInfo(product.status, product.problem);
 
-    return Container(
+    final card = Container(
       padding: EdgeInsets.symmetric(horizontal: 60.w, vertical: 45.h),
       decoration: ShapeDecoration(
         color: Colors.white,
@@ -556,14 +571,24 @@ class _ScanHistoryPageState extends State<ScanHistoryPage> {
                       style: AppTextStyles.baloo17,
                     ),
                     SizedBox(height: 4.h),
-                    Text(
-                      brand.isNotEmpty
-                          ? brand
-                          : context.l10n.commonUnknownBrand,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.bodyMedium15
-                          .copyWith(color: Colors.grey[500]),
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            brand.isNotEmpty
+                                ? brand
+                                : context.l10n.commonUnknownBrand,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.bodyMedium15
+                                .copyWith(color: Colors.grey[500]),
+                          ),
+                        ),
+                        if (details.avoid != null) ...[
+                          SizedBox(width: 18.w),
+                          const AvoidLabel(),
+                        ],
+                      ],
                     ),
                     SizedBox(height: 14.h),
                     Row(
@@ -579,18 +604,12 @@ class _ScanHistoryPageState extends State<ScanHistoryPage> {
                         ),
                       ],
                     ),
-                    // Biodynamic products aren't considered vegan: not rated.
-                    if (product.status == ScanStatus.vegan &&
-                        !product.biodynamic) ...[
+                    if (details.isRated) ...[
                       SizedBox(height: 16.h),
                       ProductRatingPill(
-                        barcode: barcode,
-                        productName: name,
-                        brandName: brand,
                         average: rating?.average,
                         count: rating?.count,
                         hideWhenUnknown: false,
-                        onSheetClosed: () => _refreshRating(barcode),
                       ),
                     ],
                   ],
@@ -606,39 +625,12 @@ class _ScanHistoryPageState extends State<ScanHistoryPage> {
                 SizedBox(width: 20.w),
                 _buildScoreColumn(scores),
               ],
+              if (!details.isEmpty) ...[
+                SizedBox(width: 12.w),
+                Icon(Icons.chevron_right, size: 60.sp, color: Colors.grey[500]),
+              ],
             ],
           ),
-          if (isBoycotted && !(product.status == ScanStatus.notVegan)) ...[
-            SizedBox(height: 16.h),
-            Semantics(
-              container: true,
-              button: true,
-              child: GestureDetector(
-                onTap: () {
-                  showModalBottomSheet(
-                    context: context,
-                    isScrollControlled: true,
-                    backgroundColor: Colors.transparent,
-                    builder: (context) => InfoModal(
-                      description:
-                          context.l10n.resultAvoidDetail,
-                      boycottMatch: boycottMatch,
-                    ),
-                  );
-                },
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.thumb_down, color: kSemanticError, size: 40.sp),
-                    SizedBox(width: 8.w),
-                    Text(context.l10n.resultAvoid,
-                        style: AppTextStyles.bodyMedium15
-                            .copyWith(color: kSemanticError)),
-                  ],
-                ),
-              ),
-            ),
-          ],
           if (product.biodynamic) _buildWarningBox(context.l10n.historyBiodynamic),
           if (isEan8 && product.status != ScanStatus.unknown)
             _buildWarningBox(context.l10n.historyEan8Warning),
@@ -647,6 +639,13 @@ class _ScanHistoryPageState extends State<ScanHistoryPage> {
             _buildWarningBox(context.l10n.historyOldRecipeWarning),
         ],
       ),
+    );
+    if (details.isEmpty) return card;
+    return TapArea(
+      onTap: () => _openDetails(details),
+      hint: context.l10n.resultDetails,
+      behavior: HitTestBehavior.opaque,
+      child: card,
     );
   }
 

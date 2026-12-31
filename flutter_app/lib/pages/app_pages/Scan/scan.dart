@@ -9,6 +9,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vegan_app/helpers/barcode_helper.dart';
+import 'package:vegan_app/helpers/database_helper.dart';
 import 'package:vegan_app/helpers/haptic_helper.dart';
 import 'package:vegan_app/helpers/preference_helper.dart';
 import 'package:vegan_app/l10n/l10n.dart';
@@ -26,6 +27,7 @@ import 'package:vegan_app/services/scan_count_sync_service.dart';
 import 'package:vegan_app/services/products_of_interest_cache.dart';
 import 'package:vegan_app/widgets/scaner/card_product.dart';
 import 'package:vegan_app/widgets/scaner/pending_product_info_card.dart';
+import 'package:vegan_app/widgets/scaner/product_details_sheet.dart';
 import 'package:vegan_app/widgets/scaner/report_error_button.dart';
 import 'package:vegan_app/widgets/scaner/unknown_product_info_card.dart';
 import 'package:vegan_app/widgets/scaner/unknown_product_modal.dart';
@@ -74,6 +76,9 @@ class ScanPageState extends State<ScanPage>
   /// Approved ratings of the current vegan product, fetched once per scan
   /// (see [_loadProductRating]); null while unknown.
   ({double average, int count})? _productRating;
+
+  /// What the details sheet shows, null when it is closed.
+  ValueNotifier<ProductDetails>? _openedDetails;
   List<Map<String, dynamic>> scanHistory = [];
   String? _lastScannedBarcode = '';
   late ConfettiController _confettiController;
@@ -136,6 +141,8 @@ class ScanPageState extends State<ScanPage>
   @override
   void initState() {
     super.initState();
+    // Read now, so the first scan doesn't wait for it
+    DatabaseHelper.instance.brandTree.ignore();
     WidgetsBinding.instance.addObserver(this);
     _confettiController =
         ConfettiController(duration: const Duration(seconds: 2));
@@ -580,6 +587,9 @@ class ScanPageState extends State<ScanPage>
         builder: (_) => ScanHistoryPage(scanHistory: scanHistory),
       ),
     ).then((_) {
+      if (!mounted) return;
+      // Can be turned off from a product's details
+      _loadShowScoresPref();
       controller.start();
     });
   }
@@ -642,6 +652,7 @@ class ScanPageState extends State<ScanPage>
     setState(() {
       productInfo = refreshed.withBrandAnswer(brandAnswer);
     });
+    _updateOpenedDetails();
     // A product missing locally (or pending) and found on the API: what the
     // local result didn't trigger (history, rating...).
     if (changed) {
@@ -780,6 +791,37 @@ class ScanPageState extends State<ScanPage>
     controller.start();
   }
 
+  ProductDetails _detailsOf(ScanResult product) => ProductDetails(
+        product,
+        showBoycott: _showBoycott,
+        showScores: _showScores,
+        rating: _productRating,
+      );
+
+  Future<void> _openDetails() async {
+    final product = productInfo;
+    if (product == null) return;
+    final details = _openedDetails = ValueNotifier(_detailsOf(product));
+    _pauseScannerForModal();
+    await showProductDetailsSheet(
+      context,
+      details: details,
+      onRatingsClosed: () => _loadProductRating(product.code),
+      onScoresDisable: () => _setShowScoresPref(false),
+    );
+    _openedDetails = null;
+    if (mounted) _resumeScannerAfterModal();
+  }
+
+  /// To call when the API completes the result on screen.
+  void _updateOpenedDetails() {
+    final details = _openedDetails;
+    final product = productInfo;
+    if (details != null && product?.code == details.value.product.code) {
+      details.value = _detailsOf(product!);
+    }
+  }
+
   Future<void> _showMembershipPromptAfterDelay() async {
     // Small delay so the scan result shows first
     await Future.delayed(const Duration(seconds: 3));
@@ -798,7 +840,7 @@ class ScanPageState extends State<ScanPage>
         ),
       ),
     );
-    if (mounted) controller.start();
+    if (mounted && !_scannerPausedByModal) controller.start();
   }
 
   Future<void> _cacheProductScores(String barcode) async {
@@ -814,10 +856,6 @@ class ScanPageState extends State<ScanPage>
   /// fetch it again. Also called after the ratings sheet closes, since the
   /// user may have rated. Runs after [PreferencesHelper.addBarcodeToHistory]
   /// so there is an entry to cache it on.
-  /// Binds [barcode] now: the result may be gone when the sheet closes.
-  VoidCallback _reloadProductRatingFor(String barcode) =>
-      () => _loadProductRating(barcode);
-
   Future<void> _loadProductRating(String barcode) async {
     final summary =
         await ApiService.getProductRatingSummary(ean: barcode);
@@ -832,6 +870,7 @@ class ScanPageState extends State<ScanPage>
       _productRating =
           (average: summary.ratingAvg, count: summary.ratingCount);
     });
+    _updateOpenedDetails();
   }
 
   void _simulateScan(String rawValue, {bool manualEntry = false}) {
@@ -927,7 +966,7 @@ class ScanPageState extends State<ScanPage>
       builder: (_) =>
           AccountPromptDialog(onCreateAccount: _showAuthBottomSheet),
     ).then((_) {
-      controller.start();
+      if (!_scannerPausedByModal) controller.start();
     });
   }
 
@@ -938,7 +977,7 @@ class ScanPageState extends State<ScanPage>
       context,
       onSuccess: () => widget.onLoginSuccess?.call(),
     ).then((_) {
-      controller.start();
+      if (!_scannerPausedByModal) controller.start();
     });
   }
 
@@ -1229,16 +1268,15 @@ class ScanPageState extends State<ScanPage>
                       productInfo: productInfo!,
                       showBoycott: _showBoycott,
                       showScores: _showScores,
-                      onScoresDisable: () => _setShowScoresPref(false),
-                      onScannerStop: _pauseScannerForModal,
-                      onScannerStart: _resumeScannerAfterModal,
                       ratingAverage: _productRating?.average,
                       ratingCount: _productRating?.count,
-                      onRatingSheetClosed:
-                          _reloadProductRatingFor(productInfo!.code),
+                      onDetails: _openDetails,
                     ),
                   ScanStatus.pending =>
-                    PendingProductInfoCard(productInfo: productInfo!),
+                    PendingProductInfoCard(
+                      productInfo: productInfo!,
+                      onDetails: _openDetails,
+                    ),
                   ScanStatus.alreadyScanned =>
                     AlreadyScannedProductInfoCard(productInfo: productInfo!),
                   ScanStatus.notFound => UnknownProductInfoCard(
@@ -1250,7 +1288,10 @@ class ScanPageState extends State<ScanPage>
                       onSendInfo: _openUnknownProductModal,
                     ),
                   ScanStatus.notVegan =>
-                    RejectedProductInfoCard(productInfo: productInfo!),
+                    RejectedProductInfoCard(
+                      productInfo: productInfo!,
+                      onDetails: _openDetails,
+                    ),
                 },
               ),
             ),

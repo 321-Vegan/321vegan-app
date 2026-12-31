@@ -1,61 +1,27 @@
 import 'package:vegan_app/helpers/database_helper.dart';
 import 'package:vegan_app/helpers/preference_helper.dart';
+import 'package:vegan_app/models/brand_tree.dart';
 import 'package:vegan_app/models/scan_result.dart';
 import 'package:vegan_app/services/api_service.dart';
-import 'package:sqflite/sqflite.dart';
 
 class ProductInfoHelper {
-  static Future<String?> _getBrandNameFromId(Database db, int brandId) async {
+  /// The brand with its parents ("Alesto, Lidl"), since a brand can be to
+  /// avoid only because of its group, and that group. By name when the product
+  /// was updated from the API ([refreshFromApi]), which only keeps that.
+  static Future<({String brand, BrandGroup? group})> _resolveBrand(
+      Map<String, dynamic> product) async {
+    final brandId = product['brand_id'] as int?;
+    final name = (product['brand'] as String?)?.replaceAll('&quot;', "'");
     try {
-      List<String> brandHierarchy = [];
-      int? currentBrandId = brandId;
-
-      // Tracks visited ids to guard against cyclic parent references.
-      Set<int> visitedBrands = {};
-
-      while (
-          currentBrandId != null && !visitedBrands.contains(currentBrandId)) {
-        visitedBrands.add(currentBrandId);
-
-        final brandResult = await db.query(
-          'brands',
-          where: 'id = ?',
-          whereArgs: [currentBrandId],
-        );
-
-        if (brandResult.isEmpty) break;
-
-        final brand = brandResult.first;
-        final brandName = brand['name'] as String?;
-
-        if (brandName != null && brandName.isNotEmpty) {
-          // Insert at the front so the final order is root -> leaf.
-          brandHierarchy.insert(0, brandName);
-        }
-
-        currentBrandId = brand['parent_id'] as int?;
-      }
-
-      brandHierarchy = brandHierarchy.reversed.toList();
-      return brandHierarchy.isNotEmpty ? brandHierarchy.join(', ') : null;
-    } catch (e) {
-      return null;
+      final tree = await DatabaseHelper.instance.brandTree;
+      return (
+        brand: tree.fullName(brandId: brandId, name: name) ?? name ?? '',
+        group: tree.groupOf(brandId: brandId, name: name),
+      );
+    } catch (_) {
+      // Must not hide the result of the scan
+      return (brand: name ?? '', group: null);
     }
-  }
-
-  static Future<String> _resolveBrandName(Map<String, dynamic> product) async {
-    String? brandName;
-
-    if (product['brand_id'] != null) {
-      brandName = await _getBrandNameFromId(
-          await DatabaseHelper.instance.database, product['brand_id']);
-    }
-
-    if (brandName == null || brandName.isEmpty) {
-      brandName = (product['brand'] as String?)?.replaceAll('&quot;', "'");
-    }
-
-    return brandName ?? '';
   }
 
   static Future<ScanResult> getProductInfo(String barcode) async {
@@ -92,7 +58,7 @@ class ProductInfoHelper {
     String productName = ((product['name'] as String?) ?? '')
         .replaceAll('&quot;', "'");
 
-    String brandName = await _resolveBrandName(product);
+    final (:brand, :group) = await _resolveBrand(product);
 
     bool isBiodynamie = product['biodynamie'] == 'Y';
 
@@ -107,7 +73,8 @@ class ProductInfoHelper {
     return ScanResult(
       code: product['code']?.toString() ?? barcode,
       name: productName,
-      brand: brandName,
+      brand: brand,
+      brandGroup: group,
       status: scanStatus,
       hasNonVeganOldRecipe: product['has_non_vegan_old_receipe'] == 1,
       problem: product['problem'] as String?,

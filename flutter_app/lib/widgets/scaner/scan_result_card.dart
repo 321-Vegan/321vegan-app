@@ -6,9 +6,11 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:vegan_app/l10n/l10n.dart';
 import 'package:vegan_app/models/scan_result.dart';
+import 'package:vegan_app/themes/app_colors.dart';
 import 'package:vegan_app/themes/app_text_styles.dart';
-import 'package:vegan_app/widgets/scaner/brand_answer_dialog.dart';
+import 'package:vegan_app/widgets/scaner/avoid_label.dart';
 import 'package:vegan_app/widgets/shared/app_card.dart';
+import 'package:vegan_app/widgets/shared/tap_area.dart';
 
 /// Shared shell for scan-result cards (vegan / non-vegan / pending
 /// validation): colored border, name/brand, status row, optional
@@ -27,9 +29,15 @@ class ScanResultCard extends StatelessWidget {
   final Widget? scores;
   final List<Widget> extraRows;
 
-  /// Object-storage key of the brand's reply photo; shows an eye icon next
-  /// to the brand that opens it when set.
-  final String? brandAnswer;
+  /// "À éviter" next to the brand.
+  final bool avoid;
+
+  /// Opens everything there is to know about the product, from anywhere on
+  /// the card. Null when there is nothing more to say.
+  final VoidCallback? onDetails;
+
+  /// The brand replied about this product: worth saying before opening them.
+  final bool hasBrandAnswer;
 
   /// What to read out with the result besides the status: the warnings
   /// shown elsewhere on the page ([warningsOf]), and the card's own tags
@@ -46,14 +54,15 @@ class ScanResultCard extends StatelessWidget {
     this.statusDetail,
     this.scores,
     this.extraRows = const [],
-    this.brandAnswer,
+    this.avoid = false,
+    this.onDetails,
+    this.hasBrandAnswer = false,
     this.spokenNotes = const [],
   });
 
   /// Short version of the warning boxes shown above the card.
   static List<String> warningsOf(AppLocalizations l10n, ScanResult product) => [
-        if (product.hasNonVeganOldRecipe)
-          l10n.resultOldRecipeSpoken,
+        if (product.hasNonVeganOldRecipe) l10n.resultOldRecipeSpoken,
         if (product.isEan8 && product.status != ScanStatus.unknown)
           l10n.resultSeveralProductsSpoken,
       ];
@@ -65,8 +74,7 @@ class ScanResultCard extends StatelessWidget {
   /// is a real name).
   String _spokenResult(AppLocalizations l10n) {
     final product = [
-      if (name.isNotEmpty && !RegExp(r'^\d{8,14}$').hasMatch(name))
-        name,
+      if (name.isNotEmpty && !RegExp(r'^\d{8,14}$').hasMatch(name)) name,
       if (brand.isNotEmpty) brand,
     ].join(', ');
     return [
@@ -93,113 +101,144 @@ class ScanResultCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // The texts summed up by the label are excluded; the rest (brand's reply,
-    // scores, buttons) follows it.
+    // The texts summed up by the label are excluded; the rest (scores,
+    // buttons) follows it.
     return _ReadOutLoud(
       label: _spokenResult(context.l10n),
-      child: AppCard(
-        radius: 60.r,
-        borderColor: accentColor,
-        borderWidth: 3,
-        padding: EdgeInsets.all(45.w),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  ExcludeSemantics(
-                    child: Text(
-                      name.isNotEmpty
-                          ? name
-                          : context.l10n.commonUnknownProduct,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.baloo22,
-                    ),
-                  ),
-                  SizedBox(height: 6.h),
-                  Row(
+      child: GestureDetector(
+        onTap: onDetails,
+        behavior: HitTestBehavior.opaque,
+        // Screen readers have the button at the bottom
+        excludeFromSemantics: true,
+        child: AppCard(
+          radius: 60.r,
+          borderColor: accentColor,
+          borderWidth: 3,
+          padding: EdgeInsets.fromLTRB(
+              45.w, 45.w, 45.w, onDetails == null ? 45.w : 0),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Flexible(
-                        child: ExcludeSemantics(
-                          child: Text(
-                            brand.isNotEmpty
-                                ? brand
-                                : context.l10n.commonUnknownBrand,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTextStyles.bodyRegular15
-                                .copyWith(color: Colors.grey[500]),
-                          ),
+                      ExcludeSemantics(
+                        child: Text(
+                          name.isNotEmpty
+                              ? name
+                              : context.l10n.commonUnknownProduct,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.baloo22,
                         ),
                       ),
-                      if (brandAnswer != null) ...[
-                        SizedBox(width: 12.w),
-                        Semantics(
-                          container: true,
-                          button: true,
-                          label: context.l10n.brandAnswerOpen,
-                          child: GestureDetector(
-                            onTap: () =>
-                                showBrandAnswerDialog(context, brandAnswer!),
-                            behavior: HitTestBehavior.opaque,
-                            child: Icon(Icons.chat_outlined,
-                                size: 56.w, color: accentColor),
+                      SizedBox(height: 6.h),
+                      Row(
+                        children: [
+                          Flexible(
+                            child: ExcludeSemantics(
+                              child: Text(
+                                brand.isNotEmpty
+                                    ? brand
+                                    : context.l10n.commonUnknownBrand,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTextStyles.bodyRegular15
+                                    .copyWith(color: Colors.grey[500]),
+                              ),
+                            ),
                           ),
+                          if (avoid) ...[
+                            SizedBox(width: 18.w),
+                            // Read out with the result (spokenNotes)
+                            const ExcludeSemantics(child: AvoidLabel()),
+                          ],
+                        ],
+                      ),
+                      SizedBox(height: 16.h),
+                      ExcludeSemantics(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            statusIcon,
+                            SizedBox(width: 16.w),
+                            Expanded(
+                              child: statusDetail == null
+                                  ? Text(
+                                      statusLabel,
+                                      style: AppTextStyles.bodyBold22
+                                          .copyWith(color: accentColor),
+                                    )
+                                  : Text.rich(
+                                      TextSpan(
+                                        children: [
+                                          TextSpan(
+                                            text: statusLabel,
+                                            style: AppTextStyles.bodyBold22
+                                                .copyWith(color: accentColor),
+                                          ),
+                                          TextSpan(
+                                            text: context.l10n
+                                                .commonDetail(statusDetail!),
+                                            style: AppTextStyles.bodyRegular15
+                                                .copyWith(color: accentColor),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                            ),
+                          ],
                         ),
+                      ),
+                      for (final row in extraRows) ...[
+                        SizedBox(height: 16.h),
+                        row,
                       ],
                     ],
                   ),
-                  SizedBox(height: 16.h),
-                  ExcludeSemantics(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        statusIcon,
-                        SizedBox(width: 16.w),
-                        Expanded(
-                          child: statusDetail == null
-                              ? Text(
-                                  statusLabel,
-                                  style: AppTextStyles.bodyBold22
-                                      .copyWith(color: accentColor),
-                                )
-                              : Text.rich(
-                                  TextSpan(
-                                    children: [
-                                      TextSpan(
-                                        text: statusLabel,
-                                        style: AppTextStyles.bodyBold22
-                                            .copyWith(color: accentColor),
-                                      ),
-                                      TextSpan(
-                                        text: context.l10n
-                                            .commonDetail(statusDetail!),
-                                        style: AppTextStyles.bodyRegular15
-                                            .copyWith(color: accentColor),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  for (final row in extraRows) ...[
-                    SizedBox(height: 16.h),
-                    row,
-                  ],
+                ),
+                if (scores != null) ...[
+                  SizedBox(width: 16.w),
+                  scores!,
                 ],
-              ),
+              ],
             ),
-            if (scores != null) ...[
-              SizedBox(width: 16.w),
-              scores!,
+            if (onDetails != null) ...[
+              SizedBox(height: 30.h),
+              const Divider(height: 1, color: kBorderDefault),
+              TapArea(
+                onTap: onDetails,
+                behavior: HitTestBehavior.opaque,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(vertical: 36.h),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      if (hasBrandAnswer) ...[
+                        Icon(Icons.chat_outlined,
+                            size: 51.sp, color: Colors.grey[700]),
+                        SizedBox(width: 15.w),
+                      ],
+                      Flexible(
+                        child: Text(
+                          hasBrandAnswer
+                              ? context.l10n.resultDetailsAnswer
+                              : context.l10n.resultDetails,
+                          style: AppTextStyles.bodyMedium15
+                              .copyWith(color: Colors.grey[700]),
+                        ),
+                      ),
+                      Icon(Icons.chevron_right,
+                          size: 54.sp, color: Colors.grey[700]),
+                    ],
+                  ),
+                ),
+              ),
             ],
-          ],
+          ]),
         ),
       ),
     );

@@ -5,7 +5,7 @@ import 'package:vegan_app/l10n/l10n.dart';
 import '../../models/restaurants/restaurant.dart';
 import '../../themes/app_colors.dart';
 import '../shared/photo_tile.dart';
-import 'photo_viewer_page.dart';
+import '../shared/photo_viewer_page.dart';
 
 /// Thumbnail of [photos] at [index], marked "En attente" while moderated;
 /// tapping it opens the gallery there.

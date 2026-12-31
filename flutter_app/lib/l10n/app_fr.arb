@@ -248,10 +248,6 @@
       }
     }
   },
-  "resultInfo": "Information",
-  "@resultInfo": {
-    "description": "Result: title of the sheet about biodynamic farming"
-  },
   "resultBiodynamic": "Biodynamie",
   "@resultBiodynamic": {
     "description": "Result: tag"
@@ -263,10 +259,6 @@
   "resultBiodynamicWhy": "En raison de l'utilisation d'éléments animaux et de son ancrage idéologique, nous ne considérons pas les produits issus de la biodynamie comme compatibles avec les principes du véganisme.",
   "@resultBiodynamicWhy": {
     "description": "Result: sheet about biodynamic farming"
-  },
-  "resultOk": "OK !",
-  "@resultOk": {
-    "description": "Result: button closing these sheets"
   },
   "resultRate": "Noter ce produit",
   "@resultRate": {
@@ -295,10 +287,6 @@
         "example": "4,3"
       }
     }
-  },
-  "brandAnswerOpen": "Voir la réponse de la marque",
-  "@brandAnswerOpen": {
-    "description": "Result: icon, for screen readers"
   },
   "brandAnswerTitle": "Réponse de la marque",
   "@brandAnswerTitle": {
@@ -6793,5 +6781,81 @@
   "courseReminderDetail": "Sauf les jours où vous avez déjà commencé",
   "@courseReminderDetail": {
     "description": "Settings: journey"
+  },
+  "brandGroupOf": "Groupe {group} · {brands}",
+  "@brandGroupOf": {
+    "description": "Details of a product: title, group of its brand. brands: brandGroupBrands",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      },
+      "brands": {
+        "type": "String"
+      }
+    }
+  },
+  "brandGroupOwn": "{count, plural, one{Possède {count} autre marque} other{Possède {count} autres marques}}",
+  "@brandGroupOwn": {
+    "description": "Details of a product: title, its brand owns others",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "resultDetails": "Voir tous les détails",
+  "@resultDetails": {
+    "description": "Scan result: opens the sheet with everything about the product"
+  },
+  "resultDetailsAnswer": "Réponse de la marque et détails",
+  "@resultDetailsAnswer": {
+    "description": "Scan result: same as resultDetails when the brand replied about this product"
+  },
+  "resultReviews": "Voir les avis et noter",
+  "@resultReviews": {
+    "description": "Details of a product: opens its ratings"
+  },
+  "resultScores": "Nutri-Score et Green-Score",
+  "@resultScores": {
+    "description": "Details of a product: title"
+  },
+  "brandGroupBrands": "{count, plural, one{{count} marque} other{{count} marques}}",
+  "@brandGroupBrands": {
+    "description": "Details of a product, title of the group of its brand: number of brands",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "brandGroupProducts": "{count, plural, one{{count} produit} other{{count} produits}}",
+  "@brandGroupProducts": {
+    "description": "Graph of a group: number of products of a brand, read by screen readers",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "brandGroupOthers": "autres",
+  "@brandGroupOthers": {
+    "description": "Graph of a group: under the number of brands not shown (+12)"
+  },
+  "brandGroupMove": "Deux doigts pour zoomer et se déplacer",
+  "@brandGroupMove": {
+    "description": "Graph of a group: under it, once all the brands are shown"
+  },
+  "brandGroupShowOthers": "{count, plural, one{Afficher {count} autre marque} other{Afficher {count} autres marques}}",
+  "@brandGroupShowOthers": {
+    "description": "Graph of a group: read by screen readers on the bubble that shows the other brands",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "brandGroupScanned": "Marque scannée",
+  "@brandGroupScanned": {
+    "description": "Graph of a group: read by screen readers on the brand of the scanned product"
   }
 }

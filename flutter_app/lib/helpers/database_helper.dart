@@ -5,11 +5,13 @@ import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:archive/archive.dart';
+import 'package:vegan_app/models/brand_tree.dart';
 
 class DatabaseHelper {
   // A future, so concurrent first calls share one copy of the asset.
   static Future<Database>? _database;
   static Database? _cosmeticsDatabase;
+  static Future<BrandTree>? _brandTree;
 
   static final DatabaseHelper instance = DatabaseHelper._init();
 
@@ -49,6 +51,45 @@ class DatabaseHelper {
     await file.writeAsBytes(decompressedBytes);
 
     return await openDatabase(dbPath, version: 1);
+  }
+
+  /// Read once: the brands only change with the database, so with the app.
+  Future<BrandTree> get brandTree =>
+      _brandTree ??= _loadBrandTree().onError((Object error, stackTrace) {
+        // Tried again next time
+        _brandTree = null;
+        Error.throwWithStackTrace(error, stackTrace);
+      });
+
+  Future<BrandTree> _loadBrandTree() async {
+    final db = await instance.database;
+    // The sample database has no brands
+    final table = await db.rawQuery(
+        "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'brands'");
+    if (table.isEmpty) return BrandTree.empty;
+    return BrandTree.fromRows(
+        await db.query('brands', columns: ['id', 'name', 'parent_id']));
+  }
+
+  /// Number of products of each of these brands (missing: none).
+  Future<Map<int, int>> countProductsByBrand(Iterable<int> brandIds) async {
+    final db = await instance.database;
+    final rows = await db.rawQuery(
+      'SELECT brand_id, COUNT(*) AS total FROM products '
+      'WHERE brand_id IN (${brandIds.join(',')}) GROUP BY brand_id',
+    );
+    return {
+      for (final row in rows) row['brand_id'] as int: row['total'] as int,
+    };
+  }
+
+  /// What the graph of a group shows.
+  Future<BrandGroupData> brandGroupData(BrandGroup group) async {
+    final members = (await brandTree).membersOf(group.root);
+    return (
+      members: members,
+      products: await countProductsByBrand(members.map((brand) => brand.id)),
+    );
   }
 
   Future<List<Map<String, dynamic>>> queryProduct(String barcode) async {
